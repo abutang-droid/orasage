@@ -57,7 +57,7 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).toMatch(/dial-stage/);
     expect(engine).toMatch(/0\.67/);
     expect(css).toMatch(/max-height:\s*33%/);
-    expect(css).toMatch(/max-height:\s*67%/);
+    expect(css).toMatch(/\.dial-stage\{[^}]*height:\s*67%/);
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
