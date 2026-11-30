@@ -577,6 +577,17 @@
     padding-inline-start: calc(var(--shell-rail-w) + env(safe-area-inset-left, 0px));
   }
 
+  /* Native Android tablet shell already draws the left rail — do not reserve web gutter. */
+  html[data-orasage-tablet-shell] body:has(.orasage-tablet-rail),
+  html.orasage-native-shell body:has(.orasage-tablet-rail) {
+    padding-inline-start: 0;
+  }
+
+  html[data-orasage-tablet-shell] .orasage-tablet-rail,
+  html.orasage-native-shell .orasage-tablet-rail {
+    display: none !important;
+  }
+
   .orasage-site-topnav-menu--desktop {
     display: none !important;
   }
