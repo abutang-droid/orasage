@@ -38,6 +38,14 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/aspect-ratio:\s*1\/1/);
   });
 
+  it("dial SVG uses height:auto (Android tablet Chrome collapses height:100%)", () => {
+    expect(css).toMatch(/#dialSvg\s*\{[^}]*height:\s*auto/);
+    // absolute inset + height:100% 在部分 Android 平板上 used height=0，只剩中心印
+    expect(css).not.toMatch(/#dialSvg\s*\{[^}]*height:\s*100%/);
+    expect(css).not.toMatch(/#dialSvg\s*\{[^}]*position:\s*absolute/);
+    expect(engine).toContain("function ensureDialSize");
+  });
+
   it("does not CSS-rotate ring groups or tick labels", () => {
     // 曾用 transform-origin:210px + will-change 配合 CSS rotate，窄屏必炸
     expect(css).not.toMatch(/\.ring-g\s*\{[^}]*will-change:\s*transform/);

@@ -30,7 +30,25 @@
 /* ── 罗盘 ── */
 /* padding 而非 margin：与页头的 margin-bottom 相邻会被合并掉，指针就没有净空了 */.luopan-root .dial-wrap{width:100%;max-width:430px;position:relative;display:flex;justify-content:center;padding-top:20px;}
 /* 正方形靠 aspect-ratio 维持：窄屏被 max-width 压窄时，若高度仍写死 380，
-   SVG 会按 meet 上下留出信箱边，罗盘上方的空白就比下方多一倍。 */.luopan-root .dial{width:380px;aspect-ratio:1/1;max-width:100%;position:relative;touch-action:none;}.luopan-root .dial svg{width:100%;height:100%;display:block;overflow:visible;}
+   SVG 会按 meet 上下留出信箱边，罗盘上方的空白就比下方多一倍。
+   Android 平板 Chrome：子级 svg{height:100%}（含 absolute 铺满）常把 used height
+   算成 0，环/刻度不绘出，只剩绝对定位的中心印。必须用 height:auto + viewBox。 */
+.luopan-root .dial{
+  width:min(380px,100%);
+  max-width:100%;
+  aspect-ratio:1/1;
+  height:auto;
+  position:relative;
+  touch-action:none;
+}
+.luopan-root .dial > svg#dialSvg{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:1/1;
+  overflow:visible;
+  /* 禁止再写 height:100% / position:absolute inset:0 — Android 会塌成 0 高 */
+}
 /* 整环旋转在 SVG transform 里绕 (210,210) 完成。不要再给 .ring-g 写 CSS rotate：
    窄屏 SVG 缩放后 CSS 盒与用户坐标叠不上，数字会甩出环。 */
 .luopan-root .ring-g{transition:opacity .22s ease;}
@@ -128,6 +146,24 @@
   .luopan-root .bamboo-row{gap:6px;}
   .luopan-root .bb{width:60px;flex:0 0 60px;}
   .luopan-root .bb .gan, .luopan-root .bb .zhi{font-size:30px;}
+}
+/* 触控平板：保证转盘占满可用宽，避免只剩中心印 */
+@media (min-width:600px) and (min-height:600px) and (pointer:coarse){
+  .luopan-root #dialScreen,
+  .luopan-root .dial-wrap,
+  .luopan-root .head,
+  .luopan-root .topbar,
+  .luopan-root .readout-fit,
+  .luopan-root .place,
+  .luopan-root .luopan-err,
+  .luopan-root .stage-foot{
+    max-width:min(560px,100%);
+  }
+  .luopan-root .dial{
+    width:min(440px,100%);
+    height:auto;
+    aspect-ratio:1/1;
+  }
 }
 .luopan-root .luopan-back{
   display:inline-flex; align-items:center; min-height:44px;

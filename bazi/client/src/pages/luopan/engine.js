@@ -615,7 +615,8 @@ function fitReadout(force){
   row.style.marginLeft=Math.max(0,(avail-nat*k)/2).toFixed(1)+"px";  /* origin 在左上，缩完再居中 */
   host.style.height=(nh*k).toFixed(1)+"px";
 }
-const onWinResize=()=>fitReadout(true); window.addEventListener("resize",onWinResize);
+const onWinResize=()=>{ ensureDialSize(); fitReadout(true); };
+window.addEventListener("resize",onWinResize);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitReadout(true));
 
 /* ── 拨盘：整盘统一监听，按触点半径就近取环 ──
@@ -623,7 +624,8 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitReadou
    落在两环之间也能归到最近的一环，不再需要精确戳中。            */
 function dialGeom(e){
   const r=$("#dialSvg").getBoundingClientRect();
-  const cx=r.left+r.width/2, cy=r.top+r.height/2, sc=420/r.width;
+  const w=Math.max(r.width,1);
+  const cx=r.left+r.width/2, cy=r.top+r.height/2, sc=420/w;
   return {rad:Math.hypot(e.clientX-cx,e.clientY-cy)*sc,
           ang:Math.atan2(e.clientX-cx,-(e.clientY-cy))*180/Math.PI}; /* 12 点为 0，顺时针 */
 }
@@ -964,6 +966,24 @@ if(goBtn) goBtn.onclick=()=>{
 /* ── 初始 ── */
 syncL();
 ["year","month","day","hour","min"].forEach(k=>{ RI[k].th=-idxOf(k)*RI[k].step; render(k); });
+
+/* Android 平板 Chrome：偶发把 #dialSvg 的 used height 算成 0（height:100% 塌缩），
+   环与刻度不绘出、只剩中心印。按父级宽度写回正方形像素尺寸并强制重绘。 */
+function ensureDialSize(){
+  const svg=$("#dialSvg"), box=$(".dial");
+  if(!svg||!box) return;
+  const w=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
+  const h=Math.round(svg.getBoundingClientRect().height||0);
+  if(w>=40&&h<40){
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(w));
+    svg.style.width=w+"px";
+    svg.style.height=w+"px";
+    ["year","month","day","hour","min"].forEach(k=>render(k));
+  }
+}
+ensureDialSize();
+requestAnimationFrame(()=>{ ensureDialSize(); fitReadout(true); });
 
 /* ── 入场：五环依次轻摆并「胀一下」，把「拨动 + 选中会加粗」这件事演给人看 ──
    摆幅按各环步长缩放（≤ 半格），摆动期间误触也不会跳到隔壁格。 */
