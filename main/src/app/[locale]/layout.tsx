@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -6,6 +7,7 @@ import { Header } from '@/components/Header';
 import { ConditionalFooter } from '@/components/ConditionalFooter';
 import { PortalChrome } from '@/components/PortalChrome';
 import { AnalyticsPageView } from '@/components/AnalyticsPageView';
+import { ChannelAttribution } from '@/components/ChannelAttribution';
 import { PlausibleScript } from '@orasage/analytics/react';
 import { LiveChatWidget } from '@/components/LiveChatWidget';
 import { ORASAGE_URLS, orasageOpenGraph, orasageTwitter } from '@/lib/orasage-seo';
@@ -58,6 +60,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: `${ORASAGE_URLS.main}/og.png`,
     }),
     twitter: orasageTwitter(title, description, `${ORASAGE_URLS.main}/og.png`),
+    applicationName: 'OraSage',
+    appleWebApp: {
+      capable: true,
+      title: 'OraSage',
+      statusBarStyle: 'default',
+    },
+    formatDetection: { telephone: false },
   };
 }
 
@@ -78,6 +87,9 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
+          <Suspense fallback={null}>
+            <ChannelAttribution />
+          </Suspense>
           <PlausibleScript />
           <AnalyticsPageView locale={locale} />
           <LiveChatWidget />

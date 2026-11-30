@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { fetchRecommendations, type UserRecommendation } from '@/lib/auth';
 import { externalUrls } from '@/lib/urls';
+import { startAppCheckout, redirectAfterCheckout } from '../../../../shared/shop-checkout/client';
+import { withClientChannel } from '../../../../shared/sales-channels/client';
 import { ProfileListSkeleton } from './ProfileListSkeleton';
 
 const CRYSTAL_LABELS: Record<string, string> = {
@@ -86,28 +88,19 @@ export function RecommendationsList({ compact = false }: { compact?: boolean }) 
                       onClick={async () => {
                         setBuyingId(r.id);
                         try {
-                          const res = await fetch('/api/checkout', {
-                            method: 'POST',
-                            credentials: 'include',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                              sku: r.crystalSku,
-                              recommendationContext: r.reason,
-                              readingId: r.readingId ?? undefined,
-                              successUrl: `${window.location.origin}/profile/orders`,
-                            }),
+                          const result = await startAppCheckout({
+                            sku: r.crystalSku,
+                            recommendationContext: r.reason,
+                            readingId: r.readingId ?? undefined,
+                            successUrl: `${window.location.origin}/profile/orders`,
                           });
-                          const data = await res.json().catch(() => ({}));
-                          if (res.status === 401) {
+                          redirectAfterCheckout(result);
+                        } catch (err) {
+                          const msg = err instanceof Error ? err.message : '';
+                          if (msg.includes('邮箱验证') || msg.includes('登录')) {
                             window.location.href = `${externalUrls.authLogin}?redirect=${encodeURIComponent(window.location.href)}`;
                             return;
                           }
-                          if (!res.ok) throw new Error(data.error || '结账失败');
-                          if (data.checkoutUrl) window.location.href = data.checkoutUrl;
-                          else if (data.orderNo) {
-                            window.location.href = `${externalUrls.shop}/checkout?order=${encodeURIComponent(data.orderNo)}`;
-                          }
-                        } catch {
                           setError(t('buyError'));
                         } finally {
                           setBuyingId(null);
@@ -117,7 +110,7 @@ export function RecommendationsList({ compact = false }: { compact?: boolean }) 
                       {buyingId === r.id ? t('buying') : t('buyNow')}
                     </Button>
                     <Button asChild variant="ghost" size="sm">
-                      <a href={`${externalUrls.shop}?sku=${encodeURIComponent(r.crystalSku)}`}>{t('viewShop')}</a>
+                      <a href={withClientChannel(`${externalUrls.shop}?sku=${encodeURIComponent(r.crystalSku)}`)}>{t('viewShop')}</a>
                     </Button>
                   </div>
                 </div>

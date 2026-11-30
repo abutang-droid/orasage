@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import "./globals.css"
 import AppShell from "@/components/AppShell"
+import { ChannelAttribution } from "@/components/ChannelAttribution"
 import { ReadingSyncBackfill } from "@/components/auth/ReadingSyncBackfill"
 import { HtmlLangSync } from "@/components/i18n/HtmlLangSync"
 import { LangProvider } from "@/lib/i18n/context"
@@ -36,6 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description: meta.description,
       images: [`${ORASAGE_URLS.tarot}/og.png`],
     },
+    applicationName: 'OraSage 塔罗',
+    appleWebApp: { capable: true, title: '塔罗', statusBarStyle: 'default' },
   }
 }
 
@@ -55,6 +59,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="antialiased">
         <UserProvider>
           <LangProvider initial={lang}>
+            <Suspense fallback={null}>
+              <ChannelAttribution />
+            </Suspense>
             <HtmlLangSync />
             <ReadingSyncBackfill />
             <AppShell>

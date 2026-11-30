@@ -66,6 +66,8 @@ describe("readingReport", () => {
 
   it("unlock checkout URL carries locale for Chinese reports", () => {
     const url = buildUnlockCheckoutUrl("bazi_abc", "zh-CN");
+    const withChannel = buildUnlockCheckoutUrl("bazi_abc", "zh-CN", "br-sao");
+    expect(withChannel).toContain("channel=br-sao");
     expect(url).toContain("locale=zh-CN");
     expect(url).toContain("lang=zh-CN");
     expect(url).toContain("sku=report-bazi-basic");

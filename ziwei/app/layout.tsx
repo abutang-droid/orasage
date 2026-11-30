@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { cookies, headers } from 'next/headers';
 import './globals.css';
 import { LocaleProvider, type Locale } from '@/lib/i18n';
 import { CityProviderShell } from '@/components/CityProviderShell';
 import { OraSageAppShell } from '@/components/OraSageAppShell';
+import { ChannelAttribution } from '@/components/ChannelAttribution';
 import { ORASAGE_URLS } from '@/lib/orasage-seo';
 import { CORE_LOCALES, detectLocale, localeFromReferrerUrl, LOCALE_COOKIE, LOCALE_OVERRIDE_COOKIE } from '@orasage/i18n';
 
@@ -32,6 +34,8 @@ export const metadata: Metadata = {
     description: PAGE_DESCRIPTION,
     images: [`${ORASAGE_URLS.ziwei}/og.png`],
   },
+  applicationName: 'OraSage 紫微',
+  appleWebApp: { capable: true, title: '紫微', statusBarStyle: 'default' },
 };
 
 async function resolveInitialLocale(): Promise<Locale> {
@@ -72,6 +76,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="min-h-screen" style={{ background: 'var(--bg-0)', color: 'var(--tx-1)' }}>
         <LocaleProvider initialLocale={locale}>
+          <Suspense fallback={null}>
+            <ChannelAttribution />
+          </Suspense>
           <CityProviderShell>
             <OraSageAppShell>{children}</OraSageAppShell>
           </CityProviderShell>
