@@ -1,4 +1,5 @@
 import type { PlanType } from '@shared/types';
+import { withClientChannel } from '../../../../shared/sales-channels/client';
 
 const AUTH_URL = (import.meta.env.VITE_AUTH_URL as string | undefined) || 'https://auth.orasage.com';
 const SHOP_URL = (import.meta.env.VITE_SHOP_URL as string | undefined) || 'https://shop.orasage.com';
@@ -94,5 +95,5 @@ export function buildShopCheckoutUrl(params: {
   if (params.readingId) qs.set('readingId', params.readingId);
   if (params.mode === 'couple') qs.set('shipping', 'couple');
   if (params.context) qs.set('context', params.context);
-  return `${SHOP_URL}/checkout?${qs.toString()}`;
+  return withClientChannel(`${SHOP_URL}/checkout?${qs.toString()}`);
 }

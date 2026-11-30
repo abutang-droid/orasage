@@ -1,4 +1,4 @@
-import { CHANNEL_QUERY_PARAM, normalizeChannelCode } from '../sales-channels/index';
+import { persistChannelFromPage, resolveClientChannelCode } from '../sales-channels/client';
 
 export type AppCheckoutRequest = {
   sku: string;
@@ -10,14 +10,9 @@ export type AppCheckoutRequest = {
   shippingMode?: 'single' | 'couple';
   successUrl?: string;
   cancelUrl?: string;
-  /** 缺省时读取当前页 `?channel=` */
+  /** 缺省时读取当前页 `?channel=` 或全站 Cookie */
   channelCode?: string;
 };
-
-function channelFromPage(): string | undefined {
-  if (typeof window === 'undefined') return undefined;
-  return normalizeChannelCode(new URLSearchParams(window.location.search).get(CHANNEL_QUERY_PARAM)) ?? undefined;
-}
 
 export type AppCheckoutResponse = {
   orderNo: string;
@@ -29,7 +24,8 @@ export type AppCheckoutResponse = {
 
 /** 各命理 App 前端调用本 App 的 /api/checkout 代理 */
 export async function startAppCheckout(body: AppCheckoutRequest): Promise<AppCheckoutResponse> {
-  const channelCode = body.channelCode ?? channelFromPage();
+  persistChannelFromPage();
+  const channelCode = body.channelCode ?? resolveClientChannelCode() ?? undefined;
   const res = await fetch('/api/checkout', {
     method: 'POST',
     credentials: 'include',
