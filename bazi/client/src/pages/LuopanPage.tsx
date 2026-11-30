@@ -166,7 +166,11 @@ export default function LuopanPage() {
       <div
         ref={hostRef}
         className="luopan-host"
-        style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+        style={
+          tabletImmersive
+            ? { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }
+            : { width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }
+        }
       />
       {nameSlot
         ? createPortal(

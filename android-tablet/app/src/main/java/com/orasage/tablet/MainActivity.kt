@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
                     inset: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root {
-                    padding: 4px 10px 12px !important;
+                    padding: 0 !important;
                     overflow: hidden !important;
                     overscroll-behavior: none !important;
                     height: 100vh !important;
@@ -339,18 +339,24 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* One-screen: dial capped so name + 起盘 stay visible */
-                  html[data-orasage-tablet-shell] .luopan-root #dialScreen,
-                  html[data-orasage-tablet-shell] .luopan-root .head,
-                  html[data-orasage-tablet-shell] .luopan-root .dial-wrap,
-                  html[data-orasage-tablet-shell] .luopan-root .topbar,
-                  html[data-orasage-tablet-shell] .luopan-root .readout-fit,
-                  html[data-orasage-tablet-shell] .luopan-root .place,
-                  html[data-orasage-tablet-shell] .luopan-root .act {
-                    max-width: 720px !important;
+                  /* 1280x1024 portrait: dial stage >=67%, footer panel <=33% */
+                  html[data-orasage-tablet-shell] .luopan-root #dialScreen {
+                    height: 100% !important;
+                    max-width: none !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .dial-stage {
+                    flex: 1 1 auto !important;
+                    max-height: 67% !important;
+                    min-height: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {
+                    flex: 0 0 auto !important;
+                    max-height: 33% !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {
-                    max-width: 560px !important;
+                    max-width: 100% !important;
                   }
                 `;
                 (document.head || document.documentElement).appendChild(css);

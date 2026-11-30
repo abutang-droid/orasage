@@ -808,14 +808,22 @@ function isTabletViewport(){
     );
   }catch(_){ return false; }
 }
-/* 平板一屏：为历制/读数/姓名/出生地/起盘预留下方约 520px，转盘按剩余高度收 */
+/* 平板（参考 1280×1024 竖屏 1024×1280）：底部表单 ≤33%，转盘吃满上方舞台 */
 function dialMaxWidth(){
   if(isTabletViewport()){
     const vh=Math.round(window.innerHeight||0);
     const iw=Math.round(window.innerWidth||0);
-    const byH=Math.max(260, vh - 520);
-    const byW=Math.max(260, Math.round(iw * 0.88));
-    return Math.min(560, byH, byW);
+    const stage=$(".dial-stage");
+    let stageH=0, stageW=0;
+    if(stage){
+      const r=stage.getBoundingClientRect();
+      stageH=Math.round(r.height||0);
+      stageW=Math.round(r.width||0);
+    }
+    /* 针尖留白约 28px；舞台未量到时按 67% 视口估算 */
+    const byH=Math.max(260, (stageH||Math.floor(vh*0.67)) - 28);
+    const byW=Math.max(260, Math.round((stageW||iw) * 0.94));
+    return Math.min(byH, byW);
   }
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;
@@ -825,8 +833,15 @@ function ensureDialSize(){
   const svg=$("#dialSvg"), box=$(".dial");
   if(!svg||!box) return;
   const host=box.parentElement;
-  /* 用父级可用宽，避免读到上次写死的 box.style.width 而无法随 resize 收缩 */
-  let avail=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
+  const stage=$(".dial-stage");
+  /* 平板优先用舞台宽；否则用父级可用宽，避免读到上次写死的 box.style.width */
+  let avail=0;
+  if(stage){
+    avail=Math.round(stage.getBoundingClientRect().width||stage.clientWidth||0);
+  }
+  if(avail<40){
+    avail=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
+  }
   if(avail<40){
     avail=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
   }
@@ -866,6 +881,7 @@ try{
   if(typeof ResizeObserver!=="undefined"){
     dialRo=new ResizeObserver(()=>ensureDialSize());
     const box=$(".dial"); if(box) dialRo.observe(box);
+    const stage=$(".dial-stage"); if(stage) dialRo.observe(stage);
   }
 }catch(_){}
 const onPageShow=()=>{ releaseDialFocus(); ensureDialSize(); fitReadout(true); };

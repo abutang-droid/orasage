@@ -161,11 +161,16 @@
   .luopan-root .bb{width:60px;flex:0 0 60px;}
   .luopan-root .bb .gan, .luopan-root .bb .zhi{font-size:30px;}
 }
-/* 平板沉浸：一屏放下转盘 + 姓名/出生地 + 起盘；转盘按视口高度收，不顶出表单 */
+/* 默认：dial-stage / footer-panel 不改变手机布局流 */
+.luopan-root .dial-stage{width:100%;display:flex;justify-content:center;}
+.luopan-root .luopan-footer-panel{width:100%;display:flex;flex-direction:column;align-items:center;}
+
+/* 平板沉浸（参考 1280×1024 竖屏 1024×1280）：
+   上方 ≥67% 专放转盘；底部 ≤33% 固定历制/生日/姓名/起盘 */
 @media (min-width:600px) and (min-height:600px) and (pointer:coarse),
        (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
   .luopan-root{
-    padding:4px 10px 12px;
+    padding:0;
     width:100%;
     max-width:none;
     height:100vh;
@@ -175,51 +180,99 @@
     min-height:0;
     overflow:hidden;
     overscroll-behavior:none;
-    justify-content:flex-start;
+    justify-content:stretch;
+  }
+  .luopan-root .luopan-host{
+    width:100%;
+    height:100%;
+    max-height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .luopan-root #dialScreen{
+    width:100%;
+    max-width:none;
+    height:100%;
+    max-height:100%;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    min-height:0;
   }
   .luopan-root .luopan-last-report,
   .luopan-root .hint,
   .luopan-root .place-hint{
     display:none !important;
   }
-  .luopan-root #dialScreen,
+  .luopan-root .dial-stage{
+    flex:1 1 auto;
+    min-height:0;
+    max-height:67%;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 12px 0;
+    box-sizing:border-box;
+  }
+  .luopan-root .luopan-footer-panel{
+    flex:0 0 auto;
+    width:100%;
+    max-height:33%;
+    min-height:0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    gap:6px;
+    padding:6px 16px 12px;
+    box-sizing:border-box;
+  }
   .luopan-root .dial-wrap,
-  .luopan-root .head,
   .luopan-root .topbar,
   .luopan-root .readout-fit,
   .luopan-root .place,
   .luopan-root .act,
-  .luopan-root .luopan-err,
-  .luopan-root .stage-foot{
-    max-width:720px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
+  .luopan-root .luopan-err{
+    max-width:960px;
+    width:100%;
   }
-  .luopan-root .dial-wrap{padding-top:8px;}
-  .luopan-root .topbar{margin-top:8px;}
-  .luopan-root .readout-fit{margin-top:6px;}
-  .luopan-root .place{margin-top:8px;}
-  .luopan-root .place-lb{margin-bottom:4px;font-size:13px;}
+  .luopan-root .dial-wrap{
+    padding-top:24px; /* 指针净空 */
+    max-width:100%;
+    height:100%;
+    align-items:center;
+  }
+  .luopan-root .topbar{margin-top:0;}
+  .luopan-root .readout-fit{margin-top:0;}
+  .luopan-root .place{margin-top:0;}
+  .luopan-root .place-lb{margin-bottom:2px;font-size:12px;}
   .luopan-root .luopan-city-field,
   .luopan-root .luopan-name-field{
-    min-height:44px;
+    min-height:40px;
   }
   .luopan-root .luopan-city-field input,
   .luopan-root .luopan-name-field{
-    min-height:42px;
-    font-size:16px;
+    min-height:38px;
+    font-size:15px;
   }
-  .luopan-root .act{margin-top:10px;}
-  .luopan-root .btn-main{min-height:48px;font-size:17px;}
+  .luopan-root .act{margin-top:0;}
+  .luopan-root .btn-main{min-height:44px;font-size:17px;letter-spacing:.32em;text-indent:.32em;}
   .luopan-root .dial{
     width:100%;
-    max-width:560px;
+    max-width:100%;
     height:auto;
     aspect-ratio:1/1;
   }
+  .luopan-root .cal{min-height:34px;padding:0 14px;font-size:14px;}
 }
 html[data-orasage-tablet-shell] .luopan-root,
 html.orasage-native-shell .luopan-root,
 html[data-orasage-bazi-immersive] .luopan-root{
-  padding:4px 10px 12px;
+  padding:0;
   height:100vh;
   height:100dvh;
   max-height:100vh;

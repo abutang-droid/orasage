@@ -1,5 +1,6 @@
 <div id="dialScreen">
-<!-- ══════ 罗盘 ══════ -->
+<!-- ══════ 罗盘舞台（平板占 ≥67% 高度） ══════ -->
+<div class="dial-stage">
 <div class="dial-wrap">
   <div class="dial">
     <svg viewBox="0 0 420 420" id="dialSvg" aria-label="出生信息罗盘">
@@ -69,8 +70,10 @@
     </div>
   </div>
 </div>
+</div><!-- /dial-stage -->
 
-<!-- ══════ 历制 · 性别（同排） ══════ -->
+<!-- ══════ 底部信息区（平板 ≤33%：历制/生日/姓名/起盘） ══════ -->
+<div class="luopan-footer-panel">
 <div class="topbar">
   <div class="grp">
     <button class="cal on" data-cal="solar" aria-pressed="true">公历</button>
@@ -112,7 +115,6 @@
 </div>
 </div>
 
-
 <div class="place" id="placeBox">
   <div class="place-row">
     <div class="place-name">
@@ -129,6 +131,7 @@
 </div>
 
 <div class="act"><button class="btn-main" id="btnGo">起 盘</button></div>
+</div><!-- /luopan-footer-panel -->
 
 <div class="hint">外圈拨分、其内拨时（0–23）· 也可点下方读数旁的 − / + 微调</div>
 </div><!-- /dialScreen -->
