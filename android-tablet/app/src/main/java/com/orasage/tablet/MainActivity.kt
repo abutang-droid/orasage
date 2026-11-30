@@ -333,7 +333,7 @@ class MainActivity : AppCompatActivity() {
                     max-width: 920px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {
-                    max-width: 640px !important;
+                    max-width: 880px !important;
                   }
                 `;
                 (document.head || document.documentElement).appendChild(css);

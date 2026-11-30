@@ -805,7 +805,7 @@ function dialMaxWidth(){
     if(
       window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches ||
       window.matchMedia("(min-width:600px) and (max-width:1023.98px) and (min-height:600px)").matches
-    ) return 640;
+    ) return 880;
   }catch(_){}
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;

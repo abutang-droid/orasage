@@ -238,12 +238,16 @@ export function SiteTopNav({
 
   return (
     <>
-      <TabletRail
-        locale={locale}
-        brandHref={brandHref}
-        brandLabel={brandLabel}
-        categories={categories}
-      />
+      {/* BaZi tablet immersive: never mount the rail — body:has(.orasage-tablet-rail)
+          still reserves a gutter even when display:none, and Chrome 83 lacks :has(). */}
+      {context !== 'bazi' ? (
+        <TabletRail
+          locale={locale}
+          brandHref={brandHref}
+          brandLabel={brandLabel}
+          categories={categories}
+        />
+      ) : null}
       <header className="orasage-site-topnav">
         <div className="orasage-site-topnav-inner">
           <a href={brandHref} className="orasage-site-topnav-brand">

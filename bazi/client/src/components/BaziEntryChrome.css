@@ -96,6 +96,7 @@
   }
 }
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
-html.orasage-native-shell .bazi-entry-chrome {
+html.orasage-native-shell .bazi-entry-chrome,
+html[data-orasage-bazi-immersive] .bazi-entry-chrome {
   display: none !important;
 }
