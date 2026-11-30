@@ -13,12 +13,12 @@
 
 https://orasage.com/orasagetablet.apk
 
-当前版本：**2.3.0**（`versionCode` 5）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。
+当前版本：**2.3.1**（`versionCode` 6）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。沉浸式：无原生左侧栏；站点顶栏/轨由壳内注入隐藏。
 
 备用（推送后可用）：
 
-- https://cdn.jsdelivr.net/gh/abutang-droid/orasage@cursor/rebuild-tablet-apk-46a9/android-tablet/releases/orasagetablet.apk
-- https://raw.githubusercontent.com/abutang-droid/orasage/cursor/rebuild-tablet-apk-46a9/android-tablet/releases/orasagetablet.apk
+- https://cdn.jsdelivr.net/gh/abutang-droid/orasage@cursor/bazi-tablet-immersive-46a9/android-tablet/releases/orasagetablet.apk
+- https://raw.githubusercontent.com/abutang-droid/orasage/cursor/bazi-tablet-immersive-46a9/android-tablet/releases/orasagetablet.apk
 
 源站发布：`bash deploy/publish-tablet-apk.sh`
 

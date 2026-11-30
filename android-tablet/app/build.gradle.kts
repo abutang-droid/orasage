@@ -11,8 +11,8 @@ android {
         applicationId = "com.orasage.tablet"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "2.3.0"
+        versionCode = 6
+        versionName = "2.3.1"
 
         // 1280×1024 panel → portrait 1024×1280 shell (portal + BaZi + Ziwei + Tarot + Shop).
         buildConfigField("String", "START_URL", "\"https://orasage.com/zh-CN\"")

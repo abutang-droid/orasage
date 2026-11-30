@@ -47,6 +47,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         buildRail()
+        // Immersive tablet: native left rail hidden; site chrome stripped via inject.
+        binding.rail.visibility = View.GONE
         configureWebView(binding.webView)
         // 1280×1024 panels report ~1024×1280 in portrait; keep content unscaled.
         binding.webView.setInitialScale(100)
@@ -288,11 +290,13 @@ class MainActivity : AppCompatActivity() {
                 css.textContent = `
                   html[data-orasage-tablet-shell] .orasage-tablet-rail,
                   html.orasage-native-shell .orasage-tablet-rail { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-site-topnav,
                   html[data-orasage-tablet-shell] .orasage-site-topnav-menu--desktop,
                   html[data-orasage-tablet-shell] .orasage-site-topnav-desktop,
                   html[data-orasage-tablet-shell] .orasage-desktop-only { display: none !important; }
                   html[data-orasage-tablet-shell] .orasage-site-mobile-nav-toggle,
-                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-panel { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-panel,
+                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-backdrop { display: none !important; }
                   html[data-orasage-tablet-shell] body {
                     min-width: 0 !important;
                     padding-inline-start: 0 !important;
@@ -307,13 +311,13 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* BaZi luopan: use the full WebView width beside the native rail */
+                  /* BaZi luopan: full WebView width; dial caps ~10% larger than prior 560 */
                   html[data-orasage-tablet-shell] .luopan-root #dialScreen,
                   html[data-orasage-tablet-shell] .luopan-root .head,
                   html[data-orasage-tablet-shell] .luopan-root .dial-wrap,
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
                   html[data-orasage-tablet-shell] .luopan-root .readout-fit {
-                    max-width: min(560px, 100%) !important;
+                    max-width: 616px !important;
                   }
                 `;
                 (document.head || document.documentElement).appendChild(css);

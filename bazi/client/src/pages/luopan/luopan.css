@@ -26,21 +26,22 @@
 
 /* 显式定宽：body 是 align-items:center 的列 flex，本节点按 fit-content 定宽，
    会被 width:max-content 的读数行顶出一个 430px 的 min-content 地板，窄屏整页横向溢出。
-   width:100% + max-width 让窄屏真正收窄，超出部分由 fitReadout() 等比缩放消化。 */.luopan-root #dialScreen{width:100%;max-width:430px;margin:0 auto;min-width:0;}
+   width:100% + max-width 让窄屏真正收窄，超出部分由 fitReadout() 等比缩放消化。 */.luopan-root #dialScreen{width:100%;max-width:473px;margin:0 auto;min-width:0;}
 
-/* ── 页头 ── */.luopan-root .head{width:100%;max-width:430px;text-align:center;margin-bottom:16px;}.luopan-root .head h1{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:.14em;margin:0;color:var(--ink-900);}
+/* ── 页头 ── */.luopan-root .head{width:100%;max-width:473px;text-align:center;margin-bottom:16px;}.luopan-root .head h1{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:.14em;margin:0;color:var(--ink-900);}
 
 /* ── 罗盘 ── */
-/* padding 而非 margin：与页头的 margin-bottom 相邻会被合并掉，指针就没有净空了 */.luopan-root .dial-wrap{width:100%;max-width:430px;position:relative;display:flex;justify-content:center;padding-top:20px;}
+/* padding 而非 margin：与页头的 margin-bottom 相邻会被合并掉，指针就没有净空了 */.luopan-root .dial-wrap{width:100%;max-width:473px;position:relative;display:flex;justify-content:center;padding-top:20px;}
 /* 正方形：现代引擎用 aspect-ratio；Chrome 83（无 aspect-ratio，88+）靠
    engine.js ensureDialSize() 写回显式宽高像素——那是旧 Chrome 的主路径。
-   窄屏被 max-width 压窄时若高度仍写死 380，SVG 会按 meet 上下留信箱边。
+   窄屏被 max-width 压窄时若高度仍写死，SVG 会按 meet 上下留信箱边。
    Android 平板：子级 svg{height:100%}（含 absolute 铺满）常把 used height
    算成 0，环/刻度不绘出，只剩中心印。禁止 height:100% / absolute inset。
-   width 用 100%+max-width，避免仅靠 min()（虽 Chrome 79+ 已支持，双写更稳）。 */
+   width 用 100%+max-width，避免仅靠 min()（虽 Chrome 79+ 已支持，双写更稳）。
+   相对旧版 380px 等比放大约 10% → 418px。 */
 .luopan-root .dial{
   width:100%;
-  max-width:380px;
+  max-width:418px;
   aspect-ratio:1/1;
   height:auto;
   position:relative;
@@ -90,24 +91,21 @@
 /* 跨过一格：咔哒一下（被托起的读数脉冲 + 轻微震动） */.luopan-root #marks g, .luopan-root #pillarVal text{transform-box:fill-box;transform-origin:center;}.luopan-root .pulsing{animation:luopan-mkPulse .26s cubic-bezier(.3,1.5,.5,1);}
 @keyframes luopan-mkPulse{0%{transform:scale(1)}40%{transform:scale(1.24)}100%{transform:scale(1)}}
 
-/* 中心印 */.luopan-root .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+/* 中心印（装饰，无语音） */.luopan-root .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:104px;height:104px;border-radius:50%;
   background:linear-gradient(165deg,#B04C42,#8C3229);
-  box-shadow:0 8px 22px rgba(140,50,41,.32), inset 0 1px 0 rgba(255,255,255,.22);
+  box-shadow:0 8px 22px rgba(140,50,41,.32), inset 0 1px 0 rgba(255,253,248,.22);
   border:2.5px solid rgba(255,253,248,.9);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  color:#FFF9F3;cursor:pointer;user-select:none;transition:transform .18s, box-shadow .25s;
-  font-family:var(--serif);}.luopan-root .seal:active{transform:translate(-50%,-50%) scale(.95);}.luopan-root .seal.listening{animation:luopan-pulse 1.3s ease-in-out infinite;}
-@keyframes luopan-pulse{0%,100%{box-shadow:0 8px 22px rgba(140,50,41,.32),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 0 rgba(168,67,58,.42);}
-  50%{box-shadow:0 8px 22px rgba(140,50,41,.32),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 16px rgba(168,67,58,0);}}.luopan-root .seal .s1{font-size:15px;letter-spacing:.34em;text-indent:.34em;opacity:.96;}.luopan-root .seal .s3{font-size:11px;opacity:.72;letter-spacing:.14em;}
-/* 静息态只有 mic 一枚，放大居中；录音态多了「聆听…」，mic 收一档给文字让位 */.luopan-root .seal svg{width:42px;height:42px;transition:width .18s ease,height .18s ease;}.luopan-root .seal.listening svg{width:34px;height:34px;}
-@media (prefers-reduced-motion:reduce){.luopan-root .seal.listening{animation:none}.luopan-root .ring-g.snapping{transition:none}}
+  color:#FFF9F3;pointer-events:none;user-select:none;
+  font-family:var(--serif);}.luopan-root .seal .s1{font-size:28px;letter-spacing:.2em;text-indent:.2em;opacity:.96;font-weight:600;}
+@media (prefers-reduced-motion:reduce){.luopan-root .ring-g.snapping{transition:none}}
 
-/* ── 设置行：历制与性别同排（性别不写字，靠分组语义标注） ── */.luopan-root .topbar{width:100%;max-width:430px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;}.luopan-root .topbar .grp{display:flex;align-items:center;gap:6px;}.luopan-root .topbar .sep{width:1px;height:22px;background:var(--line-200);flex:0 0 1px;}.luopan-root .cal{min-height:38px;padding:0 16px;border:1px solid var(--line-200);background:var(--paper-2);
+/* ── 设置行：历制与性别同排（性别不写字，靠分组语义标注） ── */.luopan-root .topbar{width:100%;max-width:473px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;}.luopan-root .topbar .grp{display:flex;align-items:center;gap:6px;}.luopan-root .topbar .sep{width:1px;height:22px;background:var(--line-200);flex:0 0 1px;}.luopan-root .cal{min-height:38px;padding:0 16px;border:1px solid var(--line-200);background:var(--paper-2);
   border-radius:19px;font-family:var(--serif);font-size:14.5px;letter-spacing:.1em;text-indent:.1em;
   color:var(--ink-700);cursor:pointer;box-shadow:0 1px 3px rgba(34,32,28,.05);}.luopan-root .cal.on{background:var(--zhu);border-color:var(--zhu);color:#FFF9F3;box-shadow:0 2px 8px rgba(140,50,41,.22);}.luopan-root .cal:active{transform:translateY(1px);}.luopan-root .topbar .sx{min-width:52px;padding:0 14px;}
 /* 读数区：四组控件同一行；时与分也同行（分钟步进 5 分）。
-   整行宽度由内容决定，再由 fitReadout() 按容器可用宽等比缩放，任何宽度下都不换行。 */.luopan-root .readout-fit{width:100%;max-width:430px;margin-top:10px;}.luopan-root .readout{width:max-content;margin:0;display:flex;align-items:stretch;gap:9px;
+   整行宽度由内容决定，再由 fitReadout() 按容器可用宽等比缩放，任何宽度下都不换行。 */.luopan-root .readout-fit{width:100%;max-width:473px;margin-top:10px;}.luopan-root .readout{width:max-content;margin:0;display:flex;align-items:stretch;gap:9px;
   white-space:nowrap;transform-origin:top left;}.luopan-root .ro{background:transparent;border:0;padding:2px 0 3px;text-align:center;border-radius:12px;
   display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;}.luopan-root .ro .row{display:flex;align-items:center;justify-content:center;gap:2px;}.luopan-root .ro .lb{display:block;font-size:10.5px;color:var(--ink-500);letter-spacing:.1em;margin-top:1px;}.luopan-root .mini{width:19px;height:19px;flex:0 0 19px;border:0;background:transparent;border-radius:50%;
   color:var(--ink-300);font-size:13px;line-height:1;cursor:pointer;font-family:var(--font);
@@ -115,15 +113,15 @@
   letter-spacing:0;line-height:1.15;}.luopan-root .ro .val.sm{font-size:13px;min-width:44px;}.luopan-root .ro .val.tm{font-family:var(--num);font-size:15px;font-weight:650;min-width:50px;letter-spacing:.01em;}
 /* 时 : 分 之间的分组竖线 */.luopan-root .tsep{width:1px;height:16px;flex:0 0 1px;background:var(--line-200);margin:0 2px;}.luopan-root .mini.sm2{width:15px;height:15px;flex:0 0 15px;font-size:11px;}.luopan-root .ro .minv{font-family:var(--num);font-size:12px;color:var(--ink-500);min-width:32px;line-height:1.1;}.luopan-root .ro.on .minv{color:var(--zhu);}
 
-/* ── 主按钮 ── */.luopan-root .act{width:100%;max-width:430px;margin-top:16px;}.luopan-root .btn-main{width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(165deg,#3A5A76,#22384D);
+/* ── 主按钮 ── */.luopan-root .act{width:100%;max-width:473px;margin-top:16px;}.luopan-root .btn-main{width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(165deg,#3A5A76,#22384D);
   color:#FFFDF8;font-family:var(--serif);font-size:19px;letter-spacing:.42em;text-indent:.42em;font-weight:600;
-  cursor:pointer;box-shadow:0 6px 18px rgba(34,56,77,.24), inset 0 1px 0 rgba(255,255,255,.14);}.luopan-root .btn-main:active{background:linear-gradient(165deg,#2E4A63,#1B2E40);}.luopan-root .btn-main[disabled]{opacity:.42;box-shadow:none;cursor:not-allowed;}.luopan-root .hint{width:100%;max-width:430px;margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink-500);line-height:1.75;}.luopan-root .hint b{color:var(--dai-700);font-weight:600;}
+  cursor:pointer;box-shadow:0 6px 18px rgba(34,56,77,.24), inset 0 1px 0 rgba(255,255,255,.14);}.luopan-root .btn-main:active{background:linear-gradient(165deg,#2E4A63,#1B2E40);}.luopan-root .btn-main[disabled]{opacity:.42;box-shadow:none;cursor:not-allowed;}.luopan-root .hint{width:100%;max-width:473px;margin-top:12px;text-align:center;font-size:12.5px;color:var(--ink-500);line-height:1.75;}.luopan-root .hint b{color:var(--dai-700);font-weight:600;}
 
-/* 实时字幕 */.luopan-root .live{width:100%;max-width:430px;margin-top:12px;min-height:44px;background:var(--paper-2);
+/* 语音字幕已移除 */.luopan-root .live{display:none !important;width:100%;max-width:473px;margin-top:12px;min-height:44px;background:var(--paper-2);
   border:1px dashed var(--zhu-100);border-radius:14px;padding:12px 14px;font-size:16px;
   color:var(--ink-900);line-height:1.6;text-align:center;}.luopan-root .live .st{font-size:12.5px;color:var(--zhu);font-weight:600;margin-bottom:4px;letter-spacing:.06em;}.luopan-root .live .tx{color:var(--ink-700);}
 
-/* ══════ 结果屏 ══════ */.luopan-root .res{width:100%;max-width:430px;animation:luopan-fade .5s ease both;}
+/* ══════ 结果屏 ══════ */.luopan-root .res{width:100%;max-width:473px;animation:luopan-fade .5s ease both;}
 @keyframes luopan-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.luopan-root .res-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;}.luopan-root .res-top .bk{width:40px;height:40px;border:1px solid var(--line-200);background:var(--paper-2);border-radius:50%;
   display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-700);flex:0 0 40px;}.luopan-root .res-top .bk:active{background:var(--zhu-50);}.luopan-root .res-top .tt{font-family:var(--serif);font-size:19px;letter-spacing:.14em;}
 
@@ -146,7 +144,7 @@
   writing-mode:vertical-rl;text-orientation:upright;font-weight:600;}.luopan-root .bb .gan{color:var(--zhu-deep);}.luopan-root .bb .ss{font-family:var(--serif);font-size:11px;color:var(--ink-500);writing-mode:vertical-rl;
   text-orientation:upright;letter-spacing:.1em;min-height:8px;}.luopan-root .bb .line{width:26px;height:1px;background:var(--bamboo-edge);opacity:.7;}.luopan-root .bb .wxlab{font-family:var(--serif);font-size:10px;color:var(--ink-500);writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.08em;line-height:1.15;max-height:72px;}.luopan-root .bb .cang{font-family:var(--serif);font-size:10.5px;color:var(--ink-500);writing-mode:vertical-rl;
   text-orientation:upright;letter-spacing:.14em;min-height:6px;}.luopan-root .bb .wxtag{width:7px;height:7px;border-radius:50%;margin-top:1px;}.luopan-root .bamboo-row .bb{animation:luopan-unroll .55s cubic-bezier(.2,.8,.3,1) both;}
-.luopan-root .grid-cap{max-width:430px;margin:14px auto 0;padding:0 12px;text-align:center;font-size:12px;color:var(--ink-500);line-height:1.75;}
+.luopan-root .grid-cap{max-width:473px;margin:14px auto 0;padding:0 12px;text-align:center;font-size:12px;color:var(--ink-500);line-height:1.75;}
 @keyframes luopan-unroll{from{opacity:0;transform:translateY(-22px) scaleY(.82)}to{opacity:1;transform:none}}
 
 /* 竹简上方一行读序（不写说明书） */.luopan-root .bamboo-hint{text-align:center;font-size:12.5px;color:var(--ink-500);letter-spacing:.26em;
@@ -154,11 +152,11 @@
   color:var(--ink-500);letter-spacing:.34em;text-indent:.34em;}.luopan-root .fine{margin-top:10px;text-align:center;font-size:11.5px;color:var(--ink-300);line-height:1.95;}
 /* 五行墨点 */.luopan-root .ink-sec{margin-top:22px;}.luopan-root .ink-h{font-family:var(--serif);font-size:15px;color:var(--ink-700);letter-spacing:.2em;text-align:center;margin-bottom:10px;}
 
-/* 说明 */.luopan-root .res-foot{margin-top:16px;display:flex;gap:10px;}.luopan-root .res-foot button{flex:1;min-height:50px;border-radius:14px;font-size:15.5px;font-family:var(--font);cursor:pointer;}.luopan-root .b-sec{background:var(--paper-2);border:1px solid var(--line-200);color:var(--ink-700);}.luopan-root .b-sec:active{background:var(--zhu-50);}.luopan-root .stage-foot{max-width:430px;width:100%;margin-top:26px;font-size:12px;color:var(--ink-300);line-height:1.8;text-align:center;}
+/* 说明 */.luopan-root .res-foot{margin-top:16px;display:flex;gap:10px;}.luopan-root .res-foot button{flex:1;min-height:50px;border-radius:14px;font-size:15.5px;font-family:var(--font);cursor:pointer;}.luopan-root .b-sec{background:var(--paper-2);border:1px solid var(--line-200);color:var(--ink-700);}.luopan-root .b-sec:active{background:var(--zhu-50);}.luopan-root .stage-foot{max-width:473px;width:100%;margin-top:26px;font-size:12px;color:var(--ink-300);line-height:1.8;text-align:center;}
 @media (max-width:400px){
   .luopan-root{padding-left:8px;padding-right:8px;}
   /* 只收宽度、保持正方形。写死 height:340px 时，更窄的屏宽会把 SVG 拉成长方形，字和色块错位。 */
-  .luopan-root .dial{width:100%;max-width:340px;height:auto;aspect-ratio:1/1;}
+  .luopan-root .dial{width:100%;max-width:374px;height:auto;aspect-ratio:1/1;}
   .luopan-root .bamboo-row{gap:6px;}
   .luopan-root .bb{width:60px;flex:0 0 60px;}
   .luopan-root .bb .gan, .luopan-root .bb .zhi{font-size:30px;}
@@ -173,11 +171,11 @@
   .luopan-root .place,
   .luopan-root .luopan-err,
   .luopan-root .stage-foot{
-    max-width:560px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
+    max-width:616px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
   }
   .luopan-root .dial{
     width:100%;
-    max-width:440px;
+    max-width:484px;
     height:auto;
     aspect-ratio:1/1;
   }
@@ -186,7 +184,7 @@
   display:inline-flex; align-items:center; min-height:44px;
   font-size:15px; font-weight:600; color:var(--dai-700);
   text-decoration:underline; text-underline-offset:3px; margin-bottom:4px;
-}.luopan-root .place{ width:100%; max-width:430px; margin-top:14px; }.luopan-root .place-lb{ display:block; font-family:var(--serif); font-size:15px; letter-spacing:.12em;
+}.luopan-root .place{ width:100%; max-width:473px; margin-top:14px; }.luopan-root .place-lb{ display:block; font-family:var(--serif); font-size:15px; letter-spacing:.12em;
   color:var(--ink-700); margin-bottom:8px; }.luopan-root .place-hint{ margin:8px 0 0; font-size:12.5px; color:var(--ink-500); line-height:1.6; text-align:center; }.luopan-root .luopan-city-field{
   width:100%; min-height:52px; border:1.5px solid var(--line-200); background:var(--paper-2);
   border-radius:14px; padding:0 14px; font-size:17px; color:var(--ink-900);
@@ -197,7 +195,7 @@
 }.luopan-root .luopan-city-dropdown{
   margin-top:6px; background:var(--paper-2); border:1px solid var(--line-200);
   border-radius:12px; box-shadow:0 8px 24px rgba(34,32,28,.08); overflow:hidden;
-}.luopan-root .luopan-city-option{ min-height:48px; padding:10px 14px; font-size:16px; }.luopan-root .luopan-err{ width:100%; max-width:430px; margin-top:10px; text-align:center;
+}.luopan-root .luopan-city-option{ min-height:48px; padding:10px 14px; font-size:16px; }.luopan-root .luopan-err{ width:100%; max-width:473px; margin-top:10px; text-align:center;
   color:var(--zhu); font-size:15px; min-height:1.2em; }.luopan-root .luopan-busy{ opacity:.55; pointer-events:none; }
 
 .luopan-root .place { position: relative; }

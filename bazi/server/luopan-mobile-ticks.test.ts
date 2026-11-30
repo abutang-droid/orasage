@@ -34,7 +34,7 @@ describe("luopan mobile tick invariants", () => {
   it("does not lock dial height on narrow screens", () => {
     expect(css).not.toMatch(/\.dial\s*\{[^}]*height\s*:\s*340px/);
     expect(css).not.toMatch(/height:\s*340px/);
-    expect(css).toMatch(/max-width:\s*340px/);
+    expect(css).toMatch(/max-width:\s*374px/);
     expect(css).toMatch(/aspect-ratio:\s*1\/1/);
   });
 
@@ -91,7 +91,7 @@ describe.skipIf(!dist)("luopan mobile tick invariants (built dist)", () => {
     const bundle = dist!.css.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(bundle).not.toMatch(/height:\s*340px/);
     expect(bundle).not.toMatch(/transform-origin:\s*210px/);
-    expect(bundle).toMatch(/max-width:\s*340px/);
+    expect(bundle).toMatch(/max-width:\s*374px/);
     expect(bundle).toMatch(/aspect-ratio:\s*1\/1/);
     expect(bundle).toMatch(/min-height:\s*100vh/);
     expect(bundle).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
