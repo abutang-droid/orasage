@@ -339,20 +339,20 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* 1280x1024 portrait: dial stage >=67%, footer panel <=33% */
+                  /* 1280x1024 portrait: dial stage 67%, footer pinned bottom <=33% */
                   html[data-orasage-tablet-shell] .luopan-root #dialScreen {
+                    position: relative !important;
                     height: 100% !important;
                     max-width: none !important;
-                    display: flex !important;
-                    flex-direction: column !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial-stage {
-                    flex: 1 1 auto !important;
-                    max-height: 67% !important;
-                    min-height: 0 !important;
+                    position: absolute !important;
+                    top: 0 !important; left: 0 !important; right: 0 !important;
+                    height: 67% !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {
-                    flex: 0 0 auto !important;
+                    position: absolute !important;
+                    left: 0 !important; right: 0 !important; bottom: 0 !important;
                     max-height: 33% !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {

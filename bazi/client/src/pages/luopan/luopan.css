@@ -191,14 +191,12 @@
     align-items:stretch;
   }
   .luopan-root #dialScreen{
+    position:relative;
     width:100%;
     max-width:none;
     height:100%;
     max-height:100%;
     margin:0;
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
     min-height:0;
   }
   .luopan-root .luopan-last-report,
@@ -207,9 +205,11 @@
     display:none !important;
   }
   .luopan-root .dial-stage{
-    flex:1 1 auto;
-    min-height:0;
-    max-height:67%;
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:67%;
     width:100%;
     display:flex;
     align-items:center;
@@ -218,9 +218,13 @@
     box-sizing:border-box;
   }
   .luopan-root .luopan-footer-panel{
-    flex:0 0 auto;
-    width:100%;
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:auto;
     max-height:33%;
+    width:100%;
     min-height:0;
     overflow:hidden;
     display:flex;

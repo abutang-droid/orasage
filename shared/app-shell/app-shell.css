@@ -650,6 +650,10 @@ html[data-orasage-bazi-immersive] body {
   position: fixed;
   inset: 0;
 }
+html[data-orasage-bazi-immersive] body > div {
+  height: 100% !important;
+  max-height: 100% !important;
+}
 html[data-orasage-bazi-immersive] .orasage-app-main {
   padding: 0 !important;
   margin: 0 !important;

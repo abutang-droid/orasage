@@ -96,8 +96,8 @@ function AppBody() {
         style={{
           display: "flex",
           flexDirection: "column",
-          minHeight: isImmersive ? "100dvh" : "auto",
-          height: isImmersive ? "100dvh" : undefined,
+          minHeight: isImmersive ? "100%" : "auto",
+          height: isImmersive ? "100%" : undefined,
           overflow: isImmersive ? "hidden" : undefined,
           overscrollBehavior: isImmersive ? "none" : undefined,
         }}
