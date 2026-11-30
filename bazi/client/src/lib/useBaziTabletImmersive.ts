@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 export const BAZI_TABLET_MQ =
   '(min-width:600px) and (min-height:600px) and (pointer:coarse), (min-width:600px) and (max-width:1023.98px) and (min-height:600px)';
 
+const SCROLL_ALLOW =
+  '.dial, input, textarea, select, button, a, .luopan-city-dropdown, [data-allow-scroll]';
+
 /**
  * Marks `html[data-orasage-bazi-immersive]` while a BaZi page is on a tablet viewport.
  * Luopan skips AppShell, so this must also run from LuopanPage itself.
+ * Also locks page rubber-band / edge panning (dial + form inputs still work).
  */
 export function useBaziTabletImmersive(): boolean {
   const [on, setOn] = useState(false);
@@ -28,6 +32,35 @@ export function useBaziTabletImmersive(): boolean {
       else mq.removeListener(apply);
     };
   }, []);
+
+  useEffect(() => {
+    if (!on) return;
+
+    const blockTouchMove = (e: TouchEvent) => {
+      const t = e.target as Element | null;
+      if (t && typeof t.closest === 'function' && t.closest(SCROLL_ALLOW)) return;
+      e.preventDefault();
+    };
+    const blockWheel = (e: WheelEvent) => {
+      const t = e.target as Element | null;
+      if (t && typeof t.closest === 'function' && t.closest(SCROLL_ALLOW)) return;
+      e.preventDefault();
+    };
+
+    document.addEventListener('touchmove', blockTouchMove, { passive: false });
+    document.addEventListener('wheel', blockWheel, { passive: false });
+    const prevX = document.documentElement.style.overflow;
+    const prevY = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('touchmove', blockTouchMove);
+      document.removeEventListener('wheel', blockWheel);
+      document.documentElement.style.overflow = prevX;
+      document.body.style.overflow = prevY;
+    };
+  }, [on]);
 
   return on;
 }

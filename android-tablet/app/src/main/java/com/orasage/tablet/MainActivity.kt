@@ -304,19 +304,33 @@ class MainActivity : AppCompatActivity() {
                     padding: 0 !important;
                     margin: 0 !important;
                   }
-                  html[data-orasage-tablet-shell] .luopan-root {
-                    padding: 4px 10px 12px !important;
-                  }
                   html[data-orasage-tablet-shell] .luopan-root .hint,
                   html[data-orasage-tablet-shell] .luopan-root .place-hint {
                     display: none !important;
                   }
+                  html[data-orasage-tablet-shell],
                   html[data-orasage-tablet-shell] body {
                     min-width: 0 !important;
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                     padding-left: 0 !important;
                     margin-left: 0 !important;
+                    overflow: hidden !important;
+                    overscroll-behavior: none !important;
+                    height: 100% !important;
+                    max-height: 100% !important;
+                    touch-action: manipulation;
+                  }
+                  html[data-orasage-tablet-shell] body {
+                    position: fixed !important;
+                    inset: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root {
+                    padding: 4px 10px 12px !important;
+                    overflow: hidden !important;
+                    overscroll-behavior: none !important;
+                    height: 100vh !important;
+                    max-height: 100vh !important;
                   }
                   html[data-orasage-tablet-shell] .orasage-app-shell,
                   html[data-orasage-tablet-shell] .orasage-site-chrome {

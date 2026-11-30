@@ -168,8 +168,13 @@
     padding:4px 10px 12px;
     width:100%;
     max-width:none;
-    min-height:100vh;
-    min-height:100dvh;
+    height:100vh;
+    height:100dvh;
+    max-height:100vh;
+    max-height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    overscroll-behavior:none;
     justify-content:flex-start;
   }
   .luopan-root .luopan-last-report,
@@ -215,6 +220,12 @@ html[data-orasage-tablet-shell] .luopan-root,
 html.orasage-native-shell .luopan-root,
 html[data-orasage-bazi-immersive] .luopan-root{
   padding:4px 10px 12px;
+  height:100vh;
+  height:100dvh;
+  max-height:100vh;
+  max-height:100dvh;
+  overflow:hidden;
+  overscroll-behavior:none;
 }
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
 html.orasage-native-shell .bazi-entry-chrome,

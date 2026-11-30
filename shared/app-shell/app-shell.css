@@ -631,17 +631,32 @@
   }
 }
 
-/* Chrome 83 无 :has()：由 JS 写 data-orasage-bazi-immersive，清掉 body 预留白边 */
+/* Chrome 83 无 :has()：由 JS 写 data-orasage-bazi-immersive，清掉 body 预留白边并锁死滚动 */
 html[data-orasage-bazi-immersive],
 html[data-orasage-bazi-immersive] body {
   padding: 0 !important;
   margin: 0 !important;
   padding-inline-start: 0 !important;
   padding-inline-end: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: manipulation;
+}
+html[data-orasage-bazi-immersive] body {
+  position: fixed;
+  inset: 0;
 }
 html[data-orasage-bazi-immersive] .orasage-app-main {
   padding: 0 !important;
   margin: 0 !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: 100% !important;
+  max-height: 100% !important;
 }
 html[data-orasage-bazi-immersive] .orasage-site-topnav,
 html[data-orasage-bazi-immersive] .orasage-tablet-rail,
