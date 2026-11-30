@@ -8,6 +8,7 @@ import { calcSingleBazi, loadLunarLib, recommendBracelet } from '@/lib/bazi';
 import { cityApi } from '@/lib/city-client';
 import { saveCheckoutSnapshot } from '@/lib/checkout-session';
 import { BaziEntryChrome } from '@/components/BaziEntryChrome';
+import { useBaziTabletImmersive } from '@/lib/useBaziTabletImmersive';
 import { initLuopan, type LuopanDialState } from './luopan/engine.js';
 import { syncBaziSingleReading } from '@/lib/reading-sync';
 import { saveLastReadingId } from '@/_core/hooks/usePaymentFlow';
@@ -29,6 +30,8 @@ function classicRestorePath(): string {
 }
 
 export default function LuopanPage() {
+  // Luopan skips AppShell — still need the immersive html marker for Chrome 83 CSS.
+  const tabletImmersive = useBaziTabletImmersive();
   const [, setLocation] = useLocation();
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<{ destroy: () => void } | null>(null);
@@ -153,9 +156,9 @@ export default function LuopanPage() {
   );
 
   return (
-    <div className={`luopan-root${busy ? ' luopan-busy' : ''}`}>
-      <BaziEntryChrome active="luopan" />
-      {lastReport ? (
+    <div className={`luopan-root${busy ? ' luopan-busy' : ''}${tabletImmersive ? ' luopan-tablet-immersive' : ''}`}>
+      {tabletImmersive ? null : <BaziEntryChrome active="luopan" />}
+      {lastReport && !tabletImmersive ? (
         <a className="luopan-last-report" href={lastReport}>
           查看上次报告
         </a>
