@@ -3,6 +3,7 @@ import { getDisclaimerCopy } from '../../../shared/app-shell/disclaimer-copy.ts'
 import { installHeadTags } from '../../../shared/pwa/install-manifest.ts';
 import { topNavHtml } from './top-nav-html.ts';
 import { authLoginLabel } from './auth-page-copy.ts';
+import { urls } from './site-urls.ts';
 
 const LOCALES = EXTENDED_LOCALES;
 
@@ -34,7 +35,7 @@ export function localeFromRedirect(url?: string): string {
 }
 
 function mainPortalUrl(locale: string): string {
-  return `https://orasage.com/${locale}`;
+  return `${urls().main}/${locale}`;
 }
 
 function authStrings(locale: string): FooterStrings {
