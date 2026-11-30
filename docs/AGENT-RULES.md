@@ -69,7 +69,8 @@
 **正确做法（改 `bazi/client/src/pages/luopan/` 时必守）**：
 
 - `.dial` 始终用 `aspect-ratio: 1/1` + `height: auto`；`@media (max-width:400px)` 只收 `max-width`，**禁止**再写死高度。
-- `#dialSvg` 必须 `width:100%; height:auto; aspect-ratio:1/1`。**禁止** `height:100%` 或 `position:absolute; inset:0` 铺满——Android 平板 Chrome 会把 SVG used height 算成 0，环/刻度不绘出、只剩中心 mic 印（2026-11-29）。`engine.js` 的 `ensureDialSize()` 是运行时兜底，不能替代正确 CSS。
+- `#dialSvg` 在支持 `aspect-ratio` 的引擎上用 `width:100%; height:auto; aspect-ratio:1/1`。**禁止**在现代路径写 `height:100%` / `position:absolute; inset:0`——会把 used height 算成 0，只剩中心 mic 印（2026-11-29）。
+- **Chrome 83 / Android 11 ZC-356**：无 `aspect-ratio`（88+），且打包产物若含 **private methods**（84+）会导致 `type=module` 整包 SyntaxError、罗盘根本不挂载。`vite.config.ts` 必须 `build.target: "chrome83"`；`ensureDialSize()` 始终写回正方形像素宽高；`index.html` 有旧 Chrome 计算器模式兜底。
 - 整环旋转：`spinRing()` → SVG `transform="rotate(th Cx Cy)"`，并清空 `style.transform`。
 - 刻度正向：`uprightLabel()` → SVG `rotate(angle x y)`，**不要**给 `.tick-t` / `.hour-t` / `.min-t` / `.ring-g` 写 CSS rotate / `transform-origin: 210px`。
 - 合并其它分支 / overlay `bazi/dist` 前，跑 `pnpm exec vitest run server/luopan-mobile-ticks.test.ts`（源码 + **已构建 dist** 都扫）；测试失败则禁止 scp/tar 覆盖生产。`deploy/bazi/deploy-bazi.sh` 在 `pnpm run build` 后也会跑同一套测试。

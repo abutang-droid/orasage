@@ -967,29 +967,45 @@ if(goBtn) goBtn.onclick=()=>{
 syncL();
 ["year","month","day","hour","min"].forEach(k=>{ RI[k].th=-idxOf(k)*RI[k].step; render(k); });
 
-/* Android 平板 Chrome：#dialSvg height:100% / aspect-ratio 偶发 used height=0，
-   环与刻度不绘出、只剩中心印。始终按容器宽写回正方形像素尺寸（不只塌缩时）。 */
+/* Android 平板 / Chrome 83：无 aspect-ratio（88+）时 height:auto 的 .dial 常塌成 0，
+   #dialSvg height:100% 也会 used height=0，只剩中心印。
+   主路径：始终按容器可用宽写回正方形显式像素（CSS aspect-ratio 只是现代增强）。 */
+function dialMaxWidth(){
+  try{
+    if(window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches) return 440;
+  }catch(_){}
+  const iw=Math.round(window.innerWidth||0);
+  if(iw>0&&iw<=400) return 340;
+  return 380;
+}
 function ensureDialSize(){
   const svg=$("#dialSvg"), box=$(".dial");
   if(!svg||!box) return;
   const host=box.parentElement;
-  let w=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
-  if(w<40){
-    const hw=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
-    const iw=Math.round(window.innerWidth||0);
-    w=Math.max(120, Math.min(440, hw||iw||380));
-    box.style.width=w+"px";
+  /* 用父级可用宽，避免读到上次写死的 box.style.width 而无法随 resize 收缩 */
+  let avail=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
+  if(avail<40){
+    avail=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
   }
-  const h=Math.round(svg.getBoundingClientRect().height||0);
-  const attrW=svg.getAttribute("width");
-  const need=h<40 || !attrW || Math.abs((+attrW||0)-w)>1;
-  if(!need) return;
+  if(avail<40){
+    avail=Math.round(window.innerWidth||0);
+  }
+  const maxW=dialMaxWidth();
+  const w=Math.max(120, Math.min(maxW, avail||maxW));
+  const prev=+svg.getAttribute("width")||0;
+  box.style.width=w+"px";
+  box.style.height=w+"px";
+  box.style.maxWidth="100%";
+  box.style.minHeight="0";
+  box.style.paddingBottom="0";
   svg.style.width=w+"px";
   svg.style.height=w+"px";
   svg.style.maxWidth="100%";
   svg.setAttribute("width", String(w));
   svg.setAttribute("height", String(w));
-  ["year","month","day","hour","min"].forEach(k=>render(k));
+  if(Math.abs(prev-w)>1){
+    ["year","month","day","hour","min"].forEach(k=>render(k));
+  }
 }
 function releaseDialFocus(){
   const dial=$(".dial");

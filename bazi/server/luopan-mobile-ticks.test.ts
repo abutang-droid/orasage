@@ -46,6 +46,25 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).toContain("function ensureDialSize");
   });
 
+  it("Chrome 83 path: ensureDialSize always pins square px (no aspect-ratio)", () => {
+    expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
+    expect(css).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
+  });
+
+  it("ships Chrome 83 fallbacks (no sole reliance on aspect-ratio / dvh)", () => {
+    // 100vh 在前，100dvh 渐进增强（Chrome 108+）
+    expect(css).toMatch(/min-height:\s*100vh/);
+    expect(css).toMatch(/min-height:\s*100dvh/);
+    // 旧引擎无 aspect-ratio 时的占位，且不得用 absolute+height:100% 铺 SVG
+    expect(css).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
+    expect(engine).toContain("function dialMaxWidth");
+    // ensureDialSize 必须写回 SVG width/height 属性（Chrome 83 主路径）
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']width["']/);
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
+    expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
+  });
+
   it("does not CSS-rotate ring groups or tick labels", () => {
     // 曾用 transform-origin:210px + will-change 配合 CSS rotate，窄屏必炸
     expect(css).not.toMatch(/\.ring-g\s*\{[^}]*will-change:\s*transform/);
@@ -74,11 +93,21 @@ describe.skipIf(!dist)("luopan mobile tick invariants (built dist)", () => {
     expect(bundle).not.toMatch(/transform-origin:\s*210px/);
     expect(bundle).toMatch(/max-width:\s*340px/);
     expect(bundle).toMatch(/aspect-ratio:\s*1\/1/);
+    expect(bundle).toMatch(/min-height:\s*100vh/);
+    expect(bundle).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
   });
 
   it("built JS rotates rings in SVG user space, not CSS deg", () => {
     const js = dist!.js;
     expect(js).toMatch(/setAttribute\("transform",`rotate\(/);
     expect(js).not.toMatch(/\.style\.transform=`rotate\(\$\{[^}]+\}deg\)`/);
+  });
+
+  it("built JS always pins dial SVG width/height for old Chrome", () => {
+    const js = dist!.js;
+    // 函数名会被 minify 掉；保留的是 dialMaxWidth 用的 media 串 + setAttribute 宽高
+    expect(js).toMatch(/\(min-width:600px\) and \(min-height:600px\) and \(pointer:coarse\)/);
+    expect(js).toMatch(/setAttribute\(["']width["']/);
+    expect(js).toMatch(/setAttribute\(["']height["']/);
   });
 });
