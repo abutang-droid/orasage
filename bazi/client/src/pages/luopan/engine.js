@@ -967,23 +967,51 @@ if(goBtn) goBtn.onclick=()=>{
 syncL();
 ["year","month","day","hour","min"].forEach(k=>{ RI[k].th=-idxOf(k)*RI[k].step; render(k); });
 
-/* Android 平板 Chrome：偶发把 #dialSvg 的 used height 算成 0（height:100% 塌缩），
-   环与刻度不绘出、只剩中心印。按父级宽度写回正方形像素尺寸并强制重绘。 */
+/* Android 平板 Chrome：#dialSvg height:100% / aspect-ratio 偶发 used height=0，
+   环与刻度不绘出、只剩中心印。始终按容器宽写回正方形像素尺寸（不只塌缩时）。 */
 function ensureDialSize(){
   const svg=$("#dialSvg"), box=$(".dial");
   if(!svg||!box) return;
-  const w=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
-  const h=Math.round(svg.getBoundingClientRect().height||0);
-  if(w>=40&&h<40){
-    svg.setAttribute("width", String(w));
-    svg.setAttribute("height", String(w));
-    svg.style.width=w+"px";
-    svg.style.height=w+"px";
-    ["year","month","day","hour","min"].forEach(k=>render(k));
+  const host=box.parentElement;
+  let w=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
+  if(w<40){
+    const hw=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
+    const iw=Math.round(window.innerWidth||0);
+    w=Math.max(120, Math.min(440, hw||iw||380));
+    box.style.width=w+"px";
   }
+  const h=Math.round(svg.getBoundingClientRect().height||0);
+  const attrW=svg.getAttribute("width");
+  const need=h<40 || !attrW || Math.abs((+attrW||0)-w)>1;
+  if(!need) return;
+  svg.style.width=w+"px";
+  svg.style.height=w+"px";
+  svg.style.maxWidth="100%";
+  svg.setAttribute("width", String(w));
+  svg.setAttribute("height", String(w));
+  ["year","month","day","hour","min"].forEach(k=>render(k));
+}
+function releaseDialFocus(){
+  const dial=$(".dial");
+  if(!dial) return;
+  dial.classList.remove("focus");
+  ["year","month","day","hour","min"].forEach(k=>focusRing(k,false));
+  ["year","month","day","hour","min"].forEach(k=>setRingFocus(k,false));
 }
 ensureDialSize();
 requestAnimationFrame(()=>{ ensureDialSize(); fitReadout(true); });
+setTimeout(()=>ensureDialSize(), 0);
+setTimeout(()=>ensureDialSize(), 300);
+let dialRo=null;
+try{
+  if(typeof ResizeObserver!=="undefined"){
+    dialRo=new ResizeObserver(()=>ensureDialSize());
+    const box=$(".dial"); if(box) dialRo.observe(box);
+  }
+}catch(_){}
+const onPageShow=()=>{ releaseDialFocus(); ensureDialSize(); fitReadout(true); };
+window.addEventListener("pageshow", onPageShow);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") onPageShow(); });
 
 /* ── 入场：五环依次轻摆并「胀一下」，把「拨动 + 选中会加粗」这件事演给人看 ──
    摆幅按各环步长缩放（≤ 半格），摆动期间误触也不会跳到隔壁格。 */
@@ -1012,6 +1040,8 @@ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     applyTranscript: handle,
     destroy() {
       window.removeEventListener("resize", onWinResize);
+      window.removeEventListener("pageshow", onPageShow);
+      try { dialRo && dialRo.disconnect && dialRo.disconnect(); } catch (_) {}
       recording=false;
       try { rec && rec.abort && rec.abort(); } catch (_) {}
     }

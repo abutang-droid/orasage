@@ -40,6 +40,9 @@
   height:auto;
   position:relative;
   touch-action:none;
+  /* 独立合成层：避开 Android Chrome 上 sticky + backdrop-filter 把 SVG 吃掉的情况 */
+  transform:translateZ(0);
+  isolation:isolate;
 }
 .luopan-root .dial > svg#dialSvg{
   display:block;
@@ -48,6 +51,7 @@
   aspect-ratio:1/1;
   overflow:visible;
   /* 禁止再写 height:100% / position:absolute inset:0 — Android 会塌成 0 高 */
+  transform:translateZ(0);
 }
 /* 整环旋转在 SVG transform 里绕 (210,210) 完成。不要再给 .ring-g 写 CSS rotate：
    窄屏 SVG 缩放后 CSS 盒与用户坐标叠不上，数字会甩出环。 */
