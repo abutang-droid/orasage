@@ -7,10 +7,13 @@ Type=simple
 User=ubuntu
 WorkingDirectory=/opt/orasage/main
 EnvironmentFile=/opt/orasage/.env
+EnvironmentFile=-/opt/orasage/main/.env
 Environment=NODE_ENV=production
-Environment=PORT=3100
-Environment=HOSTNAME=127.0.0.1
-ExecStart=/usr/local/bin/npm start
+# Cloudflare Tunnel + nginx split listen on 127.0.0.1:3100 and proxy to Next on :3105.
+Environment=PORT=3105
+Environment=__NEXT_PRIVATE_ORIGIN=http://127.0.0.1:3105
+# Do not bind -H 127.0.0.1 — Next self-proxy then fails with EADDRNOTAVAIL.
+ExecStart=/opt/orasage/main/node_modules/.bin/next start -p 3105
 Restart=always
 RestartSec=5
 
