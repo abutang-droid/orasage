@@ -157,7 +157,8 @@ class MainActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
-            loadWithOverviewMode = true
+            // Overview mode shrinks BaZi/luopan oddly beside the native rail.
+            loadWithOverviewMode = false
             useWideViewPort = true
             builtInZoomControls = false
             displayZoomControls = false
@@ -269,27 +270,70 @@ class MainActivity : AppCompatActivity() {
     /**
      * Target panel is 1280×1024 (portrait 1024×1280). Hide the site's own tablet rail /
      * desktop top menu so only the native left rail remains — avoids a double sidebar.
+     *
+     * Important: `display:none` on `.orasage-tablet-rail` is not enough. Site CSS uses
+     * `body:has(.orasage-tablet-rail) { padding-inline-start: … }` which still matches a
+     * hidden rail and leaves a ghost gutter that squeezes BaZi classic / shell pages.
      */
     private fun injectTabletChrome(view: WebView?) {
         if (view == null) return
         val js =
             """
             (function(){
-              if (window.__orasageTabletShell) return;
-              window.__orasageTabletShell = true;
-              var css = document.createElement('style');
-              css.id = 'orasage-tablet-shell-css';
-              css.textContent = `
-                .orasage-tablet-rail { display: none !important; }
-                .orasage-site-topnav-desktop, .orasage-desktop-only { display: none !important; }
-                .orasage-site-mobile-nav-toggle, .orasage-site-mobile-nav-panel { display: none !important; }
-                body { min-width: 0 !important; }
-                @media (min-width: 600px) {
-                  .orasage-app-shell, .orasage-site-chrome { padding-left: 0 !important; margin-left: 0 !important; }
-                }
-              `;
-              (document.head || document.documentElement).appendChild(css);
               document.documentElement.setAttribute('data-orasage-tablet-shell', '1024x1280');
+              document.documentElement.classList.add('orasage-native-shell');
+              if (!document.getElementById('orasage-tablet-shell-css')) {
+                var css = document.createElement('style');
+                css.id = 'orasage-tablet-shell-css';
+                css.textContent = `
+                  html[data-orasage-tablet-shell] .orasage-tablet-rail,
+                  html.orasage-native-shell .orasage-tablet-rail { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-site-topnav-menu--desktop,
+                  html[data-orasage-tablet-shell] .orasage-site-topnav-desktop,
+                  html[data-orasage-tablet-shell] .orasage-desktop-only { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-toggle,
+                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-panel { display: none !important; }
+                  html[data-orasage-tablet-shell] body {
+                    min-width: 0 !important;
+                    padding-inline-start: 0 !important;
+                    margin-inline-start: 0 !important;
+                    padding-left: 0 !important;
+                    margin-left: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .orasage-app-shell,
+                  html[data-orasage-tablet-shell] .orasage-site-chrome {
+                    padding-left: 0 !important;
+                    margin-left: 0 !important;
+                    padding-inline-start: 0 !important;
+                    margin-inline-start: 0 !important;
+                  }
+                  /* BaZi luopan: use the full WebView width beside the native rail */
+                  html[data-orasage-tablet-shell] .luopan-root #dialScreen,
+                  html[data-orasage-tablet-shell] .luopan-root .head,
+                  html[data-orasage-tablet-shell] .luopan-root .dial-wrap,
+                  html[data-orasage-tablet-shell] .luopan-root .topbar,
+                  html[data-orasage-tablet-shell] .luopan-root .readout-fit {
+                    max-width: min(560px, 100%) !important;
+                  }
+                `;
+                (document.head || document.documentElement).appendChild(css);
+              }
+              function stripWebRails(){
+                document.querySelectorAll('.orasage-tablet-rail').forEach(function(el){
+                  el.setAttribute('data-orasage-native-hidden', '1');
+                  el.remove();
+                });
+              }
+              stripWebRails();
+              if (!window.__orasageTabletShellObserver) {
+                window.__orasageTabletShellObserver = true;
+                try {
+                  new MutationObserver(stripWebRails).observe(document.documentElement, {
+                    childList: true,
+                    subtree: true,
+                  });
+                } catch (e) {}
+              }
             })();
             """.trimIndent()
         view.evaluateJavascript(js, null)
@@ -308,6 +352,10 @@ class MainActivity : AppCompatActivity() {
                     view: WebView,
                     request: WebResourceRequest,
                 ): Boolean = handleUrl(request.url)
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    injectTabletChrome(view)
+                }
             }
     }
 
