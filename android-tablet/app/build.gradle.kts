@@ -11,11 +11,11 @@ android {
         applicationId = "com.orasage.tablet"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "2.3.3"
+        versionCode = 9
+        versionName = "2.3.4"
 
-        // 1280×1024 panel → portrait 1024×1280 shell (portal + BaZi + Ziwei + Tarot + Shop).
-        buildConfigField("String", "START_URL", "\"https://orasage.com/zh-CN\"")
+        // Open straight into BaZi luopan (tablet one-screen test surface).
+        buildConfigField("String", "START_URL", "\"https://bazi.orasage.com/\"")
         buildConfigField("String", "ALLOWED_HOST_SUFFIX", "\".orasage.com\"")
         buildConfigField("String", "ALLOWED_ROOT_HOST", "\"orasage.com\"")
         buildConfigField("int", "TARGET_WIDTH_PX", "1024")

@@ -9,7 +9,7 @@ enum class TabletApp(
     val labelZh: String,
     val url: String,
 ) {
-    HOME("home", "首页", BuildConfig.START_URL),
+    HOME("home", "首页", "https://bazi.orasage.com/"),
     BAZI("bazi", "八字", "https://bazi.orasage.com/"),
     ZIWEI("ziwei", "紫微", "https://ziwei.orasage.com/chart"),
     TAROT("tarot", "塔罗", "https://tarot.orasage.com/"),

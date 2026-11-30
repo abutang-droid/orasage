@@ -161,15 +161,20 @@
   .luopan-root .bb{width:60px;flex:0 0 60px;}
   .luopan-root .bb .gan, .luopan-root .bb .zhi{font-size:30px;}
 }
-/* 平板沉浸：顶栏已藏，去掉上下左右留白，转盘尽量铺满可用宽 */
+/* 平板沉浸：一屏放下转盘 + 姓名/出生地 + 起盘；转盘按视口高度收，不顶出表单 */
 @media (min-width:600px) and (min-height:600px) and (pointer:coarse),
        (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
   .luopan-root{
-    padding:8px 12px 28px;
+    padding:4px 10px 12px;
     width:100%;
     max-width:none;
+    min-height:100vh;
+    min-height:100dvh;
+    justify-content:flex-start;
   }
-  .luopan-root .luopan-last-report{
+  .luopan-root .luopan-last-report,
+  .luopan-root .hint,
+  .luopan-root .place-hint{
     display:none !important;
   }
   .luopan-root #dialScreen,
@@ -179,21 +184,37 @@
   .luopan-root .readout-fit,
   .luopan-root .place,
   .luopan-root .act,
-  .luopan-root .hint,
   .luopan-root .luopan-err,
   .luopan-root .stage-foot{
-    max-width:920px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
+    max-width:720px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
   }
+  .luopan-root .dial-wrap{padding-top:8px;}
+  .luopan-root .topbar{margin-top:8px;}
+  .luopan-root .readout-fit{margin-top:6px;}
+  .luopan-root .place{margin-top:8px;}
+  .luopan-root .place-lb{margin-bottom:4px;font-size:13px;}
+  .luopan-root .luopan-city-field,
+  .luopan-root .luopan-name-field{
+    min-height:44px;
+  }
+  .luopan-root .luopan-city-field input,
+  .luopan-root .luopan-name-field{
+    min-height:42px;
+    font-size:16px;
+  }
+  .luopan-root .act{margin-top:10px;}
+  .luopan-root .btn-main{min-height:48px;font-size:17px;}
   .luopan-root .dial{
     width:100%;
-    max-width:880px;
+    max-width:560px;
     height:auto;
     aspect-ratio:1/1;
   }
 }
 html[data-orasage-tablet-shell] .luopan-root,
-html.orasage-native-shell .luopan-root{
-  padding:8px 12px 28px;
+html.orasage-native-shell .luopan-root,
+html[data-orasage-bazi-immersive] .luopan-root{
+  padding:4px 10px 12px;
 }
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
 html.orasage-native-shell .bazi-entry-chrome,

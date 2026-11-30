@@ -52,6 +52,12 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
   });
 
+  it("sizes tablet dial from viewport height so form fits one screen", () => {
+    expect(engine).toContain("function isTabletViewport");
+    expect(engine).toMatch(/vh\s*-\s*520/);
+    expect(css).toMatch(/max-width:\s*560px/);
+  });
+
   it("Chrome 83 path: ensureDialSize always pins square px (no aspect-ratio)", () => {
     expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
     expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);

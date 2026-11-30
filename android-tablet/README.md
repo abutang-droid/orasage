@@ -13,7 +13,7 @@
 
 https://orasage.com/orasagetablet.apk
 
-当前版本：**2.3.3**（`versionCode` 8）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。沉浸式：无原生左侧栏；站点顶栏/轨由壳内注入隐藏。
+当前版本：**2.3.4**（`versionCode` 9）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。沉浸式：无原生左侧栏；站点顶栏/轨由壳内注入隐藏。
 
 备用（推送后可用）：
 
@@ -25,7 +25,7 @@ https://orasage.com/orasagetablet.apk
 
 ## 行为
 
-- 启动进入中文门户；`*.orasage.com` 内跳转（登录、商城、八字、紫微、塔罗）留在同一个 WebView。
+- 启动直接进入八字罗盘（`https://bazi.orasage.com/`）；`*.orasage.com` 内跳转留在同一个 WebView。
 - `screenOrientation=portrait`，不随重力旋转到横屏。
 - `supports-screens` 声明 large / xlarge，并要求 `requiresSmallestWidthDp=600`。
 - 站点本身已有平板左侧导航轨（见 `shared/app-shell/`），短边 ≥600px 时会自动显示。

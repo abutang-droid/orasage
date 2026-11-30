@@ -305,7 +305,11 @@ class MainActivity : AppCompatActivity() {
                     margin: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root {
-                    padding: 8px 12px 28px !important;
+                    padding: 4px 10px 12px !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .hint,
+                  html[data-orasage-tablet-shell] .luopan-root .place-hint {
+                    display: none !important;
                   }
                   html[data-orasage-tablet-shell] body {
                     min-width: 0 !important;
@@ -321,19 +325,18 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* BaZi luopan: fill WebView; dial up to 640px */
+                  /* One-screen: dial capped so name + 起盘 stay visible */
                   html[data-orasage-tablet-shell] .luopan-root #dialScreen,
                   html[data-orasage-tablet-shell] .luopan-root .head,
                   html[data-orasage-tablet-shell] .luopan-root .dial-wrap,
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
                   html[data-orasage-tablet-shell] .luopan-root .readout-fit,
                   html[data-orasage-tablet-shell] .luopan-root .place,
-                  html[data-orasage-tablet-shell] .luopan-root .act,
-                  html[data-orasage-tablet-shell] .luopan-root .hint {
-                    max-width: 920px !important;
+                  html[data-orasage-tablet-shell] .luopan-root .act {
+                    max-width: 720px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {
-                    max-width: 880px !important;
+                    max-width: 560px !important;
                   }
                 `;
                 (document.head || document.documentElement).appendChild(css);
@@ -427,7 +430,8 @@ class MainActivity : AppCompatActivity() {
         }
         // Launcher shortcut extras: orasage://open?app=bazi
         val appId = intent?.getStringExtra(EXTRA_APP)
-        val app = TabletApp.entries.find { it.id == appId } ?: TabletApp.HOME
+        // Default launch: BaZi luopan (one-screen tablet test surface).
+        val app = TabletApp.entries.find { it.id == appId } ?: TabletApp.BAZI
         return Start(app, app.url)
     }
 
