@@ -802,7 +802,10 @@ syncL();
    主路径：始终按容器可用宽写回正方形显式像素（CSS aspect-ratio 只是现代增强）。 */
 function dialMaxWidth(){
   try{
-    if(window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches) return 484;
+    if(
+      window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches ||
+      window.matchMedia("(min-width:600px) and (max-width:1023.98px) and (min-height:600px)").matches
+    ) return 640;
   }catch(_){}
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;

@@ -615,13 +615,24 @@
     align-items: center;
   }
 
-  /* 八字平板沉浸：隐藏左侧导航轨与整条顶部导航，给罗盘让出全宽 */
+  /* 八字平板沉浸：隐藏左侧导航轨、顶部导航与页脚，去掉壳层边距白边 */
   body:has(.orasage-app-shell[data-app="bazi"]) {
     padding-inline-start: 0 !important;
+    padding-inline-end: 0 !important;
+    margin: 0 !important;
   }
   .orasage-app-shell[data-app="bazi"] .orasage-tablet-rail,
-  .orasage-app-shell[data-app="bazi"] .orasage-site-topnav {
+  .orasage-app-shell[data-app="bazi"] .orasage-site-topnav,
+  .orasage-app-shell[data-app="bazi"] .orasage-portal-footer {
     display: none !important;
+  }
+  .orasage-app-shell[data-app="bazi"] .orasage-app-main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .orasage-app-shell[data-app="bazi"] {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
 

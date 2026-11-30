@@ -296,7 +296,17 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .orasage-desktop-only { display: none !important; }
                   html[data-orasage-tablet-shell] .orasage-site-mobile-nav-toggle,
                   html[data-orasage-tablet-shell] .orasage-site-mobile-nav-panel,
-                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-backdrop { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-site-mobile-nav-backdrop,
+                  html[data-orasage-tablet-shell] .orasage-portal-footer,
+                  html[data-orasage-tablet-shell] .bazi-entry-chrome,
+                  html[data-orasage-tablet-shell] .luopan-last-report { display: none !important; }
+                  html[data-orasage-tablet-shell] .orasage-app-main {
+                    padding: 0 !important;
+                    margin: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root {
+                    padding: 8px 12px 28px !important;
+                  }
                   html[data-orasage-tablet-shell] body {
                     min-width: 0 !important;
                     padding-inline-start: 0 !important;
@@ -311,13 +321,19 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* BaZi luopan: full WebView width; dial caps ~10% larger than prior 560 */
+                  /* BaZi luopan: fill WebView; dial up to 640px */
                   html[data-orasage-tablet-shell] .luopan-root #dialScreen,
                   html[data-orasage-tablet-shell] .luopan-root .head,
                   html[data-orasage-tablet-shell] .luopan-root .dial-wrap,
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
-                  html[data-orasage-tablet-shell] .luopan-root .readout-fit {
-                    max-width: 616px !important;
+                  html[data-orasage-tablet-shell] .luopan-root .readout-fit,
+                  html[data-orasage-tablet-shell] .luopan-root .place,
+                  html[data-orasage-tablet-shell] .luopan-root .act,
+                  html[data-orasage-tablet-shell] .luopan-root .hint {
+                    max-width: 920px !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .dial {
+                    max-width: 640px !important;
                   }
                 `;
                 (document.head || document.documentElement).appendChild(css);

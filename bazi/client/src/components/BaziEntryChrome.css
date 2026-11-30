@@ -87,3 +87,15 @@
   background: #d9a441;
   color: #ffffff;
 }
+
+/* 平板沉浸：隐藏返回 + 模式切换，避免顶栏白边 */
+@media (min-width: 600px) and (min-height: 600px) and (pointer: coarse),
+       (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
+  .bazi-entry-chrome {
+    display: none !important;
+  }
+}
+html[data-orasage-tablet-shell] .bazi-entry-chrome,
+html.orasage-native-shell .bazi-entry-chrome {
+  display: none !important;
+}

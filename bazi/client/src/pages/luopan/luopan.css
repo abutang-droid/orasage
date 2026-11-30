@@ -161,24 +161,45 @@
   .luopan-root .bb{width:60px;flex:0 0 60px;}
   .luopan-root .bb .gan, .luopan-root .bb .zhi{font-size:30px;}
 }
-/* 触控平板：保证转盘占满可用宽，避免只剩中心印 */
-@media (min-width:600px) and (min-height:600px) and (pointer:coarse){
+/* 平板沉浸：顶栏已藏，去掉上下左右留白，转盘尽量铺满可用宽 */
+@media (min-width:600px) and (min-height:600px) and (pointer:coarse),
+       (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
+  .luopan-root{
+    padding:8px 12px 28px;
+    width:100%;
+    max-width:none;
+  }
+  .luopan-root .luopan-last-report{
+    display:none !important;
+  }
   .luopan-root #dialScreen,
   .luopan-root .dial-wrap,
   .luopan-root .head,
   .luopan-root .topbar,
   .luopan-root .readout-fit,
   .luopan-root .place,
+  .luopan-root .act,
+  .luopan-root .hint,
   .luopan-root .luopan-err,
   .luopan-root .stage-foot{
-    max-width:616px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
+    max-width:920px; /* 不用 min()：Chrome 83 单声明更稳；父级已 width:100% */
   }
   .luopan-root .dial{
     width:100%;
-    max-width:484px;
+    max-width:640px;
     height:auto;
     aspect-ratio:1/1;
   }
+}
+html[data-orasage-tablet-shell] .luopan-root,
+html.orasage-native-shell .luopan-root{
+  padding:8px 12px 28px;
+}
+html[data-orasage-tablet-shell] .bazi-entry-chrome,
+html.orasage-native-shell .bazi-entry-chrome,
+html[data-orasage-tablet-shell] .luopan-root .luopan-last-report,
+html.orasage-native-shell .luopan-root .luopan-last-report{
+  display:none !important;
 }
 .luopan-root .luopan-back{
   display:inline-flex; align-items:center; min-height:44px;
