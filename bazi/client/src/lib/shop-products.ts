@@ -1,3 +1,5 @@
+import { withClientChannel } from '../../../../shared/sales-channels/client';
+
 const SHOP_URL = (import.meta.env.VITE_SHOP_URL as string | undefined) || 'https://shop.orasage.com';
 
 /** 五行 → 商城 SKU 默认映射（后台未配置时的回退） */
@@ -87,8 +89,8 @@ async function loadRecommendData(): Promise<RecommendCache> {
   return cache;
 }
 
-export function shopCheckoutUrlForProduct(product: Pick<BaziRecommendProduct, 'sku' | 'priceCents' | 'priceCentsUsd' | 'recommendPriceOverride'>): string {
-  if (product.shopUrl) return product.shopUrl;
+export function shopCheckoutUrlForProduct(product: Pick<BaziRecommendProduct, 'sku' | 'priceCents' | 'priceCentsUsd' | 'recommendPriceOverride' | 'shopUrl'>): string {
+  if (product.shopUrl) return withClientChannel(product.shopUrl);
   const params = new URLSearchParams({
     sku: product.sku,
     appSource: 'bazi',
@@ -99,13 +101,15 @@ export function shopCheckoutUrlForProduct(product: Pick<BaziRecommendProduct, 's
       params.set('priceCentsUsd', String(product.priceCentsUsd));
     }
   }
-  return `${SHOP_BASE_URL}/checkout?${params.toString()}`;
+  return withClientChannel(`${SHOP_BASE_URL}/checkout?${params.toString()}`);
 }
 
 export function shopUrlForElement(element: string, skuMap?: Record<string, string>): string {
   const map = skuMap ?? ELEMENT_TO_SHOP_SKU;
   const sku = map[element];
-  return sku ? `${SHOP_BASE_URL}/checkout?sku=${encodeURIComponent(sku)}&appSource=bazi` : SHOP_BASE_URL;
+  return sku
+    ? withClientChannel(`${SHOP_BASE_URL}/checkout?sku=${encodeURIComponent(sku)}&appSource=bazi`)
+    : SHOP_BASE_URL;
 }
 
 export function shopSkuForElement(element: string, skuMap?: Record<string, string>): string | undefined {

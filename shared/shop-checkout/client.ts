@@ -1,3 +1,5 @@
+import { persistChannelFromPage, resolveClientChannelCode } from '../sales-channels/client';
+
 export type AppCheckoutRequest = {
   sku: string;
   /** 乐捐等可变价 SKU：quantity = 金额（分），单价 0.01 */
@@ -8,6 +10,8 @@ export type AppCheckoutRequest = {
   shippingMode?: 'single' | 'couple';
   successUrl?: string;
   cancelUrl?: string;
+  /** 缺省时读取当前页 `?channel=` 或全站 Cookie */
+  channelCode?: string;
 };
 
 export type AppCheckoutResponse = {
@@ -20,11 +24,13 @@ export type AppCheckoutResponse = {
 
 /** 各命理 App 前端调用本 App 的 /api/checkout 代理 */
 export async function startAppCheckout(body: AppCheckoutRequest): Promise<AppCheckoutResponse> {
+  persistChannelFromPage();
+  const channelCode = body.channelCode ?? resolveClientChannelCode() ?? undefined;
   const res = await fetch('/api/checkout', {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, channelCode }),
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
