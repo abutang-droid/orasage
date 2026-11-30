@@ -38,6 +38,42 @@
         <p style="margin-top:0.75rem"><a href="https://orasage.com">← Back to OraSage</a></p>
       </main>
     </div>
+    <!-- Chrome &lt;84（如 Android 11 ZC-356 自带 83）解析不了私有方法时，模块脚本整包失败。
+         非 module 探针：超时未挂载则引导计算器模式。 -->
+    <script>
+      (function () {
+        var ua = navigator.userAgent || "";
+        var m = ua.match(/Chrom(?:e|ium)\/(\d+)/);
+        var ver = m ? +m[1] : 0;
+        var legacy = ver > 0 && ver < 84;
+        window.__orasageLegacyChrome = legacy;
+        function showFallback() {
+          var root = document.getElementById("root");
+          if (!root || root.getAttribute("data-app-ready") === "1") return;
+          if (root.querySelector(".luopan-root, .dial, [data-orasage-app]")) {
+            root.setAttribute("data-app-ready", "1");
+            return;
+          }
+          var q = window.location.search || "";
+          root.innerHTML =
+            '<main style="max-width:28rem;margin:2.5rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#22201c;text-align:center">' +
+            "<h1 style=\"font-size:1.35rem;font-weight:600;letter-spacing:.08em\">浏览器版本过旧</h1>" +
+            "<p style=\"margin-top:1rem;line-height:1.7;color:#57534b\">当前 Chrome " +
+            (ver || "?") +
+            " 无法运行经典罗盘。请改用计算器模式，或升级系统浏览器。</p>" +
+            '<p style="margin-top:1.5rem"><a href="/classic' +
+            q +
+            '" style="display:inline-block;min-height:48px;line-height:48px;padding:0 1.5rem;border-radius:14px;background:#22384d;color:#fffdf8;text-decoration:none;font-weight:600">打开计算器模式</a></p>' +
+            '<p style="margin-top:1rem"><a href="https://orasage.com" style="color:#2e4a63">返回 OraSage</a></p>' +
+            "</main>";
+        }
+        if (legacy) {
+          setTimeout(showFallback, 2500);
+        } else {
+          setTimeout(showFallback, 8000);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

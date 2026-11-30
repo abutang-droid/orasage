@@ -55,7 +55,12 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-createRoot(document.getElementById("root")!).render(
+const rootEl = document.getElementById("root");
+if (rootEl) {
+  rootEl.setAttribute("data-app-ready", "1");
+  rootEl.setAttribute("data-orasage-app", "bazi");
+}
+createRoot(rootEl!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
       <App />

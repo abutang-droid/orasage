@@ -43,8 +43,14 @@
 }
 
 .bazi-entry-chrome--luopan {
-  background: rgba(247, 245, 239, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(247, 245, 239, 0.97);
+  /* Android Chrome：backdrop-filter 常与下方 SVG 转盘抢合成层，表现为环/刻度不绘出 */
+}
+@media (hover: hover) and (pointer: fine) {
+  .bazi-entry-chrome--luopan {
+    background: rgba(247, 245, 239, 0.92);
+    backdrop-filter: blur(8px);
+  }
 }
 .bazi-entry-chrome--luopan .bazi-entry-back {
   color: #2e4a63;
