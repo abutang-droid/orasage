@@ -46,6 +46,12 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).toContain("function ensureDialSize");
   });
 
+  it("keeps pad2 helper used by readout (regression: voice removal deleted it)", () => {
+    expect(engine).toMatch(/const\s+pad2\s*=/);
+    expect(engine).toMatch(/pad2\s*\(/);
+    expect(engine).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
+  });
+
   it("Chrome 83 path: ensureDialSize always pins square px (no aspect-ratio)", () => {
     expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
     expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
