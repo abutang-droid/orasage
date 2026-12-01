@@ -198,6 +198,14 @@
     max-height:100%;
     margin:0;
     min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:10px;
+    /* 上下留白，避免贴边；中间靠 gap 收紧罗盘与表单 */
+    padding:28px 12px 32px;
+    box-sizing:border-box;
   }
   .luopan-root .luopan-last-report,
   .luopan-root .hint,
@@ -205,23 +213,21 @@
     display:none !important;
   }
   .luopan-root .dial-stage{
-    position:absolute;
-    top:0;
-    left:0;
-    right:0;
-    height:67%;
+    position:static;
+    flex:1 1 auto;
+    min-height:0;
+    max-height:67%;
     width:100%;
     display:flex;
-    align-items:center;
+    /* 罗盘贴舞台底边，靠近下方表单 */
+    align-items:flex-end;
     justify-content:center;
-    padding:8px 12px 0;
+    padding:0 12px;
     box-sizing:border-box;
   }
   .luopan-root .luopan-footer-panel{
-    position:absolute;
-    left:0;
-    right:0;
-    bottom:0;
+    position:static;
+    flex:0 0 auto;
     height:auto;
     max-height:33%;
     width:100%;
@@ -230,16 +236,16 @@
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:flex-end;
+    justify-content:flex-start;
     gap:14px;
-    padding:10px 24px 16px;
+    padding:0 24px;
     box-sizing:border-box;
   }
   .luopan-root .dial-wrap{
     padding-top:24px; /* 指针净空 */
     max-width:100%;
     width:100%;
-    height:100%;
+    height:auto;
     align-items:center;
   }
   /* 表单各行同宽居中对齐 */
@@ -420,7 +426,22 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
 /* 平板表单：覆盖后方基类 .place max-width/margin-top，保证行距与列宽一致 */
 @media (min-width:600px) and (min-height:600px) and (pointer:coarse),
        (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
-  .luopan-root .luopan-footer-panel{gap:14px;}
+  .luopan-root #dialScreen{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:10px !important;
+    padding:28px 12px 32px !important;
+  }
+  .luopan-root .dial-stage{
+    position:static !important;
+    align-items:flex-end !important;
+    max-height:67% !important;
+  }
+  .luopan-root .luopan-footer-panel{
+    position:static !important;
+    gap:14px;
+    padding:0 24px !important;
+  }
   .luopan-root .topbar,
   .luopan-root .readout-fit,
   .luopan-root .place,
