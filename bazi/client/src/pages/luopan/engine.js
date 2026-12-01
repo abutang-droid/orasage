@@ -820,10 +820,11 @@ function dialMaxWidth(){
       stageH=Math.round(r.height||0);
       stageW=Math.round(r.width||0);
     }
-    /* 针尖留白约 28px；舞台未量到时按 67% 视口估算 */
+    /* 针尖留白约 28px；再按视口约 58% 封顶，给舞台上方留呼吸 */
     const byH=Math.max(260, (stageH||Math.floor(vh*0.67)) - 28);
     const byW=Math.max(260, Math.round((stageW||iw) * 0.94));
-    return Math.min(byH, byW);
+    const byV=Math.max(260, Math.floor(vh * 0.58));
+    return Math.min(byH, byW, byV);
   }
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;

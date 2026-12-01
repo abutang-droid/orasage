@@ -353,7 +353,7 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .luopan-root .dial-stage {
                     position: static !important;
                     flex: 1 1 auto !important;
-                    max-height: 67% !important;
+                    max-height: none !important;
                     align-items: flex-end !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {

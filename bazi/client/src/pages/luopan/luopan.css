@@ -216,7 +216,7 @@
     position:static;
     flex:1 1 auto;
     min-height:0;
-    max-height:67%;
+    /* 不封顶 67%：吃满表单之上的剩余高度，空白留在罗盘上方 */
     width:100%;
     display:flex;
     /* 罗盘贴舞台底边，靠近下方表单 */
@@ -434,8 +434,9 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
   }
   .luopan-root .dial-stage{
     position:static !important;
+    flex:1 1 auto !important;
     align-items:flex-end !important;
-    max-height:67% !important;
+    max-height:none !important;
   }
   .luopan-root .luopan-footer-panel{
     position:static !important;
