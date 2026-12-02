@@ -808,23 +808,20 @@ function isTabletViewport(){
     );
   }catch(_){ return false; }
 }
-/* 平板（参考 1280×1024 竖屏 1024×1280）：底部表单 ≤33%，转盘吃满上方舞台 */
+/* 平板（参考图比例 1024×1280）：罗盘约 60vh × 88vw，表单列宽跟盘 */
 function dialMaxWidth(){
   if(isTabletViewport()){
     const vh=Math.round(window.innerHeight||0);
     const iw=Math.round(window.innerWidth||0);
     const stage=$(".dial-stage");
-    let stageH=0, stageW=0;
+    let stageW=0;
     if(stage){
       const r=stage.getBoundingClientRect();
-      stageH=Math.round(r.height||0);
       stageW=Math.round(r.width||0);
     }
-    /* 针尖留白约 28px；再按视口约 58% 封顶，给舞台上方留呼吸 */
-    const byH=Math.max(260, (stageH||Math.floor(vh*0.67)) - 28);
-    const byW=Math.max(260, Math.round((stageW||iw) * 0.94));
-    const byV=Math.max(260, Math.floor(vh * 0.58));
-    return Math.min(byH, byW, byV);
+    const byW=Math.max(260, Math.round((stageW||iw) * 0.88));
+    const byV=Math.max(260, Math.floor(vh * 0.60));
+    return Math.min(byW, byV);
   }
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;
@@ -862,6 +859,11 @@ function ensureDialSize(){
   svg.style.maxWidth="100%";
   svg.setAttribute("width", String(w));
   svg.setAttribute("height", String(w));
+  /* 表单列宽与罗盘直径对齐（参考图同宽） */
+  try{
+    const root=$(".luopan-root")||document.documentElement;
+    if(root&&root.style) root.style.setProperty("--luopan-col", w+"px");
+  }catch(_){}
   if(Math.abs(prev-w)>1){
     ["year","month","day","hour","min"].forEach(k=>render(k));
   }
