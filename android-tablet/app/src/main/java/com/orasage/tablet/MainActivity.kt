@@ -284,6 +284,17 @@ class MainActivity : AppCompatActivity() {
             (function(){
               document.documentElement.setAttribute('data-orasage-tablet-shell', '1024x1280');
               document.documentElement.classList.add('orasage-native-shell');
+              /* 报告/子页：确保未残留 immersive 锁，允许滑动 */
+              try {
+                var path = (location.pathname || '');
+                var isLuopan = !!document.querySelector('.luopan-root') || path === '/' || path === '';
+                if (!isLuopan) {
+                  document.documentElement.removeAttribute('data-orasage-bazi-immersive');
+                  document.documentElement.style.overflow = 'auto';
+                  document.body && (document.body.style.overflow = 'auto');
+                  document.body && (document.body.style.position = 'static');
+                }
+              } catch (e) {}
               if (!document.getElementById('orasage-tablet-shell-css')) {
                 var css = document.createElement('style');
                 css.id = 'orasage-tablet-shell-css';
@@ -315,13 +326,28 @@ class MainActivity : AppCompatActivity() {
                     margin-inline-start: 0 !important;
                     padding-left: 0 !important;
                     margin-left: 0 !important;
+                  }
+                  /* 默认：子页 / 报告可纵向滑动 */
+                  html[data-orasage-tablet-shell]:not([data-orasage-bazi-immersive]),
+                  html[data-orasage-tablet-shell]:not([data-orasage-bazi-immersive]) body {
+                    overflow-x: hidden !important;
+                    overflow-y: auto !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    position: static !important;
+                    touch-action: pan-y !important;
+                    -webkit-overflow-scrolling: touch;
+                  }
+                  /* 仅罗盘沉浸：锁滚动、贴边全屏 */
+                  html[data-orasage-tablet-shell][data-orasage-bazi-immersive],
+                  html[data-orasage-tablet-shell][data-orasage-bazi-immersive] body {
                     overflow: hidden !important;
                     overscroll-behavior: none !important;
                     height: 100% !important;
                     max-height: 100% !important;
                     touch-action: manipulation;
                   }
-                  html[data-orasage-tablet-shell] body {
+                  html[data-orasage-tablet-shell][data-orasage-bazi-immersive] body {
                     position: fixed !important;
                     inset: 0 !important;
                   }
@@ -331,6 +357,22 @@ class MainActivity : AppCompatActivity() {
                     overscroll-behavior: none !important;
                     height: 100vh !important;
                     max-height: 100vh !important;
+                  }
+                  /* 报告页平板可读：左右留白 + 可滚 */
+                  html[data-orasage-tablet-shell] .container,
+                  html[data-orasage-tablet-shell] .hero-content,
+                  html[data-orasage-tablet-shell] .section-header,
+                  html[data-orasage-tablet-shell] .section-body,
+                  html[data-orasage-tablet-shell] .core-insight-body,
+                  html[data-orasage-tablet-shell] .paywall-content,
+                  html[data-orasage-tablet-shell] .footer-content {
+                    padding-left: 28px !important;
+                    padding-right: 28px !important;
+                    box-sizing: border-box;
+                  }
+                  html[data-orasage-tablet-shell] .top-nav-inner {
+                    padding-left: 20px !important;
+                    padding-right: 20px !important;
                   }
                   html[data-orasage-tablet-shell] .orasage-app-shell,
                   html[data-orasage-tablet-shell] .orasage-site-chrome {

@@ -7,31 +7,58 @@ export const BAZI_TABLET_MQ =
 const SCROLL_ALLOW =
   '.dial, input, textarea, select, button, a, .luopan-city-dropdown, [data-allow-scroll]';
 
-/**
- * Marks `html[data-orasage-bazi-immersive]` while a BaZi page is on a tablet viewport.
- * Luopan skips AppShell, so this must also run from LuopanPage itself.
- * Also locks page rubber-band / edge panning (dial + form inputs still work).
- */
-export function useBaziTabletImmersive(): boolean {
+function useTabletMq(): boolean {
   const [on, setOn] = useState(false);
-
   useEffect(() => {
     const mq = window.matchMedia(BAZI_TABLET_MQ);
-    const apply = () => {
-      const match = mq.matches;
-      setOn(match);
-      if (match) document.documentElement.setAttribute('data-orasage-bazi-immersive', '1');
-      else document.documentElement.removeAttribute('data-orasage-bazi-immersive');
-    };
+    const apply = () => setOn(mq.matches);
     apply();
     if (typeof mq.addEventListener === 'function') mq.addEventListener('change', apply);
     else mq.addListener(apply);
     return () => {
-      document.documentElement.removeAttribute('data-orasage-bazi-immersive');
       if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', apply);
       else mq.removeListener(apply);
     };
   }, []);
+  return on;
+}
+
+/**
+ * Tablet viewport detect only — no scroll lock.
+ * Use on SPA sub-pages (/classic, /history) so chrome can adapt without freezing scroll.
+ */
+export function useIsBaziTablet(): boolean {
+  const on = useTabletMq();
+  useEffect(() => {
+    if (!on) {
+      document.documentElement.removeAttribute('data-orasage-bazi-tablet');
+      return;
+    }
+    document.documentElement.setAttribute('data-orasage-bazi-tablet', '1');
+    return () => {
+      document.documentElement.removeAttribute('data-orasage-bazi-tablet');
+    };
+  }, [on]);
+  return on;
+}
+
+/**
+ * Luopan-only immersive mode: marks `html[data-orasage-bazi-immersive]` and locks
+ * rubber-band / edge panning. Must NOT run on report / classic / history pages.
+ */
+export function useBaziTabletImmersive(): boolean {
+  const on = useTabletMq();
+
+  useEffect(() => {
+    if (!on) {
+      document.documentElement.removeAttribute('data-orasage-bazi-immersive');
+      return;
+    }
+    document.documentElement.setAttribute('data-orasage-bazi-immersive', '1');
+    return () => {
+      document.documentElement.removeAttribute('data-orasage-bazi-immersive');
+    };
+  }, [on]);
 
   useEffect(() => {
     if (!on) return;

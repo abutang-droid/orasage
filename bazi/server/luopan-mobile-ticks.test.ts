@@ -63,6 +63,23 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
+  it("keeps immersive scroll-lock luopan-only; sub-pages use tablet flag", () => {
+    const clientSrc = path.resolve(here, "../client/src");
+    const hook = fs.readFileSync(
+      path.join(clientSrc, "lib/useBaziTabletImmersive.ts"),
+      "utf8",
+    );
+    const shell = fs.readFileSync(
+      path.join(clientSrc, "components/OraSageAppShell.tsx"),
+      "utf8",
+    );
+    expect(hook).toContain("useIsBaziTablet");
+    expect(hook).toContain("data-orasage-bazi-tablet");
+    expect(hook).toContain("data-orasage-bazi-immersive");
+    expect(shell).toContain("useIsBaziTablet");
+    expect(shell).not.toMatch(/useBaziTabletImmersive\s*\(/);
+  });
+
   it("Chrome 83 path: ensureDialSize always pins square px (no aspect-ratio)", () => {
     expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
     expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
