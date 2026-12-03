@@ -283,6 +283,7 @@ class MainActivity : AppCompatActivity() {
             """
             (function(){
               document.documentElement.setAttribute('data-orasage-tablet-shell', '1024x1280');
+              document.documentElement.setAttribute('data-orasage-app-version', '${BuildConfig.VERSION_NAME}');
               document.documentElement.classList.add('orasage-native-shell');
               /* 报告/子页：确保未残留 immersive 锁，允许滑动 */
               try {
@@ -417,6 +418,30 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .luopan-root .dial {
                     max-width: 100% !important;
                   }
+
+                  #orasage-app-version {
+                    position: fixed !important;
+                    right: 14px !important;
+                    bottom: 12px !important;
+                    z-index: 10000 !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    width: auto !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    font-size: 11px !important;
+                    line-height: 1.2 !important;
+                    letter-spacing: 0.06em !important;
+                    color: rgba(34, 32, 28, 0.40) !important;
+                    font-family: system-ui, -apple-system, sans-serif !important;
+                    pointer-events: none !important;
+                    user-select: none !important;
+                  }
+                  html[data-orasage-bazi-immersive] #orasage-app-version {
+                    height: auto !important;
+                    max-height: none !important;
+                    width: auto !important;
+                  }
                 `;
                 (document.head || document.documentElement).appendChild(css);
               }
@@ -426,11 +451,35 @@ class MainActivity : AppCompatActivity() {
                   el.remove();
                 });
               }
+              function syncVersionBadge(){
+                try {
+                  var path = (location.pathname || '');
+                  var isHome = !!document.querySelector('.luopan-root') || path === '/' || path === '';
+                  var el = document.getElementById('orasage-app-version');
+                  if (!isHome) {
+                    if (el) el.style.display = 'none';
+                    return;
+                  }
+                  if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'orasage-app-version';
+                    el.setAttribute('aria-hidden', 'true');
+                    (document.body || document.documentElement).appendChild(el);
+                  }
+                  el.style.display = '';
+                  var ver = document.documentElement.getAttribute('data-orasage-app-version') || '${BuildConfig.VERSION_NAME}';
+                  el.textContent = 'v' + String(ver).replace(/^v/i, '');
+                } catch (e) {}
+              }
               stripWebRails();
+              syncVersionBadge();
               if (!window.__orasageTabletShellObserver) {
                 window.__orasageTabletShellObserver = true;
                 try {
-                  new MutationObserver(stripWebRails).observe(document.documentElement, {
+                  new MutationObserver(function(){
+                    stripWebRails();
+                    syncVersionBadge();
+                  }).observe(document.documentElement, {
                     childList: true,
                     subtree: true,
                   });
