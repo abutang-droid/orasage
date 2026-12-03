@@ -107,14 +107,30 @@
 /* 跨过一格：咔哒一下（被托起的读数脉冲 + 轻微震动） */.luopan-root #marks g, .luopan-root #pillarVal text{transform-box:fill-box;transform-origin:center;}.luopan-root .pulsing{animation:luopan-mkPulse .26s cubic-bezier(.3,1.5,.5,1);}
 @keyframes luopan-mkPulse{0%{transform:scale(1)}40%{transform:scale(1.24)}100%{transform:scale(1)}}
 
-/* 中心印（装饰，无语音） */.luopan-root .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:104px;height:104px;border-radius:50%;
+/* 中心印：OraSage logo 铺满内圈（直径 = 2*SEAL_R / 420 ≈ 27.62%） */
+.luopan-root .seal{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:27.62%;
+  height:auto;
+  aspect-ratio:1/1;
+  border-radius:50%;
   background:linear-gradient(165deg,#B04C42,#8C3229);
   box-shadow:0 8px 22px rgba(140,50,41,.32), inset 0 1px 0 rgba(255,253,248,.22);
   border:2.5px solid rgba(255,253,248,.9);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
   color:#FFF9F3;pointer-events:none;user-select:none;
-  font-family:var(--serif);}.luopan-root .seal .s1{font-size:28px;letter-spacing:.2em;text-indent:.2em;opacity:.96;font-weight:600;}
+  box-sizing:border-box;
+}
+.luopan-root .seal-logo{
+  width:118%;
+  height:118%;
+  display:block;
+  flex:0 0 auto;
+}
+@supports not (aspect-ratio: 1 / 1){
+  .luopan-root .seal{height:27.62%;}
+}
 @media (prefers-reduced-motion:reduce){.luopan-root .ring-g.snapping{transition:none}}
 
 /* ── 设置行：历制与性别同排（性别不写字，靠分组语义标注） ── */.luopan-root .topbar{width:100%;max-width:473px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;}.luopan-root .topbar .grp{display:flex;align-items:center;gap:6px;}.luopan-root .topbar .sep{width:1px;height:22px;background:var(--line-200);flex:0 0 1px;}.luopan-root .cal{min-height:38px;padding:0 16px;border:1px solid var(--line-200);background:var(--paper-2);

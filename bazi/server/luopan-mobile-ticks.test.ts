@@ -63,6 +63,14 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
+  it("centers OraSage logo in the seal filling the inner circle", () => {
+    const markup = fs.readFileSync(path.join(root, "markup.html"), "utf8");
+    expect(markup).toMatch(/seal-logo/);
+    expect(markup).not.toMatch(/class="s1">命</);
+    expect(css).toMatch(/\.seal\{[^}]*width:\s*27\.62%/);
+    expect(css).toMatch(/\.seal-logo/);
+  });
+
   it("uses rAF-batched drag, label cache, and inertia for silky dial spin", () => {
     expect(engine).toContain("function renderSpin");
     expect(engine).toContain("function cacheLabels");
