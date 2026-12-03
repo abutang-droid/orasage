@@ -63,6 +63,17 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
+  it("uses rAF-batched drag, label cache, and inertia for silky dial spin", () => {
+    expect(engine).toContain("function renderSpin");
+    expect(engine).toContain("function cacheLabels");
+    expect(engine).toContain("function runInertia");
+    expect(engine).toContain("function estimateAngVel");
+    expect(engine).toContain("paintReadoutLite");
+    expect(engine).toMatch(/requestAnimationFrame\(flushDragFrame\)/);
+    expect(engine).toMatch(/passive:\s*false/);
+    expect(css).toMatch(/touch-action:\s*none/);
+  });
+
   it("keeps immersive scroll-lock luopan-only; sub-pages use tablet flag", () => {
     const clientSrc = path.resolve(here, "../client/src");
     const hook = fs.readFileSync(

@@ -46,6 +46,10 @@
   height:auto;
   position:relative;
   touch-action:none;
+  -ms-touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
   /* 独立合成层：避开 Android Chrome 上 sticky + backdrop-filter 把 SVG 吃掉的情况 */
   transform:translateZ(0);
   isolation:isolate;
@@ -63,6 +67,8 @@
   height:auto;
   aspect-ratio:1/1;
   overflow:visible;
+  touch-action:none;
+  -ms-touch-action:none;
   /* 禁止再写 height:100% / position:absolute inset:0 — Android 会塌成 0 高 */
   transform:translateZ(0);
 }
