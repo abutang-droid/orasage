@@ -69,7 +69,9 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).toContain("function runInertia");
     expect(engine).toContain("function estimateAngVel");
     expect(engine).toContain("paintReadoutLite");
-    expect(engine).toMatch(/requestAnimationFrame\(flushDragFrame\)/);
+    expect(engine).toMatch(/DRAG_GAIN/);
+    expect(engine).toMatch(/INERTIA_GAIN/);
+    expect(engine).toMatch(/requestAnimationFrame\(flushDragLabels\)/);
     expect(engine).toMatch(/passive:\s*false/);
     expect(css).toMatch(/touch-action:\s*none/);
   });

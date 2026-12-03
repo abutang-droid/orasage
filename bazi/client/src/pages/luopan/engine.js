@@ -598,9 +598,12 @@ window.addEventListener("resize",onWinResize);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitReadout(true));
 
 /* ── 拨盘：整盘统一监听，按触点半径就近取环 ──
-   视觉环带 26–28 宽保持精致，但手指容错 ±23（有效触摸宽约 46），
-   落在两环之间也能归到最近的一环，不再需要精确戳中。
-   平板丝滑：pointer 事件 rAF 合并、拖动热路径不跑 fitReadout、松手惯性再吸附。 */
+   跟手增益 + 即时转环；松手长惯性滑行后再吸附，滑动观感更明显。 */
+const DRAG_GAIN=1.65;          /* 手指角度 → 环角度放大，拨起来更“走” */
+const INERTIA_GAIN=2.8;        /* 松手速度放大 */
+const INERTIA_FRICTION=0.988;  /* 每 16ms 衰减，越小滑越久 */
+const INERTIA_MIN_VEL=0.018;   /* deg/ms，低于此结束惯性 */
+const INERTIA_FLICK=0.08;      /* 有滑动就至少给一脚惯性 */
 function dialGeom(e){
   const r=$("#dialSvg").getBoundingClientRect();
   const w=Math.max(r.width,1);
@@ -625,31 +628,41 @@ let dragRaf=0;
 function focusRing(k,on){
   const R=RI[k];
   R.g.classList.toggle("on",on); R.edge.classList.toggle("on",on);
+  R.g.classList.toggle("spinning",on);
   const ro=$("#"+RINGRO[k]); if(ro) ro.classList.toggle("on",on);
 }
 function pushAngSample(actState, ang, t){
   actState.samples.push({t:t, ang:ang});
-  while(actState.samples.length>2 && t-actState.samples[0].t>110) actState.samples.shift();
+  while(actState.samples.length>2 && t-actState.samples[0].t>70) actState.samples.shift();
 }
 function estimateAngVel(samples){
   if(!samples||samples.length<2) return 0;
-  const a=samples[0], b=samples[samples.length-1];
-  const dt=b.t-a.t;
-  if(dt<8) return 0;
-  return angDelta(b.ang, a.ang)/dt; /* deg / ms */
+  /* 用末段加权：越近的样本权重越高，甩得更跟手 */
+  let wSum=0, vSum=0;
+  for(let i=1;i<samples.length;i++){
+    const a=samples[i-1], b=samples[i];
+    const dt=b.t-a.t;
+    if(dt<1) continue;
+    const w=1+(i/(samples.length-1))*2;
+    vSum+=(angDelta(b.ang, a.ang)/dt)*w;
+    wSum+=w;
+  }
+  return wSum? vSum/wSum : 0; /* deg / ms */
 }
-function flushDragFrame(){
+function commitDragTick(k){
+  if(!act) return;
+  const v=ringIndexFromTheta(k);
+  if(v===act.lastV) return;
+  act.lastV=v;
+  applyValue(k,v);
+  pulse(k,{lite:true});
+  paintReadoutLite();
+}
+function flushDragLabels(){
   dragRaf=0;
   if(!act) return;
-  const k=act.k, R=RI[k];
-  const v=ringIndexFromTheta(k);
-  if(v!==act.lastV){
-    act.lastV=v;
-    applyValue(k,v);
-    pulse(k,{lite:true});
-    paintReadoutLite();
-  }
-  renderSpin(k, true);
+  commitDragTick(act.k);
+  renderSpin(act.k, true);
 }
 function scheduleUnfocus(k){
   const seq=RI[k].seq;
@@ -657,7 +670,7 @@ function scheduleUnfocus(k){
     if(RI[k].seq!==seq) return;
     setRingFocus(k,false);
     dialEl.classList.remove("focus"); focusRing(k,false);
-  },420);
+  },520);
 }
 function runInertia(k, vel0, done){
   const R=RI[k];
@@ -665,15 +678,14 @@ function runInertia(k, vel0, done){
   let vel=vel0;
   let last=performance.now();
   let lastV=ringIndexFromTheta(k);
-  const friction=0.955;
-  const minVel=0.045;
+  R.g.classList.add("coasting");
   function frame(now){
-    if(R.inertiaId!==id) return;
+    if(R.inertiaId!==id){ R.g.classList.remove("coasting"); return; }
     const dt=Math.min(34, Math.max(0, now-last));
     last=now;
     if(dt>0){
       R.th+=vel*dt;
-      vel*=Math.pow(friction, dt/16);
+      vel*=Math.pow(INERTIA_FRICTION, dt/16);
     }
     const v=ringIndexFromTheta(k);
     if(v!==lastV){
@@ -683,7 +695,11 @@ function runInertia(k, vel0, done){
       paintReadoutLite();
     }
     renderSpin(k, true);
-    if(Math.abs(vel)<minVel){ done(); return; }
+    if(Math.abs(vel)<INERTIA_MIN_VEL){
+      R.g.classList.remove("coasting");
+      done();
+      return;
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -695,6 +711,7 @@ dialEl.addEventListener("pointerdown",e=>{
   const g0=dialGeom(e);
   const now=performance.now();
   cancelSnap(R);
+  R.g.classList.remove("coasting");
   act={
     k:k,
     pointerId:e.pointerId,
@@ -717,10 +734,12 @@ dialEl.addEventListener("pointermove",e=>{
   e.preventDefault();
   const R=RI[act.k], g=dialGeom(e), now=performance.now();
   act.moved=Math.max(act.moved,Math.hypot(e.clientX-act.x0,e.clientY-act.y0));
-  R.th+=angDelta(g.ang, act.lastAng);
+  /* 即时转环（不等等 rAF），增益放大，滑动观感更明显 */
+  R.th+=angDelta(g.ang, act.lastAng)*DRAG_GAIN;
   act.lastAng=g.ang;
   pushAngSample(act, g.ang, now);
-  if(!dragRaf) dragRaf=requestAnimationFrame(flushDragFrame);
+  spinRing(R);
+  if(!dragRaf) dragRaf=requestAnimationFrame(flushDragLabels);
 }, {passive:false});
 function endDrag(e){
   if(!act) return;
@@ -734,18 +753,23 @@ function endDrag(e){
     const v=ringIndexFromTheta(k);
     applyValue(k,v); pulse(k);
   }else{
-    /* 把最后一帧差值也刷进去 */
     const v=ringIndexFromTheta(k);
     applyValue(k,v);
   }
-  const vel=estimateAngVel(samples);
+  renderSpin(k, true);
+  let vel=estimateAngVel(samples)*INERTIA_GAIN;
+  /* 有明显滑动时，方向上至少踹一脚，避免一松手就死停 */
+  if(moved>=10){
+    const dir=vel===0 ? (samples.length>=2?Math.sign(angDelta(samples[samples.length-1].ang, samples[0].ang)):1) : Math.sign(vel)||1;
+    if(Math.abs(vel)<INERTIA_FLICK) vel=dir*INERTIA_FLICK;
+  }
   act=null;
   const finish=()=>{
-    syncTheta(k,true, moved>=6&&Math.abs(vel)>0.12 ? 280 : 360);
+    syncTheta(k,true, moved>=10 ? 420 : 360);
     paintReadout();
     scheduleUnfocus(k);
   };
-  if(moved>=6 && Math.abs(vel)>0.12){
+  if(moved>=10 && Math.abs(vel)>=INERTIA_FLICK*0.85){
     runInertia(k, vel, finish);
   }else{
     finish();
