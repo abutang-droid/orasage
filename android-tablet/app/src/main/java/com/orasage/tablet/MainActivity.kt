@@ -390,7 +390,7 @@ class MainActivity : AppCompatActivity() {
                     display: flex !important;
                     flex-direction: column !important;
                     justify-content: center !important;
-                    gap: 16px !important;
+                    gap: 22px !important;
                     padding: 2vh 6vw !important;
                     box-sizing: border-box !important;
                   }
@@ -402,7 +402,8 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {
                     position: static !important;
                     flex: 0 0 auto !important;
-                    max-height: 33% !important;
+                    max-height: 36% !important;
+                    gap: 20px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
                   html[data-orasage-tablet-shell] .luopan-root .place,
