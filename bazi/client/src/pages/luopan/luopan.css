@@ -86,8 +86,8 @@
 .luopan-root .ring-edge.on{opacity:.92;stroke-width:4.2;}
 .luopan-root .ring-g.coasting{filter:drop-shadow(0 0 6px rgba(168,67,58,.22));}
 .luopan-root .ro.on{background:var(--zhu-50);}
-.luopan-root .ro.on .val, .luopan-root .ro.on .lb{color:var(--zhu);}
-.luopan-root .ro.on .mini{color:var(--zhu);}
+.luopan-root .ro.on .val, .luopan-root .ro.on .lb,
+.luopan-root .ro.on .val-input{color:var(--zhu);}
 .luopan-root .ring-g.snapping{transition:opacity .22s ease;}
 .luopan-root .tick-l{stroke:rgba(34,32,28,.16);stroke-width:.8;}
 /* 刻度字的 fill 一律由 JS 按所在色块算出（WCAG 对比度选墨/米白），
@@ -136,14 +136,50 @@
 /* ── 设置行：历制与性别同排（性别不写字，靠分组语义标注） ── */.luopan-root .topbar{width:100%;max-width:473px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;}.luopan-root .topbar .grp{display:flex;align-items:center;gap:6px;}.luopan-root .topbar .sep{width:1px;height:22px;background:var(--line-200);flex:0 0 1px;}.luopan-root .cal{min-height:38px;padding:0 16px;border:1px solid var(--line-200);background:var(--paper-2);
   border-radius:19px;font-family:var(--serif);font-size:14.5px;letter-spacing:.1em;text-indent:.1em;
   color:var(--ink-700);cursor:pointer;box-shadow:0 1px 3px rgba(34,32,28,.05);}.luopan-root .cal.on{background:var(--zhu);border-color:var(--zhu);color:#FFF9F3;box-shadow:0 2px 8px rgba(140,50,41,.22);}.luopan-root .cal:active{transform:translateY(1px);}.luopan-root .topbar .sx{min-width:52px;padding:0 14px;}
-/* 读数区：四组控件同一行；时与分也同行（分钟步进 5 分）。
-   整行宽度由内容决定，再由 fitReadout() 按容器可用宽等比缩放，任何宽度下都不换行。 */.luopan-root .readout-fit{width:100%;max-width:473px;margin-top:10px;}.luopan-root .readout{width:max-content;margin:0;display:flex;align-items:stretch;gap:9px;
-  white-space:nowrap;transform-origin:top left;}.luopan-root .ro{background:transparent;border:0;padding:2px 0 3px;text-align:center;border-radius:12px;
-  display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;}.luopan-root .ro .row{display:flex;align-items:center;justify-content:center;gap:2px;}.luopan-root .ro .lb{display:block;font-size:10.5px;color:var(--ink-500);letter-spacing:.1em;margin-top:1px;}.luopan-root .mini{width:19px;height:19px;flex:0 0 19px;border:0;background:transparent;border-radius:50%;
-  color:var(--ink-300);font-size:13px;line-height:1;cursor:pointer;font-family:var(--font);
-  display:flex;align-items:center;justify-content:center;padding:0;position:relative;}.luopan-root .mini::after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px;}.luopan-root .mini:active{background:var(--zhu-50);color:var(--zhu);}.luopan-root .ro .val{font-family:var(--serif);font-size:16px;font-weight:650;color:var(--ink-900);min-width:36px;
-  letter-spacing:0;line-height:1.15;}.luopan-root .ro .val.sm{font-size:13px;min-width:44px;}.luopan-root .ro .val.tm{font-family:var(--num);font-size:15px;font-weight:650;min-width:50px;letter-spacing:.01em;}
-/* 时 : 分 之间的分组竖线 */.luopan-root .tsep{width:1px;height:16px;flex:0 0 1px;background:var(--line-200);margin:0 2px;}.luopan-root .mini.sm2{width:15px;height:15px;flex:0 0 15px;font-size:11px;}.luopan-root .ro .minv{font-family:var(--num);font-size:12px;color:var(--ink-500);min-width:32px;line-height:1.1;}.luopan-root .ro.on .minv{color:var(--zhu);}
+/* 读数区：年/月/日/时/分文字输入为主（触屏友好）。
+   手机窄屏：整行自然宽 + fitReadout() 等比缩放；平板：flex 铺满不做 scale。 */
+.luopan-root .readout-fit{width:100%;max-width:473px;margin-top:10px;}
+.luopan-root .readout{width:max-content;margin:0;display:flex;align-items:stretch;gap:9px;
+  white-space:nowrap;transform-origin:top left;}
+.luopan-root .ro{background:transparent;border:0;padding:2px 0 3px;text-align:center;border-radius:12px;
+  display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;}
+.luopan-root .ro .lb{display:block;font-size:10.5px;color:var(--ink-500);letter-spacing:.1em;margin-top:4px;}
+.luopan-root .ro .val-input{
+  box-sizing:border-box;
+  width:56px;
+  min-width:0;
+  min-height:36px;
+  margin:0;
+  padding:6px 4px;
+  border:1.5px solid var(--line-200);
+  border-radius:10px;
+  background:var(--paper-2);
+  font-family:var(--serif);
+  font-size:16px;
+  font-weight:650;
+  color:var(--ink-900);
+  text-align:center;
+  letter-spacing:0;
+  line-height:1.15;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.luopan-root .ro .val-input.tm{
+  width:48px;
+  font-family:var(--num);
+  font-size:15px;
+  letter-spacing:.01em;
+}
+.luopan-root .ro .val-input:focus{
+  outline:none;
+  border-color:var(--zhu);
+  box-shadow:0 0 0 3px rgba(140,50,41,.12);
+}
+.luopan-root .ro.on .val-input{
+  color:var(--zhu);
+  border-color:var(--zhu);
+}
+.luopan-root #ro-year .val-input{width:64px;}
 
 /* ── 主按钮 ── */.luopan-root .act{width:100%;max-width:473px;margin-top:16px;}.luopan-root .btn-main{width:100%;min-height:56px;border:0;border-radius:16px;background:linear-gradient(165deg,#3A5A76,#22384D);
   color:#FFFDF8;font-family:var(--serif);font-size:19px;letter-spacing:.42em;text-indent:.42em;font-weight:600;
@@ -280,7 +316,7 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
     position:static;
     flex:0 0 auto;
     height:auto;
-    max-height:36%;
+    max-height:38%;
     width:100%;
     min-height:0;
     overflow:hidden;
@@ -288,7 +324,7 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
     flex-direction:column;
     align-items:center;
     justify-content:flex-start;
-    gap:20px;
+    gap:18px;
     padding:0;
     box-sizing:border-box;
   }
@@ -316,11 +352,41 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
   }
   .luopan-root .readout-fit{
     margin-top:0;
+    height:auto !important;
     display:flex;
     justify-content:center;
   }
+  /* 平板：五列文字输入铺满，不做 scale */
+  .luopan-root .readout{
+    width:100% !important;
+    max-width:100%;
+    transform:none !important;
+    margin-left:0 !important;
+    white-space:normal;
+    gap:14px;
+    justify-content:space-between;
+  }
+  .luopan-root .ro{
+    flex:1 1 0;
+    min-width:0;
+    padding:0;
+  }
+  .luopan-root .ro .val-input,
+  .luopan-root #ro-year .val-input,
+  .luopan-root .ro .val-input.tm{
+    width:100%;
+    min-height:48px;
+    padding:10px 6px;
+    font-size:20px;
+    border-radius:12px;
+  }
+  .luopan-root .ro .lb{
+    font-size:12px;
+    margin-top:6px;
+    letter-spacing:.16em;
+  }
   .luopan-root .place{margin-top:0;}
-  .luopan-root .place-row{gap:20px;align-items:center;}
+  .luopan-root .place-row{gap:22px;align-items:center;}
   /* 参考图：标签在输入框左侧 */
   .luopan-root .place-name,
   .luopan-root .place-city{
@@ -331,7 +397,7 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
   }
   .luopan-root .place-lb{
     margin-bottom:0;
-    font-size:14px;
+    font-size:15px;
     flex:0 0 auto;
     white-space:nowrap;
   }
@@ -342,23 +408,23 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
   }
   .luopan-root .luopan-city-field,
   .luopan-root .luopan-name-field{
-    min-height:44px;
+    min-height:48px;
   }
   .luopan-root .luopan-city-field input,
   .luopan-root .luopan-name-field{
-    min-height:42px;
-    font-size:15px;
+    min-height:46px;
+    font-size:16px;
   }
   .luopan-root .act{
-    margin-top:8px;
+    margin-top:4px;
     display:flex;
     justify-content:center;
   }
   .luopan-root .btn-main{
-    width:40%;
+    width:42%;
     min-width:240px;
     max-width:360px;
-    min-height:48px;
+    min-height:50px;
     padding:0 40px;
     font-size:18px;
     letter-spacing:.32em;
@@ -509,9 +575,23 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
   }
   .luopan-root .luopan-footer-panel{
     position:static !important;
-    gap:20px !important;
-    max-height:36% !important;
+    gap:18px !important;
+    max-height:38% !important;
     padding:0 !important;
+  }
+  .luopan-root .readout-fit{height:auto !important;}
+  .luopan-root .readout{
+    width:100% !important;
+    transform:none !important;
+    margin-left:0 !important;
+    gap:14px !important;
+  }
+  .luopan-root .ro .val-input,
+  .luopan-root #ro-year .val-input,
+  .luopan-root .ro .val-input.tm{
+    width:100% !important;
+    min-height:48px !important;
+    font-size:20px !important;
   }
   .luopan-root .topbar,
   .luopan-root .readout-fit,

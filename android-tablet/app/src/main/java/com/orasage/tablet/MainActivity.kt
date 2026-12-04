@@ -402,17 +402,29 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {
                     position: static !important;
                     flex: 0 0 auto !important;
-                    max-height: 36% !important;
-                    gap: 20px !important;
+                    max-height: 38% !important;
+                    gap: 18px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
+                  html[data-orasage-tablet-shell] .luopan-root .readout-fit,
                   html[data-orasage-tablet-shell] .luopan-root .place,
                   html[data-orasage-tablet-shell] .luopan-root .act {
                     width: 100% !important;
                     max-width: var(--luopan-col, 768px) !important;
                   }
+                  html[data-orasage-tablet-shell] .luopan-root .readout {
+                    width: 100% !important;
+                    transform: none !important;
+                    margin-left: 0 !important;
+                    gap: 14px !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .ro .val-input {
+                    width: 100% !important;
+                    min-height: 48px !important;
+                    font-size: 20px !important;
+                  }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {
-                    width: 40% !important;
+                    width: 42% !important;
                     min-width: 240px !important;
                     max-width: 360px !important;
                   }

@@ -205,7 +205,7 @@ const C=210;
 const HLW=35;                                 /* 浮层半宽：托起窗的横向半径 */
 const SEAL_R=58;                              /* 中心印半径，之内不响应拨盘 */
 const RINGID={year:"rYear",month:"rMon",day:"rDay",hour:"rHour",min:"rMin"};
-const RINGRO={year:"ro-year",month:"ro-month",day:"ro-day",hour:"ro-time",min:"ro-time"};
+const RINGRO={year:"ro-year",month:"ro-month",day:"ro-day",hour:"ro-hour",min:"ro-min"};
 
 const S={y:1962,m:8,d:14,hh:15,mi:30,sex:null};
 const RI={
@@ -542,13 +542,19 @@ function setPV(id,val){
   const a=el("tspan",{}); a.textContent=val; e.appendChild(a);
   const b=el("tspan",{class:"u",dx:"1.5"}); b.textContent=PVU[id]; e.appendChild(b);
 }
+/* 读数区已改为 input：拖盘时不覆盖正在编辑的框 */
+function setRoVal(id,v){
+  const e=$("#"+id); if(!e) return;
+  if(document.activeElement===e) return;
+  e.value=String(v);
+}
 function paintReadout(){
   const LUN=(CAL==="lunar");
-  $("#roY").textContent = LUN?L.y:S.y;
-  $("#roM").textContent = LUN?((L.lp?"闰":"")+LU_MN[L.m-1]):S.m;
-  $("#roD").textContent = LUN?LU_DN[L.d-1]:S.d;
-  $("#roS").textContent = pad2(S.hh)+":"+pad2(S.mi);
-  $("#roMi").textContent = S.mi+" 分";
+  setRoVal("roY", LUN?L.y:S.y);
+  setRoVal("roM", LUN?((L.lp?"闰":"")+L.m):S.m);
+  setRoVal("roD", LUN?L.d:S.d);
+  setRoVal("roH", pad2(S.hh));
+  setRoVal("roMi", pad2(S.mi));
   /* 浮层里的放大读数，与读数区同源 */
   setPV("pvY",LUN?L.y:S.y);
   setPV("pvM",LUN?L.m:S.m);
@@ -562,11 +568,11 @@ function paintReadout(){
 /* 拖动中只刷新读数文字，跳过 fitReadout 强制布局 */
 function paintReadoutLite(){
   const LUN=(CAL==="lunar");
-  $("#roY").textContent = LUN?L.y:S.y;
-  $("#roM").textContent = LUN?((L.lp?"闰":"")+LU_MN[L.m-1]):S.m;
-  $("#roD").textContent = LUN?LU_DN[L.d-1]:S.d;
-  $("#roS").textContent = pad2(S.hh)+":"+pad2(S.mi);
-  $("#roMi").textContent = S.mi+" 分";
+  setRoVal("roY", LUN?L.y:S.y);
+  setRoVal("roM", LUN?((L.lp?"闰":"")+L.m):S.m);
+  setRoVal("roD", LUN?L.d:S.d);
+  setRoVal("roH", pad2(S.hh));
+  setRoVal("roMi", pad2(S.mi));
   setPV("pvY",LUN?L.y:S.y);
   setPV("pvM",LUN?L.m:S.m);
   setPV("pvD",LUN?L.d:S.d);
@@ -575,15 +581,25 @@ function paintReadoutLite(){
 }
 
 /* ── 读数整行等比缩放 ──
-   时与分同行后整行变宽，窄屏放不下。整行按内容自然宽生成，再等比缩到容器内：
-   transform 不影响布局尺寸，故用 offsetWidth/offsetHeight 读自然宽高，
-   缩放后把外层高度收成「自然高 × k」，不留空档。                     */
+   手机窄屏：整行按内容自然宽生成，再等比缩到容器内。
+   平板触屏：flex 铺满，不做 scale（便于点按输入）。 */
 let fitKey="";
 function fitReadout(force){
   const host=$("#readoutFit"), row=$("#readout");
   if(!host||!row) return;
+  if(typeof isTabletViewport==="function" ? isTabletViewport() :
+     (document.documentElement.hasAttribute("data-orasage-tablet-shell")||
+      document.documentElement.hasAttribute("data-orasage-bazi-immersive"))){
+    row.style.transform="";
+    row.style.marginLeft="";
+    host.style.height="";
+    fitKey="";
+    return;
+  }
   const avail=host.clientWidth;
-  const key=["roY","roM","roD","roS","roMi"].map(i=>$("#"+i).textContent).join("|")+"@"+avail;
+  const key=["roY","roM","roD","roH","roMi"].map(i=>{
+    const el=$("#"+i); return el?(el.value||""):"";
+  }).join("|")+"@"+avail;
   if(!force&&key===fitKey) return;          /* 内容与可用宽都没变就免测，省掉强制重排 */
   fitKey=key;
   const nat=row.offsetWidth, nh=row.offsetHeight;
@@ -834,15 +850,73 @@ root.querySelectorAll(".sx").forEach(b=>b.addEventListener("click",()=>{
   paintSex();
 }));
 
-/* ── ± 微调 ── */
-root.querySelectorAll(".mini").forEach(b=>{
-  b.addEventListener("click",()=>{
-    const k=b.getAttribute("data-k"), d=+b.getAttribute("data-d");
-    const R=RI[k];
-    let v=idxOf(k)+d;
-    v=((v%R.count)+R.count)%R.count;
-    applyValue(k,v);
-    ["year","month","day","hour","min"].forEach(x=>syncTheta(x,x===k));
+/* ── 文字输入为主：年月日时分直接键入 ── */
+function parseIntLoose(raw){
+  const m=String(raw==null?"":raw).match(/-?\d+/);
+  return m?parseInt(m[0],10):NaN;
+}
+function parseLunarMonthInput(raw){
+  const t=String(raw==null?"":raw).trim();
+  if(!t) return null;
+  const leap=/闰/.test(t);
+  let n=parseIntLoose(t);
+  if(!Number.isFinite(n)){
+    for(let i=0;i<LU_MN.length;i++){
+      if(t.indexOf(LU_MN[i])>=0){ n=i+1; break; }
+    }
+  }
+  if(!Number.isFinite(n)||n<1||n>12) return null;
+  const Y=luY(); if(!Y) return null;
+  if(leap){
+    if(!Y.leap||Y.leap!==n) return null;
+    return Y.leap;
+  }
+  /* 非闰：映射到 ms 下标（有闰月时，闰月之后下标 +1） */
+  return (Y.leap&&n>Y.leap)?n:n-1;
+}
+function commitRoField(el){
+  if(!el||!el.id) return;
+  const raw=String(el.value||"").trim();
+  const id=el.id;
+  let ok=false;
+  if(id==="roY"){
+    const y=parseIntLoose(raw);
+    const lo=RI.year.base, hi=lo+RI.year.count-1;
+    if(Number.isFinite(y)&&y>=lo&&y<=hi){
+      applyValue("year", y-lo); ok=true;
+    }
+  }else if(id==="roM"){
+    if(CAL==="solar"){
+      const m=parseIntLoose(raw);
+      if(Number.isFinite(m)&&m>=1&&m<=12){ applyValue("month", m-1); ok=true; }
+    }else{
+      const j=parseLunarMonthInput(raw);
+      if(j!=null&&j>=0&&j<RI.month.count){ applyValue("month", j); ok=true; }
+    }
+  }else if(id==="roD"){
+    const d=parseIntLoose(raw);
+    const mx=maxDay();
+    if(Number.isFinite(d)&&d>=1&&d<=mx){ applyValue("day", d-1); ok=true; }
+  }else if(id==="roH"){
+    const h=parseIntLoose(raw);
+    if(Number.isFinite(h)&&h>=0&&h<=23){ applyValue("hour", h); ok=true; }
+  }else if(id==="roMi"){
+    const mi=parseIntLoose(raw);
+    if(Number.isFinite(mi)&&mi>=0&&mi<=59){ applyValue("min", mi); ok=true; }
+  }
+  ["year","month","day","hour","min"].forEach(x=>syncTheta(x,false));
+  paintReadout();
+  if(!ok){ /* 非法输入：paintReadout 已回填合法值 */ }
+}
+["roY","roM","roD","roH","roMi"].forEach(id=>{
+  const el=$("#"+id); if(!el) return;
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+  });
+  el.addEventListener("change",()=>commitRoField(el));
+  el.addEventListener("blur",()=>commitRoField(el));
+  el.addEventListener("focus",()=>{
+    try{ el.select(); }catch(_){}
   });
 });
 
@@ -976,7 +1050,7 @@ function isTabletViewport(){
     );
   }catch(_){ return false; }
 }
-/* 平板（参考图比例 1024×1280）：罗盘约 60vh × 88vw，表单列宽跟盘 */
+/* 平板（参考图比例）：罗盘约 54vh × 88vw，给文字输入表单留足高度；列宽跟盘 */
 function dialMaxWidth(){
   if(isTabletViewport()){
     const vh=Math.round(window.innerHeight||0);
@@ -988,7 +1062,7 @@ function dialMaxWidth(){
       stageW=Math.round(r.width||0);
     }
     const byW=Math.max(260, Math.round((stageW||iw) * 0.88));
-    const byV=Math.max(260, Math.floor(vh * 0.60));
+    const byV=Math.max(260, Math.floor(vh * 0.54));
     return Math.min(byW, byV);
   }
   const iw=Math.round(window.innerWidth||0);

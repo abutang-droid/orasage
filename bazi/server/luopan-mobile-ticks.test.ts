@@ -52,15 +52,26 @@ describe("luopan mobile tick invariants", () => {
     expect(engine).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
   });
 
-  it("sizes tablet dial to ~60vh / 88vw and syncs form column", () => {
+  it("sizes tablet dial to ~54vh / 88vw and syncs form column", () => {
     expect(engine).toContain("function isTabletViewport");
     expect(engine).toMatch(/dial-stage/);
-    expect(engine).toMatch(/0\.60/);
+    expect(engine).toMatch(/0\.54/);
     expect(engine).toMatch(/0\.88/);
     expect(engine).toMatch(/--luopan-col/);
-    expect(css).toMatch(/max-height:\s*33%/);
+    expect(css).toMatch(/max-height:\s*38%/);
     expect(css).toMatch(/--luopan-col/);
     expect(css).toMatch(/luopan-footer-panel/);
+  });
+
+  it("uses text inputs for date/time readout (touch-first, no ± steppers)", () => {
+    const markup = fs.readFileSync(path.join(root, "markup.html"), "utf8");
+    expect(markup).toMatch(/class="val-input"/);
+    expect(markup).toMatch(/id="roH"/);
+    expect(markup).not.toMatch(/class="mini"/);
+    expect(engine).toContain("function commitRoField");
+    expect(engine).toContain("function setRoVal");
+    expect(engine).toMatch(/roH/);
+    expect(css).toMatch(/\.val-input/);
   });
 
   it("centers OraSage logo in the seal filling the inner circle", () => {

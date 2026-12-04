@@ -13,7 +13,7 @@
 
 https://orasage.com/orasagetablet.apk
 
-当前版本：**2.3.9**（`versionCode` 14）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。沉浸式：无原生左侧栏；站点顶栏/轨由壳内注入隐藏。
+当前版本：**2.3.10**（`versionCode` 15）。包名：`com.orasage.tablet.debug`。需允许「未知来源」安装。沉浸式：无原生左侧栏；站点顶栏/轨由壳内注入隐藏。
 
 备用（推送后可用）：
 

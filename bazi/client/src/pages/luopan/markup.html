@@ -92,30 +92,26 @@
 
 <div class="readout-fit" id="readoutFit">
 <div class="readout" id="readout">
-  <div class="ro" id="ro-year"><div class="row">
-    <button class="mini" data-k="year" data-d="-1" aria-label="减">−</button>
-    <span class="val" id="roY">1962</span>
-    <button class="mini" data-k="year" data-d="1" aria-label="加">+</button></div>
-  <span class="lb">year</span></div>
-  <div class="ro" id="ro-month"><div class="row">
-    <button class="mini" data-k="month" data-d="-1" aria-label="减">−</button>
-    <span class="val" id="roM">8</span>
-    <button class="mini" data-k="month" data-d="1" aria-label="加">+</button></div>
-  <span class="lb">month</span></div>
-  <div class="ro" id="ro-day"><div class="row">
-    <button class="mini" data-k="day" data-d="-1" aria-label="减">−</button>
-    <span class="val" id="roD">14</span>
-    <button class="mini" data-k="day" data-d="1" aria-label="加">+</button></div>
-  <span class="lb">day</span></div>
-  <div class="ro" id="ro-time"><div class="row">
-    <button class="mini" data-k="hour" data-d="-1" aria-label="减一小时">−</button>
-    <span class="val tm" id="roS">15:30</span>
-    <button class="mini" data-k="hour" data-d="1" aria-label="加一小时">+</button>
-    <span class="tsep" aria-hidden="true"></span>
-    <button class="mini sm2" data-k="min" data-d="-5" aria-label="减五分">−</button>
-    <span class="minv" id="roMi">30 分</span>
-    <button class="mini sm2" data-k="min" data-d="5" aria-label="加五分">+</button></div>
-  <span class="lb">time</span></div>
+  <div class="ro" id="ro-year">
+    <input class="val-input" id="roY" type="text" inputmode="numeric" autocomplete="off" aria-label="年" />
+    <span class="lb">年</span>
+  </div>
+  <div class="ro" id="ro-month">
+    <input class="val-input" id="roM" type="text" inputmode="numeric" autocomplete="off" aria-label="月" />
+    <span class="lb">月</span>
+  </div>
+  <div class="ro" id="ro-day">
+    <input class="val-input" id="roD" type="text" inputmode="numeric" autocomplete="off" aria-label="日" />
+    <span class="lb">日</span>
+  </div>
+  <div class="ro" id="ro-hour">
+    <input class="val-input tm" id="roH" type="text" inputmode="numeric" autocomplete="off" aria-label="时" />
+    <span class="lb">时</span>
+  </div>
+  <div class="ro" id="ro-min">
+    <input class="val-input tm" id="roMi" type="text" inputmode="numeric" autocomplete="off" aria-label="分" />
+    <span class="lb">分</span>
+  </div>
 </div>
 </div>
 
@@ -137,5 +133,5 @@
 <div class="act"><button class="btn-main" id="btnGo">起 盘</button></div>
 </div><!-- /luopan-footer-panel -->
 
-<div class="hint">外圈拨分、其内拨时（0–23）· 也可点下方读数旁的 − / + 微调</div>
+<div class="hint">外圈拨分、其内拨时（0–23）· 也可直接在下方输入年月日时分</div>
 </div><!-- /dialScreen -->
