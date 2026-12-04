@@ -382,54 +382,69 @@ class MainActivity : AppCompatActivity() {
                     padding-inline-start: 0 !important;
                     margin-inline-start: 0 !important;
                   }
-                  /* Reference proportions: dial ~56vh, form same width, centered group */
+                  /* Dial 48% / form 52%; form column wider than dial */
                   html[data-orasage-tablet-shell] .luopan-root #dialScreen {
                     position: relative !important;
                     height: 100% !important;
                     max-width: none !important;
                     display: flex !important;
                     flex-direction: column !important;
-                    justify-content: center !important;
-                    gap: 22px !important;
-                    padding: 2vh 6vw !important;
+                    justify-content: stretch !important;
+                    gap: 0 !important;
+                    padding: 0 4vw !important;
                     box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial-stage {
                     position: static !important;
-                    flex: 0 0 auto !important;
+                    flex: 0 0 48% !important;
+                    max-height: 48% !important;
+                    height: 48% !important;
                     align-items: center !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel {
                     position: static !important;
-                    flex: 0 0 auto !important;
-                    max-height: 38% !important;
-                    gap: 18px !important;
+                    flex: 0 0 52% !important;
+                    max-height: 52% !important;
+                    height: 52% !important;
+                    gap: 22px !important;
+                    justify-content: space-evenly !important;
+                    padding: 8px 0 12px !important;
+                    box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .topbar,
                   html[data-orasage-tablet-shell] .luopan-root .readout-fit,
                   html[data-orasage-tablet-shell] .luopan-root .place,
                   html[data-orasage-tablet-shell] .luopan-root .act {
                     width: 100% !important;
-                    max-width: var(--luopan-col, 768px) !important;
+                    max-width: var(--luopan-form-col, 92vw) !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .readout {
                     width: 100% !important;
                     transform: none !important;
                     margin-left: 0 !important;
-                    gap: 14px !important;
+                    gap: 12px !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .mini {
+                    width: 36px !important;
+                    height: 36px !important;
+                    flex: 0 0 36px !important;
+                    font-size: 22px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .ro .val-input {
-                    width: 100% !important;
-                    min-height: 48px !important;
-                    font-size: 20px !important;
+                    flex: 1 1 auto !important;
+                    width: auto !important;
+                    min-height: 56px !important;
+                    font-size: 22px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {
-                    width: 42% !important;
-                    min-width: 240px !important;
-                    max-width: 360px !important;
+                    width: 48% !important;
+                    min-width: 280px !important;
+                    max-width: 420px !important;
+                    min-height: 56px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {
                     max-width: 100% !important;
+                    max-height: 100% !important;
                   }
 
                   #orasage-app-version {

@@ -850,7 +850,7 @@ root.querySelectorAll(".sx").forEach(b=>b.addEventListener("click",()=>{
   paintSex();
 }));
 
-/* ── 文字输入为主：年月日时分直接键入 ── */
+/* ── 文字输入 + 左右 ± 微调 ── */
 function parseIntLoose(raw){
   const m=String(raw==null?"":raw).match(/-?\d+/);
   return m?parseInt(m[0],10):NaN;
@@ -917,6 +917,17 @@ function commitRoField(el){
   el.addEventListener("blur",()=>commitRoField(el));
   el.addEventListener("focus",()=>{
     try{ el.select(); }catch(_){}
+  });
+});
+root.querySelectorAll(".mini").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const k=b.getAttribute("data-k"), d=+b.getAttribute("data-d");
+    const R=RI[k];
+    let v=idxOf(k)+d;
+    v=((v%R.count)+R.count)%R.count;
+    applyValue(k,v);
+    ["year","month","day","hour","min"].forEach(x=>syncTheta(x,x===k));
+    paintReadout();
   });
 });
 
@@ -1044,26 +1055,34 @@ syncL();
    主路径：始终按容器可用宽写回正方形显式像素（CSS aspect-ratio 只是现代增强）。 */
 function isTabletViewport(){
   try{
+    const html=document.documentElement;
+    if(html&&(
+      html.hasAttribute("data-orasage-tablet-shell")||
+      html.hasAttribute("data-orasage-bazi-immersive")||
+      html.classList.contains("orasage-native-shell")
+    )) return true;
     return (
       window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches ||
       window.matchMedia("(min-width:600px) and (max-width:1023.98px) and (min-height:600px)").matches
     );
   }catch(_){ return false; }
 }
-/* 平板（参考图比例）：罗盘约 54vh × 88vw，给文字输入表单留足高度；列宽跟盘 */
+/* 平板：罗盘占约 48% 视口高；表单列宽独立（--luopan-form-col）可更宽 */
 function dialMaxWidth(){
   if(isTabletViewport()){
     const vh=Math.round(window.innerHeight||0);
     const iw=Math.round(window.innerWidth||0);
     const stage=$(".dial-stage");
-    let stageW=0;
+    let stageW=0, stageH=0;
     if(stage){
       const r=stage.getBoundingClientRect();
       stageW=Math.round(r.width||0);
+      stageH=Math.round(r.height||0);
     }
-    const byW=Math.max(260, Math.round((stageW||iw) * 0.88));
-    const byV=Math.max(260, Math.floor(vh * 0.54));
-    return Math.min(byW, byV);
+    const byW=Math.max(220, Math.round((stageW||iw) * 0.92));
+    const byV=Math.max(220, Math.floor(vh * 0.48));
+    const byStage=stageH>40 ? Math.max(220, stageH-28) : byV;
+    return Math.min(byW, byV, byStage);
   }
   const iw=Math.round(window.innerWidth||0);
   if(iw>0&&iw<=400) return 374;
@@ -1101,10 +1120,17 @@ function ensureDialSize(){
   svg.style.maxWidth="100%";
   svg.setAttribute("width", String(w));
   svg.setAttribute("height", String(w));
-  /* 表单列宽与罗盘直径对齐（参考图同宽） */
+  /* 盘径写入 --luopan-col；表单列宽独立放大（约 92vw，可宽于盘） */
   try{
-    const root=$(".luopan-root")||document.documentElement;
-    if(root&&root.style) root.style.setProperty("--luopan-col", w+"px");
+    const rootEl=$(".luopan-root")||document.documentElement;
+    if(rootEl&&rootEl.style){
+      rootEl.style.setProperty("--luopan-col", w+"px");
+      if(isTabletViewport()){
+        const iw=Math.round(window.innerWidth||0);
+        const formW=Math.max(w, Math.min(Math.round(iw*0.92), 960));
+        rootEl.style.setProperty("--luopan-form-col", formW+"px");
+      }
+    }
   }catch(_){}
   if(Math.abs(prev-w)>1){
     ["year","month","day","hour","min"].forEach(k=>render(k));
