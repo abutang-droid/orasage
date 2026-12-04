@@ -485,14 +485,40 @@ html[data-orasage-bazi-immersive] .luopan-root{
   overflow:hidden;
   overscroll-behavior:none;
 }
-/* 输入法打开：整框上移，不重排 48/52 */
+/* 输入法打开：始终夹在可视一屏内，禁止 overflow 撑破 */
 html.luopan-ime-open .luopan-root,
-html.luopan-ime-open .luopan-root .luopan-host{
-  overflow:visible !important;
+html.luopan-ime-open .luopan-root .luopan-host,
+html.luopan-ime-open .luopan-root #dialScreen{
+  overflow:hidden !important;
+  max-height:var(--luopan-vv-h, 100%) !important;
+}
+html.luopan-ime-open .luopan-root{
+  height:var(--luopan-vv-h, 100%) !important;
 }
 html.luopan-ime-open .luopan-root #dialScreen{
-  will-change:transform;
-  transition:transform .18s ease-out;
+  height:100% !important;
+  max-height:100% !important;
+}
+/* 姓名/出生地：收起罗盘，表单独占键盘上方一屏 */
+html.luopan-ime-place .luopan-root .dial-stage{
+  display:none !important;
+  flex:0 0 0 !important;
+  height:0 !important;
+  max-height:0 !important;
+  overflow:hidden !important;
+}
+html.luopan-ime-place .luopan-root .luopan-footer-panel{
+  flex:1 1 auto !important;
+  height:100% !important;
+  max-height:100% !important;
+  justify-content:center !important;
+  gap:18px !important;
+  padding:12px 0 16px !important;
+  overflow:hidden !important;
+}
+html.luopan-ime-place .luopan-root .luopan-city-dropdown{
+  max-height:min(220px, 28vh) !important;
+  overflow-y:auto !important;
 }
 /* 壳/沉浸式不依赖 media query：盘 48% / 表 52% */
 html[data-orasage-tablet-shell] .luopan-root #dialScreen,

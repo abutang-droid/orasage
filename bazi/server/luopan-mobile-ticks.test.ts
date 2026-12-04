@@ -78,14 +78,19 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/\.mini/);
   });
 
-  it("locks app height and shifts frame for IME without dial resize", () => {
+  it("keeps IME form within one visible screen (place mode hides dial)", () => {
     expect(engine).toContain("function lockAppHeight");
     expect(engine).toContain("function applyImeShift");
+    expect(engine).toContain("function isPlaceInput");
     expect(engine).toContain("luopan-ime-open");
+    expect(engine).toContain("luopan-ime-place");
     expect(engine).toMatch(/--luopan-app-h/);
+    expect(engine).toMatch(/--luopan-vv-h/);
     expect(engine).toMatch(/if\(imeOpen\) return/);
     expect(css).toMatch(/--luopan-app-h/);
     expect(css).toMatch(/luopan-ime-open/);
+    expect(css).toMatch(/luopan-ime-place/);
+    expect(css).toMatch(/html\.luopan-ime-place[^{]*\.dial-stage/);
   });
 
   it("centers OraSage logo in the seal filling the inner circle", () => {

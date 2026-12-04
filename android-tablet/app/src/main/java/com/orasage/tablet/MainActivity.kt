@@ -444,8 +444,28 @@ class MainActivity : AppCompatActivity() {
                     max-height: var(--luopan-app-h, 100vh) !important;
                   }
                   html.luopan-ime-open .luopan-root,
-                  html.luopan-ime-open .luopan-root .luopan-host {
-                    overflow: visible !important;
+                  html.luopan-ime-open .luopan-root .luopan-host,
+                  html.luopan-ime-open .luopan-root #dialScreen {
+                    overflow: hidden !important;
+                    max-height: var(--luopan-vv-h, 100%) !important;
+                  }
+                  html.luopan-ime-open .luopan-root {
+                    height: var(--luopan-vv-h, 100%) !important;
+                  }
+                  html.luopan-ime-place .luopan-root .dial-stage {
+                    display: none !important;
+                    height: 0 !important;
+                    max-height: 0 !important;
+                  }
+                  html.luopan-ime-place .luopan-root .luopan-footer-panel {
+                    flex: 1 1 auto !important;
+                    height: 100% !important;
+                    max-height: 100% !important;
+                    overflow: hidden !important;
+                  }
+                  html.luopan-ime-place .luopan-root .luopan-city-dropdown {
+                    max-height: min(220px, 28vh) !important;
+                    overflow-y: auto !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {
                     width: 48% !important;

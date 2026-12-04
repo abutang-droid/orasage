@@ -609,7 +609,7 @@ function fitReadout(force){
   row.style.marginLeft=Math.max(0,(avail-nat*k)/2).toFixed(1)+"px";  /* origin 在左上，缩完再居中 */
   host.style.height=(nh*k).toFixed(1)+"px";
 }
-/* ── 输入法：锁定开屏高度 + 整框上移，避免 48/52 被键盘压缩变形 ── */
+/* ── 输入法：可视区一屏内固定表单（收起罗盘），避免整页撑破 ── */
 let lockedAppH=0;
 let imeOpen=false;
 let imeFocusEl=null;
@@ -628,6 +628,33 @@ function lockAppHeight(force){
     try{ document.documentElement.style.setProperty("--luopan-app-h", lockedAppH+"px"); }catch(_){}
   }
 }
+function isPlaceInput(el){
+  if(!el || !el.closest) return false;
+  return !!(
+    el.closest(".place") ||
+    el.closest(".luopan-city-field") ||
+    el.classList.contains("luopan-name-field") ||
+    el.id==="luopan-name"
+  );
+}
+function visibleViewportHeight(){
+  const appH=layoutHeight();
+  const vv=window.visualViewport;
+  let h=appH;
+  if(vv && vv.height) h=Math.round(vv.height);
+  const inner=Math.round(window.innerHeight||0);
+  if(inner && inner < appH - 80) h=Math.min(h, inner);
+  return Math.max(240, h || appH || 0);
+}
+function pinScrollTop(){
+  try{
+    window.scrollTo(0,0);
+    document.documentElement.scrollTop=0;
+    document.body.scrollTop=0;
+    const main=document.querySelector(".orasage-app-main");
+    if(main) main.scrollTop=0;
+  }catch(_){}
+}
 function clearImeShift(){
   imeOpen=false;
   const screen=$("#dialScreen");
@@ -635,7 +662,16 @@ function clearImeShift(){
     screen.style.transform="";
     screen.style.transition="";
   }
-  try{ document.documentElement.classList.remove("luopan-ime-open"); }catch(_){}
+  const rootEl=$(".luopan-root");
+  if(rootEl&&rootEl.style){
+    rootEl.style.height="";
+    rootEl.style.maxHeight="";
+  }
+  try{
+    document.documentElement.classList.remove("luopan-ime-open");
+    document.documentElement.classList.remove("luopan-ime-place");
+    document.documentElement.style.removeProperty("--luopan-vv-h");
+  }catch(_){}
 }
 function applyImeShift(){
   if(typeof isTabletViewport==="function" && !isTabletViewport()){ clearImeShift(); return; }
@@ -643,26 +679,42 @@ function applyImeShift(){
   lockAppHeight(false);
   const appH=layoutHeight();
   if(!appH) return;
-  const vv=window.visualViewport;
-  let visibleBottom=appH;
-  if(vv){
-    visibleBottom=Math.round((vv.offsetTop||0)+(vv.height||0));
-  }
-  /* 部分 WebView 只缩 innerHeight、不改 visualViewport */
-  const inner=Math.round(window.innerHeight||appH);
-  if(inner < appH - 80) visibleBottom=Math.min(visibleBottom, inner);
-  const kb=Math.max(0, appH - visibleBottom);
+  const vvH=visibleViewportHeight();
+  const kb=Math.max(0, appH - vvH);
   if(kb < 72){
     clearImeShift();
     return;
   }
   imeOpen=true;
-  try{ document.documentElement.classList.add("luopan-ime-open"); }catch(_){}
+  pinScrollTop();
+  const place=isPlaceInput(imeFocusEl);
+  try{
+    document.documentElement.classList.add("luopan-ime-open");
+    document.documentElement.classList.toggle("luopan-ime-place", place);
+    document.documentElement.style.setProperty("--luopan-vv-h", vvH+"px");
+  }catch(_){}
+  /* 姓名/城市：根高度跟可视区，收起罗盘，表单独占一屏——禁止 translate 撑破 */
+  const rootEl=$(".luopan-root");
+  if(rootEl&&rootEl.style){
+    rootEl.style.height=vvH+"px";
+    rootEl.style.maxHeight=vvH+"px";
+  }
   const screen=$("#dialScreen");
-  if(!screen) return;
-  /* 整框上移 = 键盘高度，比例结构不变 */
-  screen.style.transition="transform .18s ease-out";
-  screen.style.transform="translateY("+(-kb)+"px)";
+  if(screen){
+    screen.style.transition="";
+    screen.style.transform="";
+  }
+  if(!place){
+    /* 日期数字框：仅小幅上移，仍夹在可视一屏内 */
+    const el=imeFocusEl;
+    const pad=16;
+    const rect=el.getBoundingClientRect();
+    const need=Math.max(0, Math.round(rect.bottom - (vvH - pad)));
+    if(screen && need>0){
+      screen.style.transition="transform .16s ease-out";
+      screen.style.transform="translateY("+(-Math.min(need, Math.floor(vvH*0.35)))+"px)";
+    }
+  }
 }
 function scheduleImeShift(){
   if(imeShiftRaf) cancelAnimationFrame(imeShiftRaf);
@@ -675,7 +727,7 @@ function scheduleImeShift(){
 }
 const onWinResize=()=>{
   lockAppHeight(false);
-  if(imeOpen){ scheduleImeShift(); return; }
+  if(imeOpen || imeFocusEl){ scheduleImeShift(); return; }
   ensureDialSize();
   fitReadout(true);
 };
@@ -1000,12 +1052,13 @@ root.querySelectorAll(".mini").forEach(b=>{
     paintReadout();
   });
 });
-/* 姓名/出生地/日期输入：聚焦时整框上移给输入法让位 */
+/* 姓名/出生地/日期输入：键盘上方一屏内固定表单 */
 root.addEventListener("focusin",e=>{
   const t=e.target;
   if(!t || (t.tagName!=="INPUT" && t.tagName!=="TEXTAREA")) return;
   imeFocusEl=t;
   lockAppHeight(false);
+  pinScrollTop();
   scheduleImeShift();
 });
 root.addEventListener("focusout",()=>{
@@ -1021,6 +1074,7 @@ root.addEventListener("focusout",()=>{
   }, 60);
 });
 function onVisualViewport(){
+  pinScrollTop();
   if(imeFocusEl) scheduleImeShift();
   else {
     lockAppHeight(false);
@@ -1031,6 +1085,9 @@ if(window.visualViewport){
   window.visualViewport.addEventListener("resize", onVisualViewport);
   window.visualViewport.addEventListener("scroll", onVisualViewport);
 }
+/* 阻止浏览器把焦点输入滚出一屏 */
+const onWinScroll=()=>{ if(imeOpen||imeFocusEl) pinScrollTop(); };
+window.addEventListener("scroll", onWinScroll, {passive:true});
 
 /* ══════════════════════════════════════════════
    四、竹简命盘
@@ -1293,6 +1350,7 @@ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     destroy() {
       window.removeEventListener("resize", onWinResize);
       window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("scroll", onWinScroll);
       try {
         if(window.visualViewport){
           window.visualViewport.removeEventListener("resize", onVisualViewport);
