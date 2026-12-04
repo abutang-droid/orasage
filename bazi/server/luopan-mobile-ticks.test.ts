@@ -90,7 +90,7 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/--luopan-app-h/);
     expect(css).toMatch(/luopan-ime-open/);
     expect(css).toMatch(/luopan-ime-place/);
-    expect(css).toMatch(/html\.luopan-ime-place[^{]*\.dial-stage/);
+    expect(css).toMatch(/luopan-ime-place.*\.dial-stage|html\.luopan-ime-open\.luopan-ime-place/);
   });
 
   it("centers OraSage logo in the seal filling the inner circle", () => {

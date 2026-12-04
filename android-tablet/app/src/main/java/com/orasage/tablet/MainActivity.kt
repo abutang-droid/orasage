@@ -452,19 +452,26 @@ class MainActivity : AppCompatActivity() {
                   html.luopan-ime-open .luopan-root {
                     height: var(--luopan-vv-h, 100%) !important;
                   }
-                  html.luopan-ime-place .luopan-root .dial-stage {
+                  html.luopan-ime-open.luopan-ime-place .luopan-root .dial-stage,
+                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage {
                     display: none !important;
+                    flex: 0 0 0 !important;
                     height: 0 !important;
                     max-height: 0 !important;
+                    min-height: 0 !important;
                   }
-                  html.luopan-ime-place .luopan-root .luopan-footer-panel {
+                  html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-footer-panel,
+                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel {
                     flex: 1 1 auto !important;
                     height: 100% !important;
                     max-height: 100% !important;
-                    overflow: hidden !important;
+                    justify-content: flex-start !important;
+                    overflow-x: hidden !important;
+                    overflow-y: auto !important;
                   }
-                  html.luopan-ime-place .luopan-root .luopan-city-dropdown {
-                    max-height: min(220px, 28vh) !important;
+                  html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-city-dropdown,
+                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-city-dropdown {
+                    max-height: min(200px, 26vh) !important;
                     overflow-y: auto !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {

@@ -485,41 +485,6 @@ html[data-orasage-bazi-immersive] .luopan-root{
   overflow:hidden;
   overscroll-behavior:none;
 }
-/* 输入法打开：始终夹在可视一屏内，禁止 overflow 撑破 */
-html.luopan-ime-open .luopan-root,
-html.luopan-ime-open .luopan-root .luopan-host,
-html.luopan-ime-open .luopan-root #dialScreen{
-  overflow:hidden !important;
-  max-height:var(--luopan-vv-h, 100%) !important;
-}
-html.luopan-ime-open .luopan-root{
-  height:var(--luopan-vv-h, 100%) !important;
-}
-html.luopan-ime-open .luopan-root #dialScreen{
-  height:100% !important;
-  max-height:100% !important;
-}
-/* 姓名/出生地：收起罗盘，表单独占键盘上方一屏 */
-html.luopan-ime-place .luopan-root .dial-stage{
-  display:none !important;
-  flex:0 0 0 !important;
-  height:0 !important;
-  max-height:0 !important;
-  overflow:hidden !important;
-}
-html.luopan-ime-place .luopan-root .luopan-footer-panel{
-  flex:1 1 auto !important;
-  height:100% !important;
-  max-height:100% !important;
-  justify-content:center !important;
-  gap:18px !important;
-  padding:12px 0 16px !important;
-  overflow:hidden !important;
-}
-html.luopan-ime-place .luopan-root .luopan-city-dropdown{
-  max-height:min(220px, 28vh) !important;
-  overflow-y:auto !important;
-}
 /* 壳/沉浸式不依赖 media query：盘 48% / 表 52% */
 html[data-orasage-tablet-shell] .luopan-root #dialScreen,
 html.orasage-native-shell .luopan-root #dialScreen,
@@ -772,4 +737,62 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
     min-height:56px !important;
     padding:0 44px;
   }
+}
+
+/* ═══ IME 一屏（必须放在沉浸式 48/52 规则之后，提高优先级） ═══ */
+html.luopan-ime-open .luopan-root,
+html.luopan-ime-open .luopan-root .luopan-host,
+html.luopan-ime-open .luopan-root #dialScreen{
+  overflow:hidden !important;
+  max-height:var(--luopan-vv-h, 100%) !important;
+}
+html.luopan-ime-open .luopan-root{
+  height:var(--luopan-vv-h, 100%) !important;
+}
+html.luopan-ime-open .luopan-root #dialScreen{
+  height:100% !important;
+  max-height:100% !important;
+  padding-top:0 !important;
+  padding-bottom:0 !important;
+}
+html.luopan-ime-open.luopan-ime-place .luopan-root .dial-stage,
+html.luopan-ime-place[data-orasage-bazi-immersive] .luopan-root .dial-stage,
+html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .dial-stage,
+html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage{
+  display:none !important;
+  visibility:hidden !important;
+  flex:0 0 0 !important;
+  flex-basis:0 !important;
+  height:0 !important;
+  max-height:0 !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+  padding:0 !important;
+  margin:0 !important;
+}
+html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-footer-panel,
+html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .luopan-footer-panel,
+html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel{
+  flex:1 1 auto !important;
+  flex-basis:auto !important;
+  height:100% !important;
+  max-height:100% !important;
+  min-height:0 !important;
+  justify-content:flex-start !important;
+  gap:16px !important;
+  padding:12px 0 16px !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+}
+html.luopan-ime-open.luopan-ime-place .luopan-root .hint,
+html.luopan-ime-open.luopan-ime-place .luopan-root .place-hint,
+html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .hint,
+html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .place-hint{
+  display:none !important;
+}
+html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-city-dropdown,
+html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .luopan-city-dropdown{
+  max-height:min(200px, 26vh) !important;
+  overflow-y:auto !important;
 }
