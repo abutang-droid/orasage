@@ -145,14 +145,17 @@
   display:flex;flex-direction:column;justify-content:center;flex:0 0 auto;}
 .luopan-root .ro .row{display:flex;align-items:center;justify-content:center;gap:4px;}
 .luopan-root .ro .lb{display:block;font-size:10.5px;color:var(--ink-500);letter-spacing:.1em;margin-top:4px;}
+/* ±：方耳形（区别于圆形/胶囊输入框） */
 .luopan-root .mini{
-  width:22px;height:22px;flex:0 0 22px;border:0;background:transparent;border-radius:50%;
-  color:var(--ink-300);font-size:15px;line-height:1;cursor:pointer;font-family:var(--font);
+  width:22px;height:28px;flex:0 0 22px;border:0;
+  background:rgba(34,32,28,.05);border-radius:7px;
+  color:var(--ink-400);font-size:16px;line-height:1;cursor:pointer;font-family:var(--font);
+  font-weight:400;letter-spacing:0;
   display:flex;align-items:center;justify-content:center;padding:0;position:relative;
 }
-.luopan-root .mini::after{content:"";position:absolute;top:-8px;right:-8px;bottom:-8px;left:-8px;}
+.luopan-root .mini::after{content:"";position:absolute;top:-8px;right:-6px;bottom:-8px;left:-6px;}
 .luopan-root .mini:active{background:var(--zhu-50);color:var(--zhu);}
-.luopan-root .ro.on .mini{color:var(--zhu);}
+.luopan-root .ro.on .mini{color:var(--zhu);background:rgba(140,50,41,.08);}
 .luopan-root .ro .val-input{
   box-sizing:border-box;
   width:52px;
@@ -164,8 +167,8 @@
   border-radius:10px;
   background:var(--paper-2);
   font-family:var(--serif);
-  font-size:16px;
-  font-weight:650;
+  font-size:15px;
+  font-weight:600;
   color:var(--ink-900);
   text-align:center;
   letter-spacing:0;
@@ -176,7 +179,7 @@
 .luopan-root .ro .val-input.tm{
   width:44px;
   font-family:var(--num);
-  font-size:15px;
+  font-size:14px;
   letter-spacing:.01em;
 }
 .luopan-root .ro .val-input:focus{
@@ -271,10 +274,8 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
     padding:0;
     width:100%;
     max-width:none;
-    height:100vh;
-    height:100dvh;
-    max-height:100vh;
-    max-height:100dvh;
+    height:var(--luopan-app-h, 100dvh);
+    max-height:var(--luopan-app-h, 100dvh);
     min-height:0;
     overflow:hidden;
     overscroll-behavior:none;
@@ -393,29 +394,32 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
   }
   .luopan-root .ro .row{gap:6px;width:100%;}
   .luopan-root .mini{
-    width:36px;
-    height:36px;
-    flex:0 0 36px;
-    font-size:22px;
+    width:30px;
+    height:44px;
+    flex:0 0 30px;
+    border-radius:8px;
+    font-size:18px;
+    font-weight:400;
     color:var(--ink-500);
-    background:var(--paper-2);
-    border:1px solid var(--line-200);
+    background:rgba(34,32,28,.05);
+    border:0;
   }
-  .luopan-root .mini::after{top:-6px;right:-6px;bottom:-6px;left:-6px;}
+  .luopan-root .mini::after{top:-6px;right:-4px;bottom:-6px;left:-4px;}
   .luopan-root .ro .val-input,
   .luopan-root #ro-year .val-input,
   .luopan-root .ro .val-input.tm{
     flex:1 1 auto;
     width:auto;
     min-width:0;
-    min-height:56px;
-    padding:12px 4px;
-    font-size:22px;
-    border-radius:14px;
+    min-height:48px;
+    padding:10px 4px;
+    font-size:17px;
+    font-weight:600;
+    border-radius:12px;
   }
   .luopan-root .ro .lb{
-    font-size:13px;
-    margin-top:8px;
+    font-size:12px;
+    margin-top:6px;
     letter-spacing:.16em;
   }
   .luopan-root .place{margin-top:0;}
@@ -475,12 +479,20 @@ html[data-orasage-tablet-shell] .luopan-root,
 html.orasage-native-shell .luopan-root,
 html[data-orasage-bazi-immersive] .luopan-root{
   padding:0;
-  height:100vh;
-  height:100dvh;
-  max-height:100vh;
-  max-height:100dvh;
+  /* 锁定开屏高度，键盘弹出不压缩变形；由 JS 写 --luopan-app-h */
+  height:var(--luopan-app-h, 100dvh);
+  max-height:var(--luopan-app-h, 100dvh);
   overflow:hidden;
   overscroll-behavior:none;
+}
+/* 输入法打开：整框上移，不重排 48/52 */
+html.luopan-ime-open .luopan-root,
+html.luopan-ime-open .luopan-root .luopan-host{
+  overflow:visible !important;
+}
+html.luopan-ime-open .luopan-root #dialScreen{
+  will-change:transform;
+  transition:transform .18s ease-out;
 }
 /* 壳/沉浸式不依赖 media query：盘 48% / 表 52% */
 html[data-orasage-tablet-shell] .luopan-root #dialScreen,
@@ -532,16 +544,19 @@ html[data-orasage-bazi-immersive] .luopan-root .act{
 html[data-orasage-tablet-shell] .luopan-root .mini,
 html.orasage-native-shell .luopan-root .mini,
 html[data-orasage-bazi-immersive] .luopan-root .mini{
-  width:36px !important;
-  height:36px !important;
-  flex:0 0 36px !important;
-  font-size:22px !important;
+  width:30px !important;
+  height:44px !important;
+  flex:0 0 30px !important;
+  border-radius:8px !important;
+  font-size:18px !important;
+  background:rgba(34,32,28,.05) !important;
+  border:0 !important;
 }
 html[data-orasage-tablet-shell] .luopan-root .ro .val-input,
 html.orasage-native-shell .luopan-root .ro .val-input,
 html[data-orasage-bazi-immersive] .luopan-root .ro .val-input{
-  min-height:56px !important;
-  font-size:22px !important;
+  min-height:48px !important;
+  font-size:17px !important;
 }
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
 html.orasage-native-shell .bazi-entry-chrome,
@@ -686,18 +701,21 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
     gap:12px !important;
   }
   .luopan-root .mini{
-    width:36px !important;
-    height:36px !important;
-    flex:0 0 36px !important;
-    font-size:22px !important;
+    width:30px !important;
+    height:44px !important;
+    flex:0 0 30px !important;
+    border-radius:8px !important;
+    font-size:18px !important;
+    background:rgba(34,32,28,.05) !important;
+    border:0 !important;
   }
   .luopan-root .ro .val-input,
   .luopan-root #ro-year .val-input,
   .luopan-root .ro .val-input.tm{
     flex:1 1 auto !important;
     width:auto !important;
-    min-height:56px !important;
-    font-size:22px !important;
+    min-height:48px !important;
+    font-size:17px !important;
   }
   .luopan-root .topbar,
   .luopan-root .readout-fit,

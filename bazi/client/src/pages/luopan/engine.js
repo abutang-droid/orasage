@@ -609,9 +609,79 @@ function fitReadout(force){
   row.style.marginLeft=Math.max(0,(avail-nat*k)/2).toFixed(1)+"px";  /* origin 在左上，缩完再居中 */
   host.style.height=(nh*k).toFixed(1)+"px";
 }
-const onWinResize=()=>{ ensureDialSize(); fitReadout(true); };
+/* ── 输入法：锁定开屏高度 + 整框上移，避免 48/52 被键盘压缩变形 ── */
+let lockedAppH=0;
+let imeOpen=false;
+let imeFocusEl=null;
+let imeShiftRaf=0;
+function layoutHeight(){
+  return lockedAppH || Math.round(window.innerHeight||0) || 0;
+}
+function lockAppHeight(force){
+  if(typeof isTabletViewport==="function" && !isTabletViewport()) return;
+  const h=Math.round(window.innerHeight||0);
+  if(!h) return;
+  /* 键盘弹出时 innerHeight 会变矮——不要把锁定高度跟着缩小 */
+  if(!force && lockedAppH && h < lockedAppH - 80) return;
+  if(force || !lockedAppH || h > lockedAppH + 40){
+    lockedAppH=h;
+    try{ document.documentElement.style.setProperty("--luopan-app-h", lockedAppH+"px"); }catch(_){}
+  }
+}
+function clearImeShift(){
+  imeOpen=false;
+  const screen=$("#dialScreen");
+  if(screen){
+    screen.style.transform="";
+    screen.style.transition="";
+  }
+  try{ document.documentElement.classList.remove("luopan-ime-open"); }catch(_){}
+}
+function applyImeShift(){
+  if(typeof isTabletViewport==="function" && !isTabletViewport()){ clearImeShift(); return; }
+  if(!imeFocusEl || !document.contains(imeFocusEl)){ clearImeShift(); return; }
+  lockAppHeight(false);
+  const appH=layoutHeight();
+  if(!appH) return;
+  const vv=window.visualViewport;
+  let visibleBottom=appH;
+  if(vv){
+    visibleBottom=Math.round((vv.offsetTop||0)+(vv.height||0));
+  }
+  /* 部分 WebView 只缩 innerHeight、不改 visualViewport */
+  const inner=Math.round(window.innerHeight||appH);
+  if(inner < appH - 80) visibleBottom=Math.min(visibleBottom, inner);
+  const kb=Math.max(0, appH - visibleBottom);
+  if(kb < 72){
+    clearImeShift();
+    return;
+  }
+  imeOpen=true;
+  try{ document.documentElement.classList.add("luopan-ime-open"); }catch(_){}
+  const screen=$("#dialScreen");
+  if(!screen) return;
+  /* 整框上移 = 键盘高度，比例结构不变 */
+  screen.style.transition="transform .18s ease-out";
+  screen.style.transform="translateY("+(-kb)+"px)";
+}
+function scheduleImeShift(){
+  if(imeShiftRaf) cancelAnimationFrame(imeShiftRaf);
+  imeShiftRaf=requestAnimationFrame(()=>{
+    imeShiftRaf=0;
+    applyImeShift();
+  });
+  setTimeout(applyImeShift, 60);
+  setTimeout(applyImeShift, 280);
+}
+const onWinResize=()=>{
+  lockAppHeight(false);
+  if(imeOpen){ scheduleImeShift(); return; }
+  ensureDialSize();
+  fitReadout(true);
+};
 window.addEventListener("resize",onWinResize);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitReadout(true));
+lockAppHeight(true);
 
 /* ── 拨盘：整盘统一监听，按触点半径就近取环 ──
    跟手增益 + 即时转环；松手长惯性滑行后再吸附，滑动观感更明显。 */
@@ -930,6 +1000,37 @@ root.querySelectorAll(".mini").forEach(b=>{
     paintReadout();
   });
 });
+/* 姓名/出生地/日期输入：聚焦时整框上移给输入法让位 */
+root.addEventListener("focusin",e=>{
+  const t=e.target;
+  if(!t || (t.tagName!=="INPUT" && t.tagName!=="TEXTAREA")) return;
+  imeFocusEl=t;
+  lockAppHeight(false);
+  scheduleImeShift();
+});
+root.addEventListener("focusout",()=>{
+  setTimeout(()=>{
+    const a=document.activeElement;
+    if(a && (a.tagName==="INPUT"||a.tagName==="TEXTAREA") && root.contains(a)){
+      imeFocusEl=a;
+      scheduleImeShift();
+      return;
+    }
+    imeFocusEl=null;
+    clearImeShift();
+  }, 60);
+});
+function onVisualViewport(){
+  if(imeFocusEl) scheduleImeShift();
+  else {
+    lockAppHeight(false);
+    if(!imeOpen){ ensureDialSize(); fitReadout(true); }
+  }
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", onVisualViewport);
+  window.visualViewport.addEventListener("scroll", onVisualViewport);
+}
 
 /* ══════════════════════════════════════════════
    四、竹简命盘
@@ -1070,7 +1171,7 @@ function isTabletViewport(){
 /* 平板：罗盘占约 48% 视口高；表单列宽独立（--luopan-form-col）可更宽 */
 function dialMaxWidth(){
   if(isTabletViewport()){
-    const vh=Math.round(window.innerHeight||0);
+    const vh=layoutHeight() || Math.round(window.innerHeight||0);
     const iw=Math.round(window.innerWidth||0);
     const stage=$(".dial-stage");
     let stageW=0, stageH=0;
@@ -1089,6 +1190,7 @@ function dialMaxWidth(){
   return 418;
 }
 function ensureDialSize(){
+  if(imeOpen) return; /* 键盘期间保持盘径，避免变形 */
   const svg=$("#dialSvg"), box=$(".dial");
   if(!svg||!box) return;
   const host=box.parentElement;
@@ -1143,21 +1245,31 @@ function releaseDialFocus(){
   ["year","month","day","hour","min"].forEach(k=>focusRing(k,false));
   ["year","month","day","hour","min"].forEach(k=>setRingFocus(k,false));
 }
+lockAppHeight(true);
 ensureDialSize();
-requestAnimationFrame(()=>{ ensureDialSize(); fitReadout(true); });
+requestAnimationFrame(()=>{ lockAppHeight(true); ensureDialSize(); fitReadout(true); });
 setTimeout(()=>ensureDialSize(), 0);
 setTimeout(()=>ensureDialSize(), 300);
 let dialRo=null;
 try{
   if(typeof ResizeObserver!=="undefined"){
-    dialRo=new ResizeObserver(()=>ensureDialSize());
+    dialRo=new ResizeObserver(()=>{ if(!imeOpen) ensureDialSize(); });
     const box=$(".dial"); if(box) dialRo.observe(box);
     const stage=$(".dial-stage"); if(stage) dialRo.observe(stage);
   }
 }catch(_){}
-const onPageShow=()=>{ releaseDialFocus(); ensureDialSize(); fitReadout(true); };
+const onPageShow=()=>{
+  releaseDialFocus();
+  clearImeShift();
+  lockAppHeight(true);
+  ensureDialSize();
+  fitReadout(true);
+};
 window.addEventListener("pageshow", onPageShow);
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") onPageShow(); });
+window.addEventListener("orientationchange", ()=>{
+  setTimeout(()=>{ lockAppHeight(true); clearImeShift(); ensureDialSize(); fitReadout(true); }, 200);
+});
 
 /* ── 入场：五环依次轻摆并「胀一下」，把「拨动 + 选中会加粗」这件事演给人看 ──
    摆幅按各环步长缩放（≤ 半格），摆动期间误触也不会跳到隔壁格。 */
@@ -1181,6 +1293,13 @@ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     destroy() {
       window.removeEventListener("resize", onWinResize);
       window.removeEventListener("pageshow", onPageShow);
+      try {
+        if(window.visualViewport){
+          window.visualViewport.removeEventListener("resize", onVisualViewport);
+          window.visualViewport.removeEventListener("scroll", onVisualViewport);
+        }
+      } catch (_) {}
+      clearImeShift();
       try { dialRo && dialRo.disconnect && dialRo.disconnect(); } catch (_) {}
     }
   };

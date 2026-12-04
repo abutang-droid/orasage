@@ -425,16 +425,27 @@ class MainActivity : AppCompatActivity() {
                     gap: 12px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .mini {
-                    width: 36px !important;
-                    height: 36px !important;
-                    flex: 0 0 36px !important;
-                    font-size: 22px !important;
+                    width: 30px !important;
+                    height: 44px !important;
+                    flex: 0 0 30px !important;
+                    border-radius: 8px !important;
+                    font-size: 18px !important;
+                    background: rgba(34, 32, 28, 0.05) !important;
+                    border: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .ro .val-input {
                     flex: 1 1 auto !important;
                     width: auto !important;
-                    min-height: 56px !important;
-                    font-size: 22px !important;
+                    min-height: 48px !important;
+                    font-size: 17px !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root {
+                    height: var(--luopan-app-h, 100vh) !important;
+                    max-height: var(--luopan-app-h, 100vh) !important;
+                  }
+                  html.luopan-ime-open .luopan-root,
+                  html.luopan-ime-open .luopan-root .luopan-host {
+                    overflow: visible !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {
                     width: 48% !important;
