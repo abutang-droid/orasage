@@ -43,8 +43,14 @@
 }
 
 .bazi-entry-chrome--luopan {
-  background: rgba(247, 245, 239, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(247, 245, 239, 0.97);
+  /* Android Chrome：backdrop-filter 常与下方 SVG 转盘抢合成层，表现为环/刻度不绘出 */
+}
+@media (hover: hover) and (pointer: fine) {
+  .bazi-entry-chrome--luopan {
+    background: rgba(247, 245, 239, 0.92);
+    backdrop-filter: blur(8px);
+  }
 }
 .bazi-entry-chrome--luopan .bazi-entry-back {
   color: #2e4a63;
@@ -80,4 +86,17 @@
 .bazi-entry-chrome--classic .bazi-entry-switch-btn.is-active {
   background: #d9a441;
   color: #ffffff;
+}
+
+/* 平板沉浸：隐藏返回 + 模式切换，避免顶栏白边 */
+@media (min-width: 600px) and (min-height: 600px) and (pointer: coarse),
+       (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
+  .bazi-entry-chrome {
+    display: none !important;
+  }
+}
+html[data-orasage-tablet-shell] .bazi-entry-chrome,
+html.orasage-native-shell .bazi-entry-chrome,
+html[data-orasage-bazi-immersive] .bazi-entry-chrome {
+  display: none !important;
 }

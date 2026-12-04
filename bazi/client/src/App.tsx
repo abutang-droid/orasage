@@ -91,7 +91,17 @@ function AppBody() {
   return (
     <CityProvider api={cityApi} locale={locale}>
       <OraSageToaster />
-      <div ref={containerRef} style={{ display: "flex", flexDirection: "column", minHeight: isImmersive ? "100dvh" : "auto" }}>
+      <div
+        ref={containerRef}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          minHeight: isImmersive ? "100%" : "auto",
+          height: isImmersive ? "100%" : undefined,
+          overflow: isImmersive ? "hidden" : undefined,
+          overscrollBehavior: isImmersive ? "none" : undefined,
+        }}
+      >
         {isImmersive ? (
           <Router />
         ) : (

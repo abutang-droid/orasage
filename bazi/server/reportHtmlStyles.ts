@@ -2223,4 +2223,31 @@ html[data-report-tier="free"] .section-brief-note .section-body{max-width:40rem}
 @media(min-width:721px){.share-overlay{align-items:center}}
 button{font:inherit}
 
+
+        /* Orasage tablet report scroll */
+        @media (min-width:600px) and (min-height:600px) {
+            html.report-longform,
+            html {
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                height: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+            body {
+                overflow-x: hidden !important;
+                overflow-y: visible !important;
+                height: auto !important;
+                position: static !important;
+            }
+            .container,
+            .hero-content,
+            .section-header,
+            .section-body,
+            .core-insight-body,
+            .paywall-content,
+            .footer-content {
+                padding-left: 28px;
+                padding-right: 28px;
+            }
+        }
 `.trim();

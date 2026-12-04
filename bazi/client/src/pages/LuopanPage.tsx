@@ -8,8 +8,8 @@ import { calcSingleBazi, loadLunarLib, recommendBracelet } from '@/lib/bazi';
 import { cityApi } from '@/lib/city-client';
 import { saveCheckoutSnapshot } from '@/lib/checkout-session';
 import { BaziEntryChrome } from '@/components/BaziEntryChrome';
+import { useBaziTabletImmersive } from '@/lib/useBaziTabletImmersive';
 import { initLuopan, type LuopanDialState } from './luopan/engine.js';
-import { pickCityFromSpeech } from './luopan/speechPlace';
 import { syncBaziSingleReading } from '@/lib/reading-sync';
 import { saveLastReadingId } from '@/_core/hooks/usePaymentFlow';
 import {
@@ -30,9 +30,11 @@ function classicRestorePath(): string {
 }
 
 export default function LuopanPage() {
+  // Luopan skips AppShell — still need the immersive html marker for Chrome 83 CSS.
+  const tabletImmersive = useBaziTabletImmersive();
   const [, setLocation] = useLocation();
   const hostRef = useRef<HTMLDivElement>(null);
-  const apiRef = useRef<{ destroy: () => void; applyTranscript: (text: string) => void } | null>(null);
+  const apiRef = useRef<{ destroy: () => void } | null>(null);
   const [citySlot, setCitySlot] = useState<HTMLElement | null>(null);
   const [nameSlot, setNameSlot] = useState<HTMLElement | null>(null);
   const [errSlot, setErrSlot] = useState<HTMLElement | null>(null);
@@ -128,30 +130,11 @@ export default function LuopanPage() {
     }
   }, [setLocation, materializeReport.mutateAsync]);
 
-  const onTranscript = useCallback(async (text: string) => {
-    try {
-      const catalog = await loadCityCatalog();
-      const hit = pickCityFromSpeech(text, catalog);
-      if (!hit) return;
-      const coords = toCityCoords(hit);
-      setPlace({
-        city: hit.city,
-        country: hit.country,
-        lng: coords.lng,
-        lat: coords.lat,
-        timezone: coords.timezone,
-      });
-      setError('');
-    } catch (err) {
-      console.warn('luopan speech city', err);
-    }
-  }, []);
-
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     host.innerHTML = markup;
-    const api = initLuopan(host, { onGo, onTranscript });
+    const api = initLuopan(host, { onGo });
     apiRef.current = api;
     setNameSlot(host.querySelector('#luopan-name-slot') as HTMLElement | null);
     setCitySlot(host.querySelector('#luopan-city-slot') as HTMLElement | null);
@@ -163,7 +146,7 @@ export default function LuopanPage() {
       setCitySlot(null);
       setErrSlot(null);
     };
-  }, [onGo, onTranscript]);
+  }, [onGo]);
 
   const messages = (
     <>
@@ -173,9 +156,9 @@ export default function LuopanPage() {
   );
 
   return (
-    <div className={`luopan-root${busy ? ' luopan-busy' : ''}`}>
-      <BaziEntryChrome active="luopan" />
-      {lastReport ? (
+    <div className={`luopan-root${busy ? ' luopan-busy' : ''}${tabletImmersive ? ' luopan-tablet-immersive' : ''}`}>
+      {tabletImmersive ? null : <BaziEntryChrome active="luopan" />}
+      {lastReport && !tabletImmersive ? (
         <a className="luopan-last-report" href={lastReport}>
           查看上次报告
         </a>
@@ -183,7 +166,11 @@ export default function LuopanPage() {
       <div
         ref={hostRef}
         className="luopan-host"
-        style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+        style={
+          tabletImmersive
+            ? { width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }
+            : { width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }
+        }
       />
       {nameSlot
         ? createPortal(

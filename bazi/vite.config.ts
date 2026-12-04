@@ -167,6 +167,10 @@ export default defineConfig({
   root: path.resolve(import.meta.dirname, "client"),
   publicDir: path.resolve(import.meta.dirname, "client", "public"),
   build: {
+    // Android 11 ZC-356 ships Chrome 83：无 private methods（84+）、无 aspect-ratio（88+）。
+    // 降到 chrome83 让 esbuild 转写私有方法等，否则 type=module 整包 SyntaxError，罗盘不挂载。
+    target: "chrome83",
+    cssTarget: "chrome83",
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
     commonjsOptions: {
