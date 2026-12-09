@@ -269,7 +269,9 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
 
 /* 平板沉浸：罗盘 48% / 表单 52%；表单列宽独立放大（不绑死盘径） */
 @media (min-width:600px) and (min-height:600px) and (pointer:coarse),
-       (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
+       (min-width:600px) and (min-height:600px) and (any-pointer:coarse),
+       (min-width:600px) and (max-width:1023.98px) and (min-height:600px),
+       (min-width:768px) and (max-width:1366px) and (min-height:700px){
   .luopan-root{
     padding:0;
     width:100%;
@@ -501,7 +503,8 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
 }
 html[data-orasage-tablet-shell] .luopan-root,
 html.orasage-native-shell .luopan-root,
-html[data-orasage-bazi-immersive] .luopan-root{
+html[data-orasage-bazi-immersive] .luopan-root,
+.luopan-root.luopan-tablet-immersive{
   padding:0;
   /* 锁定开屏高度，键盘弹出不压缩变形；由 JS 写 --luopan-app-h */
   height:var(--luopan-app-h, 100dvh);
@@ -512,7 +515,8 @@ html[data-orasage-bazi-immersive] .luopan-root{
 /* 壳/沉浸式不依赖 media query：盘 48% / 表 52% */
 html[data-orasage-tablet-shell] .luopan-root #dialScreen,
 html.orasage-native-shell .luopan-root #dialScreen,
-html[data-orasage-bazi-immersive] .luopan-root #dialScreen{
+html[data-orasage-bazi-immersive] .luopan-root #dialScreen,
+.luopan-root.luopan-tablet-immersive #dialScreen{
   display:flex !important;
   flex-direction:column !important;
   justify-content:stretch !important;
@@ -523,7 +527,8 @@ html[data-orasage-bazi-immersive] .luopan-root #dialScreen{
 }
 html[data-orasage-tablet-shell] .luopan-root .dial-stage,
 html.orasage-native-shell .luopan-root .dial-stage,
-html[data-orasage-bazi-immersive] .luopan-root .dial-stage{
+html[data-orasage-bazi-immersive] .luopan-root .dial-stage,
+.luopan-root.luopan-tablet-immersive .dial-stage{
   flex:0 0 48% !important;
   max-height:48% !important;
   height:48% !important;
@@ -531,7 +536,8 @@ html[data-orasage-bazi-immersive] .luopan-root .dial-stage{
 }
 html[data-orasage-tablet-shell] .luopan-root .luopan-footer-panel,
 html.orasage-native-shell .luopan-root .luopan-footer-panel,
-html[data-orasage-bazi-immersive] .luopan-root .luopan-footer-panel{
+html[data-orasage-bazi-immersive] .luopan-root .luopan-footer-panel,
+.luopan-root.luopan-tablet-immersive .luopan-footer-panel{
   flex:0 0 52% !important;
   max-height:52% !important;
   height:52% !important;
@@ -699,7 +705,9 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
 
 /* 平板表单：覆盖后方基类 — 盘 48% / 表 52%，表单放大 */
 @media (min-width:600px) and (min-height:600px) and (pointer:coarse),
-       (min-width:600px) and (max-width:1023.98px) and (min-height:600px){
+       (min-width:600px) and (min-height:600px) and (any-pointer:coarse),
+       (min-width:600px) and (max-width:1023.98px) and (min-height:600px),
+       (min-width:768px) and (max-width:1366px) and (min-height:700px){
   .luopan-root #dialScreen{
     display:flex !important;
     flex-direction:column !important;
@@ -846,4 +854,53 @@ html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-city-dropdown,
 html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .luopan-city-dropdown{
   max-height:min(200px, 26vh) !important;
   overflow-y:auto !important;
+}
+
+
+/* web 首页：React 挂上 .luopan-tablet-immersive 时与沉浸式同构 */
+.luopan-root.luopan-tablet-immersive .topbar,
+.luopan-root.luopan-tablet-immersive .readout-fit,
+.luopan-root.luopan-tablet-immersive .place,
+.luopan-root.luopan-tablet-immersive .act{
+  max-width:min(100%, var(--luopan-form-col, 100%)) !important;
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+.luopan-root.luopan-tablet-immersive .readout{
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  gap:6px !important;
+  overflow:hidden !important;
+  transform:none !important;
+}
+.luopan-root.luopan-tablet-immersive .mini{
+  width:26px !important;
+  height:40px !important;
+  flex:0 0 26px !important;
+  border-radius:8px !important;
+  font-size:16px !important;
+  background:rgba(34,32,28,.05) !important;
+  border:0 !important;
+}
+.luopan-root.luopan-tablet-immersive .ro .val-input{
+  min-height:44px !important;
+  font-size:16px !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  flex:1 1 0 !important;
+}
+.luopan-root.luopan-tablet-immersive .luopan-last-report,
+.luopan-root.luopan-tablet-immersive .hint,
+.luopan-root.luopan-tablet-immersive .place-hint{
+  display:none !important;
+}
+.luopan-root.luopan-tablet-immersive .luopan-host{
+  width:100%;
+  height:100%;
+  max-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
 }

@@ -1224,10 +1224,17 @@ function isTabletViewport(){
       html.hasAttribute("data-orasage-bazi-immersive")||
       html.classList.contains("orasage-native-shell")
     )) return true;
-    return (
-      window.matchMedia("(min-width:600px) and (min-height:600px) and (pointer:coarse)").matches ||
-      window.matchMedia("(min-width:600px) and (max-width:1023.98px) and (min-height:600px)").matches
-    );
+    const root=$(".luopan-root");
+    if(root&&root.classList.contains("luopan-tablet-immersive")) return true;
+    const w=Math.round(window.innerWidth||0), h=Math.round(window.innerHeight||0);
+    if(w<600||h<600) return false;
+    if(window.matchMedia("(pointer:coarse)").matches) return true;
+    if(window.matchMedia("(any-pointer:coarse)").matches) return true;
+    if(w<=1023) return true;
+    /* web 平板常见分辨率：1024×1280 / 800×1280 / 1280×800 */
+    if(w>=768&&w<=1366&&h>=700) return true;
+    if(h>=768&&h<=1366&&w>=700&&Math.max(w,h)<=1600) return true;
+    return false;
   }catch(_){ return false; }
 }
 /* 平板：罗盘占约 48% 视口高；表单列宽独立（--luopan-form-col）可更宽 */

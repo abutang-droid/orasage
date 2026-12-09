@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
+import { BAZI_TABLET_MQ, matchBaziTabletMq } from '@/lib/baziTabletDetect';
 
-/** Tablet layout used by BaZi immersive chrome (Chrome 83–safe; no :has()). */
-export const BAZI_TABLET_MQ =
-  '(min-width:600px) and (min-height:600px) and (pointer:coarse), (min-width:600px) and (max-width:1023.98px) and (min-height:600px)';
+export { BAZI_TABLET_MQ } from '@/lib/baziTabletDetect';
 
 const SCROLL_ALLOW =
   '.dial, input, textarea, select, button, a, .luopan-city-dropdown, [data-allow-scroll]';
@@ -10,14 +9,18 @@ const SCROLL_ALLOW =
 function useTabletMq(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia(BAZI_TABLET_MQ);
-    const apply = () => setOn(mq.matches);
+    const apply = () => setOn(matchBaziTabletMq());
     apply();
+    const mq = window.matchMedia(BAZI_TABLET_MQ);
     if (typeof mq.addEventListener === 'function') mq.addEventListener('change', apply);
     else mq.addListener(apply);
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
     return () => {
       if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', apply);
       else mq.removeListener(apply);
+      window.removeEventListener('resize', apply);
+      window.removeEventListener('orientationchange', apply);
     };
   }, []);
   return on;
@@ -43,8 +46,9 @@ export function useIsBaziTablet(): boolean {
 }
 
 /**
- * Luopan-only immersive mode: marks `html[data-orasage-bazi-immersive]` and locks
- * rubber-band / edge panning. Must NOT run on report / classic / history pages.
+ * Luopan web/tablet homepage immersive mode: marks
+ * `html[data-orasage-bazi-immersive]` and locks rubber-band / edge panning.
+ * Must NOT run on report / classic / history pages.
  */
 export function useBaziTabletImmersive(): boolean {
   const on = useTabletMq();
