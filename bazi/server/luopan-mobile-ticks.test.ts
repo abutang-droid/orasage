@@ -78,6 +78,13 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/\.mini/);
   });
 
+  it("clamps date readout row within container width on tablet", () => {
+    expect(engine).toMatch(/--luopan-form-col/);
+    expect(engine).toMatch(/dialScreen/);
+    expect(css).toMatch(/\.readout\{[\s\S]*?max-width:\s*100%/);
+    expect(css).toMatch(/min-width:\s*0\s*!important/);
+  });
+
   it("keeps IME form within one visible screen (place mode hides dial)", () => {
     expect(engine).toContain("function lockAppHeight");
     expect(engine).toContain("function applyImeShift");

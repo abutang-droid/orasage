@@ -590,9 +590,14 @@ function fitReadout(force){
   if(typeof isTabletViewport==="function" ? isTabletViewport() :
      (document.documentElement.hasAttribute("data-orasage-tablet-shell")||
       document.documentElement.hasAttribute("data-orasage-bazi-immersive"))){
+    /* 平板：禁止 scale 放大；用 100% 宽 + min-width:0 收进容器 */
     row.style.transform="";
     row.style.marginLeft="";
+    row.style.width="100%";
+    row.style.maxWidth="100%";
     host.style.height="";
+    host.style.maxWidth="100%";
+    host.style.overflow="hidden";
     fitKey="";
     return;
   }
@@ -1279,14 +1284,17 @@ function ensureDialSize(){
   svg.style.maxWidth="100%";
   svg.setAttribute("width", String(w));
   svg.setAttribute("height", String(w));
-  /* 盘径写入 --luopan-col；表单列宽独立放大（约 92vw，可宽于盘） */
+  /* 盘径写入 --luopan-col；表单列宽不超过 dialScreen 内容宽，避免日期行横向撑破 */
   try{
     const rootEl=$(".luopan-root")||document.documentElement;
     if(rootEl&&rootEl.style){
       rootEl.style.setProperty("--luopan-col", w+"px");
       if(isTabletViewport()){
+        const screen=$("#dialScreen");
+        const avail=Math.round((screen&&(screen.clientWidth||screen.getBoundingClientRect().width))||0);
         const iw=Math.round(window.innerWidth||0);
-        const formW=Math.max(w, Math.min(Math.round(iw*0.92), 960));
+        const cap=avail>40 ? avail : Math.max(0, Math.round(iw*0.92));
+        const formW=Math.max(w, Math.min(cap, 920));
         rootEl.style.setProperty("--luopan-form-col", formW+"px");
       }
     }

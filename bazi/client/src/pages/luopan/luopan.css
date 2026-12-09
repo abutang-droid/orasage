@@ -377,28 +377,45 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
     display:flex;
     justify-content:center;
   }
-  /* 平板：五列 + 左右 ±，表单放大 */
+  /* 平板：五列 + 左右 ±；整行锁在容器内，绝不横向撑破 */
+  .luopan-root .readout-fit{
+    max-width:100% !important;
+    min-width:0;
+    overflow:hidden;
+    box-sizing:border-box;
+  }
   .luopan-root .readout{
     width:100% !important;
-    max-width:100%;
+    max-width:100% !important;
+    min-width:0;
     transform:none !important;
     margin-left:0 !important;
     white-space:normal;
-    gap:12px;
+    gap:6px;
     justify-content:space-between;
+    box-sizing:border-box;
+    overflow:hidden;
   }
   .luopan-root .ro{
     flex:1 1 0;
     min-width:0;
+    max-width:100%;
     padding:0;
+    overflow:hidden;
   }
-  .luopan-root .ro .row{gap:6px;width:100%;}
+  .luopan-root .ro .row{
+    gap:4px;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
   .luopan-root .mini{
-    width:30px;
-    height:44px;
-    flex:0 0 30px;
+    width:26px;
+    height:40px;
+    flex:0 0 26px;
     border-radius:8px;
-    font-size:18px;
+    font-size:16px;
     font-weight:400;
     color:var(--ink-500);
     background:rgba(34,32,28,.05);
@@ -408,14 +425,21 @@ html[data-orasage-bazi-immersive] #orasage-app-version{
   .luopan-root .ro .val-input,
   .luopan-root #ro-year .val-input,
   .luopan-root .ro .val-input.tm{
-    flex:1 1 auto;
+    flex:1 1 0;
     width:auto;
-    min-width:0;
-    min-height:48px;
-    padding:10px 4px;
-    font-size:17px;
+    min-width:0 !important;
+    max-width:100%;
+    min-height:44px;
+    padding:8px 2px;
+    font-size:16px;
     font-weight:600;
-    border-radius:12px;
+    border-radius:10px;
+    box-sizing:border-box;
+  }
+  .luopan-root .ro .val-input:focus{
+    /* 聚焦不放大、不撑开整行 */
+    transform:none;
+    font-size:16px;
   }
   .luopan-root .ro .lb{
     font-size:12px;
@@ -529,25 +553,40 @@ html[data-orasage-bazi-immersive] .luopan-root .topbar,
 html[data-orasage-bazi-immersive] .luopan-root .readout-fit,
 html[data-orasage-bazi-immersive] .luopan-root .place,
 html[data-orasage-bazi-immersive] .luopan-root .act{
-  max-width:var(--luopan-form-col, 92vw) !important;
+  max-width:min(100%, var(--luopan-form-col, 100%)) !important;
   width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+html[data-orasage-tablet-shell] .luopan-root .readout,
+html.orasage-native-shell .luopan-root .readout,
+html[data-orasage-bazi-immersive] .luopan-root .readout{
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  gap:6px !important;
+  overflow:hidden !important;
+  transform:none !important;
 }
 html[data-orasage-tablet-shell] .luopan-root .mini,
 html.orasage-native-shell .luopan-root .mini,
 html[data-orasage-bazi-immersive] .luopan-root .mini{
-  width:30px !important;
-  height:44px !important;
-  flex:0 0 30px !important;
+  width:26px !important;
+  height:40px !important;
+  flex:0 0 26px !important;
   border-radius:8px !important;
-  font-size:18px !important;
+  font-size:16px !important;
   background:rgba(34,32,28,.05) !important;
   border:0 !important;
 }
 html[data-orasage-tablet-shell] .luopan-root .ro .val-input,
 html.orasage-native-shell .luopan-root .ro .val-input,
 html[data-orasage-bazi-immersive] .luopan-root .ro .val-input{
-  min-height:48px !important;
-  font-size:17px !important;
+  min-height:44px !important;
+  font-size:16px !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  flex:1 1 0 !important;
 }
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
 html.orasage-native-shell .bazi-entry-chrome,
@@ -684,40 +723,52 @@ html.orasage-native-shell .luopan-root .luopan-last-report{
     padding:8px 0 12px !important;
     justify-content:space-evenly !important;
   }
-  .luopan-root .readout-fit{height:auto !important;}
+  .luopan-root .readout-fit{
+    height:auto !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    overflow:hidden !important;
+  }
   .luopan-root .readout{
     width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
     transform:none !important;
     margin-left:0 !important;
-    gap:12px !important;
+    gap:6px !important;
+    overflow:hidden !important;
   }
   .luopan-root .mini{
-    width:30px !important;
-    height:44px !important;
-    flex:0 0 30px !important;
+    width:26px !important;
+    height:40px !important;
+    flex:0 0 26px !important;
     border-radius:8px !important;
-    font-size:18px !important;
+    font-size:16px !important;
     background:rgba(34,32,28,.05) !important;
     border:0 !important;
   }
   .luopan-root .ro .val-input,
   .luopan-root #ro-year .val-input,
   .luopan-root .ro .val-input.tm{
-    flex:1 1 auto !important;
+    flex:1 1 0 !important;
     width:auto !important;
-    min-height:48px !important;
-    font-size:17px !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:44px !important;
+    font-size:16px !important;
   }
   .luopan-root .topbar,
   .luopan-root .readout-fit,
   .luopan-root .place,
   .luopan-root .act,
   .luopan-root .luopan-err{
-    max-width:var(--luopan-form-col, 92vw) !important;
+    max-width:min(100%, var(--luopan-form-col, 100%)) !important;
     width:100% !important;
+    min-width:0 !important;
     margin-top:0 !important;
     margin-left:auto;
     margin-right:auto;
+    box-sizing:border-box !important;
   }
   .luopan-root .place-name,
   .luopan-root .place-city{

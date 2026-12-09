@@ -416,28 +416,35 @@ class MainActivity : AppCompatActivity() {
                   html[data-orasage-tablet-shell] .luopan-root .place,
                   html[data-orasage-tablet-shell] .luopan-root .act {
                     width: 100% !important;
-                    max-width: var(--luopan-form-col, 92vw) !important;
+                    max-width: min(100%, var(--luopan-form-col, 100%)) !important;
+                    min-width: 0 !important;
+                    box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .readout {
                     width: 100% !important;
+                    max-width: 100% !important;
+                    min-width: 0 !important;
                     transform: none !important;
                     margin-left: 0 !important;
-                    gap: 12px !important;
+                    gap: 6px !important;
+                    overflow: hidden !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .mini {
-                    width: 30px !important;
-                    height: 44px !important;
-                    flex: 0 0 30px !important;
+                    width: 26px !important;
+                    height: 40px !important;
+                    flex: 0 0 26px !important;
                     border-radius: 8px !important;
-                    font-size: 18px !important;
+                    font-size: 16px !important;
                     background: rgba(34, 32, 28, 0.05) !important;
                     border: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .ro .val-input {
-                    flex: 1 1 auto !important;
+                    flex: 1 1 0 !important;
                     width: auto !important;
-                    min-height: 48px !important;
-                    font-size: 17px !important;
+                    min-width: 0 !important;
+                    max-width: 100% !important;
+                    min-height: 44px !important;
+                    font-size: 16px !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root {
                     height: var(--luopan-app-h, 100vh) !important;
