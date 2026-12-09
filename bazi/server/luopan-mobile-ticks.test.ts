@@ -34,8 +34,141 @@ describe("luopan mobile tick invariants", () => {
   it("does not lock dial height on narrow screens", () => {
     expect(css).not.toMatch(/\.dial\s*\{[^}]*height\s*:\s*340px/);
     expect(css).not.toMatch(/height:\s*340px/);
-    expect(css).toMatch(/max-width:\s*340px/);
+    expect(css).toMatch(/max-width:\s*374px/);
     expect(css).toMatch(/aspect-ratio:\s*1\/1/);
+  });
+
+  it("dial SVG uses height:auto (Android tablet Chrome collapses height:100%)", () => {
+    expect(css).toMatch(/#dialSvg\s*\{[^}]*height:\s*auto/);
+    // absolute inset + height:100% 在部分 Android 平板上 used height=0，只剩中心印
+    expect(css).not.toMatch(/#dialSvg\s*\{[^}]*height:\s*100%/);
+    expect(css).not.toMatch(/#dialSvg\s*\{[^}]*position:\s*absolute/);
+    expect(engine).toContain("function ensureDialSize");
+  });
+
+  it("keeps pad2 helper used by readout (regression: voice removal deleted it)", () => {
+    expect(engine).toMatch(/const\s+pad2\s*=/);
+    expect(engine).toMatch(/pad2\s*\(/);
+    expect(engine).not.toMatch(/SpeechRecognition|webkitSpeechRecognition/);
+  });
+
+  it("sizes tablet dial ~48% / form ~52% with wider form column", () => {
+    expect(engine).toContain("function isTabletViewport");
+    expect(engine).toMatch(/dial-stage/);
+    expect(engine).toMatch(/0\.48/);
+    expect(engine).toMatch(/--luopan-col/);
+    expect(engine).toMatch(/--luopan-form-col/);
+    expect(css).toMatch(/flex:\s*0\s+0\s+48%/);
+    expect(css).toMatch(/max-height:\s*52%/);
+    expect(css).toMatch(/--luopan-form-col/);
+    expect(css).toMatch(/luopan-footer-panel/);
+  });
+
+  it("adapts web homepage to tablet resolutions including 1024×1280", () => {
+    const detect = fs.readFileSync(
+      path.resolve(here, "../client/src/lib/baziTabletDetect.ts"),
+      "utf8",
+    );
+    expect(detect).toMatch(/1366/);
+    expect(detect).toMatch(/any-pointer:coarse/);
+    expect(detect).toContain("isBaziTabletLayoutSize");
+    expect(engine).toMatch(/1366/);
+    expect(engine).toMatch(/luopan-tablet-immersive/);
+    expect(css).toMatch(/max-width:\s*1366px/);
+    expect(css).toMatch(/\.luopan-root\.luopan-tablet-immersive/);
+  });
+
+  it("keeps text inputs with flanking ± steppers for date/time", () => {
+    const markup = fs.readFileSync(path.join(root, "markup.html"), "utf8");
+    expect(markup).toMatch(/class="val-input"/);
+    expect(markup).toMatch(/id="roH"/);
+    expect(markup).toMatch(/class="mini"/);
+    expect(markup).toMatch(/data-k="year"/);
+    expect(engine).toContain("function commitRoField");
+    expect(engine).toContain("function setRoVal");
+    expect(engine).toMatch(/querySelectorAll\("\.mini"\)/);
+    expect(engine).toMatch(/roH/);
+    expect(css).toMatch(/\.val-input/);
+    expect(css).toMatch(/\.mini/);
+  });
+
+  it("clamps date readout row within container width on tablet", () => {
+    expect(engine).toMatch(/--luopan-form-col/);
+    expect(engine).toMatch(/dialScreen/);
+    expect(css).toMatch(/\.readout\{[\s\S]*?max-width:\s*100%/);
+    expect(css).toMatch(/min-width:\s*0\s*!important/);
+  });
+
+  it("keeps IME form within one visible screen (place mode hides dial)", () => {
+    expect(engine).toContain("function lockAppHeight");
+    expect(engine).toContain("function applyImeShift");
+    expect(engine).toContain("function isPlaceInput");
+    expect(engine).toContain("luopan-ime-open");
+    expect(engine).toContain("luopan-ime-place");
+    expect(engine).toMatch(/--luopan-app-h/);
+    expect(engine).toMatch(/--luopan-vv-h/);
+    expect(engine).toMatch(/if\(imeOpen\) return/);
+    expect(css).toMatch(/--luopan-app-h/);
+    expect(css).toMatch(/luopan-ime-open/);
+    expect(css).toMatch(/luopan-ime-place/);
+    expect(css).toMatch(/luopan-ime-place.*\.dial-stage|html\.luopan-ime-open\.luopan-ime-place/);
+  });
+
+  it("centers OraSage logo in the seal filling the inner circle", () => {
+    const markup = fs.readFileSync(path.join(root, "markup.html"), "utf8");
+    expect(markup).toMatch(/seal-logo/);
+    expect(markup).not.toMatch(/class="s1">命</);
+    expect(css).toMatch(/\.seal\{[^}]*width:\s*27\.62%/);
+    expect(css).toMatch(/\.seal-logo/);
+  });
+
+  it("uses rAF-batched drag, label cache, and inertia for silky dial spin", () => {
+    expect(engine).toContain("function renderSpin");
+    expect(engine).toContain("function cacheLabels");
+    expect(engine).toContain("function runInertia");
+    expect(engine).toContain("function estimateAngVel");
+    expect(engine).toContain("paintReadoutLite");
+    expect(engine).toMatch(/DRAG_GAIN/);
+    expect(engine).toMatch(/INERTIA_GAIN/);
+    expect(engine).toMatch(/requestAnimationFrame\(flushDragLabels\)/);
+    expect(engine).toMatch(/passive:\s*false/);
+    expect(css).toMatch(/touch-action:\s*none/);
+  });
+
+  it("keeps immersive scroll-lock luopan-only; sub-pages use tablet flag", () => {
+    const clientSrc = path.resolve(here, "../client/src");
+    const hook = fs.readFileSync(
+      path.join(clientSrc, "lib/useBaziTabletImmersive.ts"),
+      "utf8",
+    );
+    const shell = fs.readFileSync(
+      path.join(clientSrc, "components/OraSageAppShell.tsx"),
+      "utf8",
+    );
+    expect(hook).toContain("useIsBaziTablet");
+    expect(hook).toContain("data-orasage-bazi-tablet");
+    expect(hook).toContain("data-orasage-bazi-immersive");
+    expect(shell).toContain("useIsBaziTablet");
+    expect(shell).not.toMatch(/useBaziTabletImmersive\s*\(/);
+  });
+
+  it("Chrome 83 path: ensureDialSize always pins square px (no aspect-ratio)", () => {
+    expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
+    expect(css).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
+  });
+
+  it("ships Chrome 83 fallbacks (no sole reliance on aspect-ratio / dvh)", () => {
+    // 100vh 在前，100dvh 渐进增强（Chrome 108+）
+    expect(css).toMatch(/min-height:\s*100vh/);
+    expect(css).toMatch(/min-height:\s*100dvh/);
+    // 旧引擎无 aspect-ratio 时的占位，且不得用 absolute+height:100% 铺 SVG
+    expect(css).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
+    expect(engine).toContain("function dialMaxWidth");
+    // ensureDialSize 必须写回 SVG width/height 属性（Chrome 83 主路径）
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']width["']/);
+    expect(engine).toMatch(/svg\.setAttribute\(\s*["']height["']/);
+    expect(engine).toMatch(/box\.style\.height\s*=\s*w\s*\+\s*["']px["']/);
   });
 
   it("does not CSS-rotate ring groups or tick labels", () => {
@@ -64,13 +197,23 @@ describe.skipIf(!dist)("luopan mobile tick invariants (built dist)", () => {
     const bundle = dist!.css.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(bundle).not.toMatch(/height:\s*340px/);
     expect(bundle).not.toMatch(/transform-origin:\s*210px/);
-    expect(bundle).toMatch(/max-width:\s*340px/);
+    expect(bundle).toMatch(/max-width:\s*374px/);
     expect(bundle).toMatch(/aspect-ratio:\s*1\/1/);
+    expect(bundle).toMatch(/min-height:\s*100vh/);
+    expect(bundle).toMatch(/@supports\s+not\s*\(\s*aspect-ratio/);
   });
 
   it("built JS rotates rings in SVG user space, not CSS deg", () => {
     const js = dist!.js;
     expect(js).toMatch(/setAttribute\("transform",`rotate\(/);
     expect(js).not.toMatch(/\.style\.transform=`rotate\(\$\{[^}]+\}deg\)`/);
+  });
+
+  it("built JS always pins dial SVG width/height for old Chrome", () => {
+    const js = dist!.js;
+    // 函数名会被 minify 掉；保留的是 dialMaxWidth 用的 media 串 + setAttribute 宽高
+    expect(js).toMatch(/\(min-width:600px\) and \(min-height:600px\) and \(pointer:coarse\)/);
+    expect(js).toMatch(/setAttribute\(["']width["']/);
+    expect(js).toMatch(/setAttribute\(["']height["']/);
   });
 });

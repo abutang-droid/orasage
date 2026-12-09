@@ -34,88 +34,9 @@ function paipan(y,m,d,hh,mi){
   const tz=((hh+1)/2|0)%12, tg=((dg%5)*2+tz)%10;
   return {year:{g:yg,z:yz},month:{g:mg,z:mz},day:{g:dg,z:dzh},time:{g:tg,z:tz}};
 }
-/* ══════ 一天的天色：8 个生活化时段（仅作小时环的分组底色与语音词，不再是选项） ══════ */
-const SEG = [
-  {n:"半夜",   h:1,  s:"子丑"}, {n:"天快亮", h:4,  s:"寅"},
-  {n:"天刚亮", h:6,  s:"卯"},   {n:"上午",   h:9,  s:"辰巳"},
-  {n:"中午",   h:12, s:"午"},   {n:"下午",   h:15, s:"未申"},
-  {n:"傍晚",   h:18, s:"酉"},   {n:"晚上",   h:21, s:"戌亥"}
-];
-const SEGKEYS = [
-  [/半夜|深夜|子夜|零点|凌晨/,1],[/天快亮|蒙蒙亮|快天亮|拂晓/,4],
-  [/天刚亮|天亮|清晨|早上|早晨|早起|日出/,6],[/上午|早饭|晌午前/,9],
-  [/中午|晌午|正午/,12],[/下午|过晌/,15],
-  [/傍晚|快天黑|太阳落|日落|黄昏/,18],[/晚上|夜里|掌灯|天黑/,21]
-];
-const CNMAP={"零":0,"〇":0,"一":1,"壹":1,"二":2,"两":2,"贰":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
-function isNum(ch){return CNMAP[ch]!==undefined||/[0-9]/.test(ch);}
-function toDigits(s){let r="";for(const c of s){if(CNMAP[c]!==undefined)r+=CNMAP[c];else if(/[0-9]/.test(c))r+=c;}return r;}
-function cnNum(s){
-  if(/^\d+$/.test(s))return parseInt(s,10);
-  let n=0,cur=0,seen=false;
-  for(const ch of s){
-    if(CNMAP[ch]!==undefined){cur=CNMAP[ch];seen=true;}
-    else if(ch==="十"){n+=(cur||1)*10;cur=0;seen=true;}
-  }
-  return n+cur;
-}
-/* 「半 / 一刻 / 三刻 / 二十分 / 零五分」→ 分钟数 */
-function minuteOf(q){
-  if(!q) return 0;
-  if(q==="半") return 30;
-  if(q==="一刻") return 15;
-  if(q==="两刻") return 30;
-  if(q==="三刻") return 45;
-  const s=q.replace(/分/g,"").trim();
-  let v = /^\d+$/.test(s) ? parseInt(s,10) : cnNum(s);   /* 必须先走 cnNum，否则「二十」被拆成 2 */
-  return (isFinite(v)&&v>=0&&v<=59)?v:0;
-}
-const pad2=n=>String(n).padStart(2,"0");
-/* ── 中文口语 → 结构化生辰 ── */
-function parseSpeech(text){
-  const t=text.replace(/\s+/g,"");
-  const o={y:null,m:null,d:null,hh:null,mi:0,sex:null,lunar:false,raw:text};
-
-  /* 年份：4 位逐位读，或 2 位补 19 */
-  let m=t.match(new RegExp("([〇零一二三四五六七八九十两0-9]{1,6})年"));
-  if(m){
-    const dg=toDigits(m[1]);
-    if(dg.length===4) o.y=parseInt(dg,10);
-    else if(dg.length===2){ const v=parseInt(dg,10); o.y = v>=30?1900+v:2000+v; }
-    else { const v=cnNum(m[1]); if(v>=1900&&v<=2030) o.y=v; else if(v<100) o.y=v>=30?1900+v:2000+v; }
-  }
-  /* 月份 */
-  m=t.match(new RegExp("([〇零一二三四五六七八九十两0-9]{1,3})月"));
-  if(m){ o.m=cnNum(m[1])||parseInt(toDigits(m[1]),10); }
-  else if(/腊月/.test(t)) o.m=12;
-  else if(/冬月/.test(t)) o.m=11;
-  else if(/正月/.test(t)) o.m=1;
-  /* 日 */
-  m=t.match(new RegExp("([〇零一二三四五六七八九十两0-9]{1,3})[日号]"));
-  if(m){ o.d=cnNum(m[1])||parseInt(toDigits(m[1]),10); }
-  else {
-    m=t.match(new RegExp("初([〇零一二三四五六七八九十0-9]{1,2})"));
-    if(m) o.d=cnNum(m[1]);
-    else { m=t.match(new RegExp("月([〇零一二三四五六七八九十两0-9]{1,3})"));
-      if(m) o.d=cnNum(m[1])||parseInt(toDigits(m[1]),10); }
-  }
-  /* 具体钟点：优先于时段词，可带分（三点半 / 三点二十 / 十五点零五分 / 三点一刻） */
-  m=t.match(new RegExp("([0-9]{1,2}|[一二三四五六七八九十两]{1,3})\\s*[点时](半|一刻|两刻|三刻|([〇零一二三四五六七八九十两0-9]{1,3})\\s*分?)?"));
-  if(m){ let h=/[0-9]/.test(m[1])?parseInt(m[1],10):cnNum(m[1]);
-         const isPM=/(下午|过晌)/.test(t);
-         const isNight=/(晚上|夜里|黄昏|掌灯|半宿|傍晚)/.test(t);
-         if(isPM && h<12) h+=12;
-         else if(isNight && h>=6 && h<12) h+=12;   /* 晚上两点=凌晨2点，不加12 */
-         if(h>=0&&h<=23){ o.hh=h; o.mi=minuteOf(m[2]||m[3]); } }
-  if(o.hh===null){ for(const [re,h] of SEGKEYS){ if(re.test(t)){ o.hh=h; o.mi=0; break; } } }
-  o.lunar=/(腊月|冬月|正月|初一|初二|初三|初四|初五|初六|初七|初八|初九|初十|十五|廿|闰)/.test(t);
-  /* 性别 */
-  if(/(女的|女性|女士|女孩|女儿|我妈|我婆婆|我奶奶|我姥姥|我媳妇|姑娘)/.test(t)) o.sex="女";
-  else if(/(男的|男性|男士|男孩|儿子|我爸|我爷爷|我姥爷|我老公|小子)/.test(t)) o.sex="男";
-  else if(/女/.test(t) && !/男女|子女/.test(t)) o.sex="女";
-  else if(/男/.test(t) && !/男女/.test(t)) o.sex="男";
-  return o;
-}
+/* ══════ 一天的天色：8 个生活化时段（仅作小时环的分组底色） ══════ */
+/* 语音输入已移除；生辰仅靠拨盘 / 读数步进。 */
+const pad2 = (n) => String(n).padStart(2, "0");
 
 /* ══════ 状态 ══════ */
 /* ↑↑↑ 历法内核 ↑↑↑ */
@@ -284,7 +205,7 @@ const C=210;
 const HLW=35;                                 /* 浮层半宽：托起窗的横向半径 */
 const SEAL_R=58;                              /* 中心印半径，之内不响应拨盘 */
 const RINGID={year:"rYear",month:"rMon",day:"rDay",hour:"rHour",min:"rMin"};
-const RINGRO={year:"ro-year",month:"ro-month",day:"ro-day",hour:"ro-time",min:"ro-time"};
+const RINGRO={year:"ro-year",month:"ro-month",day:"ro-day",hour:"ro-hour",min:"ro-min"};
 
 const S={y:1962,m:8,d:14,hh:15,mi:30,sex:null};
 const RI={
@@ -349,8 +270,10 @@ function drawHour(r0,r1){
     /* 字色按本格底色取 WCAG 对比度更高的一侧 —— 逐格判定，不再靠一张全局表 */
     const t=el("text",{x:C,y:C-rm,class:"hour-t","data-v":h,fill:inkOn(pal[h])});
     t.textContent=String(h);
+    rememberLabelXY(t);
     wrap.appendChild(t); g.appendChild(wrap);
   }
+  cacheLabels("hour");
 }
 /* ── 分钟环：60 格，每格一块底色，每 5 分标一个数 ── */
 function drawMin(r0,r1){
@@ -371,9 +294,11 @@ function drawMin(r0,r1){
       w=el("g",{transform:`rotate(${i*6} ${C} ${C})`});
       const t=el("text",{x:C,y:C-(r0+(r1-r0)*0.44),class:"min-t","data-v":i,fill:inkOn(pal[i])});
       t.textContent=String(i);
+      rememberLabelXY(t);
       w.appendChild(t); g.appendChild(w);
     }
   }
+  cacheLabels("min");
 }
 function sector(r0,r1,a0,a1){
   /* 统一以 12 点方向为 0°（顺时针），与刻度 wrap 的 rotate(k*step) 同基准 */
@@ -405,7 +330,7 @@ function drawRing(k,r0,r1){
     const wrap=el("g",{transform:`rotate(${i*R.step} ${C} ${C})`});
     const t=el("text",{x:C,y:C-rm,class:"tick-t"+(big?" big":""),"data-v":i,
       fill:inkOn(fill(i))});                       /* 字色跟着本格色块走 */
-    t.textContent=txt; wrap.appendChild(t); g.appendChild(wrap);
+    t.textContent=txt; rememberLabelXY(t); wrap.appendChild(t); g.appendChild(wrap);
     return t;
   };
   if(k==="year"){
@@ -431,6 +356,7 @@ function drawRing(k,r0,r1){
       labelAt(i,(CAL==="lunar")?LU_DN[i]:String(i+1),false);
     }
   }
+  cacheLabels(k);
 }
 /* ── 选中环的「加大加粗」：内胀外扩，带厚 +30~50%，中线几乎不动（读数不会跳）。
       外沿最多只压到邻环 4 单位，而邻环此刻已淡到 .15，读作「浮起来」；
@@ -463,13 +389,25 @@ function setRingFocus(k,on){
   R.edge=el("circle",{cx:C,cy:C,r:R.r[1],class:"ring-edge"});
   $("#ringEdgeBox").appendChild(R.edge);
 });
-/* 跨格脉冲：被托起的那枚读数弹一下 + 轻震动 */
+/* 跨格脉冲：被托起的那枚读数弹一下；拖动热路径避免强制同步布局 */
 const PVID={year:"pvY",month:"pvM",day:"pvD",hour:"pvH",min:"pvI"};
-function pulse(k){
+let lastPulseAt=0;
+function pulse(k, opts){
   const e=$("#"+PVID[k]);
   if(!e) return;
-  e.classList.remove("pulsing"); void e.getBoundingClientRect(); e.classList.add("pulsing");
-  try{ if(navigator.vibrate) navigator.vibrate(6); }catch(_){}
+  const lite=opts&&opts.lite;
+  e.classList.remove("pulsing");
+  if(lite){
+    requestAnimationFrame(()=>{ e.classList.add("pulsing"); });
+  }else{
+    void e.getBoundingClientRect();
+    e.classList.add("pulsing");
+  }
+  const now=performance.now();
+  if(!lite || now-lastPulseAt>48){
+    lastPulseAt=now;
+    try{ if(navigator.vibrate) navigator.vibrate(lite?4:6); }catch(_){}
+  }
 }
 
 /* ── 渲染 ── */
@@ -484,9 +422,24 @@ function inPillar(R,v){
 /* 刻度正向：绕字自己的 SVG 坐标转。不要用 CSS rotate——
    窄屏上 SVG 被缩放后，fill-box / 210px 原点都对不准，字会飞出环。 */
 function uprightLabel(t, angle){
-  const x=t.getAttribute("x"), y=t.getAttribute("y");
+  const x=(t._ux!=null)?t._ux:t.getAttribute("x");
+  const y=(t._uy!=null)?t._uy:t.getAttribute("y");
   t.setAttribute("transform", `rotate(${angle} ${x} ${y})`);
   t.style.transform="";
+}
+function rememberLabelXY(t){
+  t._ux=+t.getAttribute("x");
+  t._uy=+t.getAttribute("y");
+  return t;
+}
+function cacheLabels(k){
+  const R=RI[k];
+  if(!R||!R.g){ R.labels=[]; return R.labels; }
+  if(k==="hour") R.labels=Array.prototype.slice.call(R.g.querySelectorAll(".hour-t"));
+  else if(k==="min") R.labels=Array.prototype.slice.call(R.g.querySelectorAll(".min-t"));
+  else R.labels=Array.prototype.slice.call(R.g.querySelectorAll(".tick-t"));
+  for(let i=0;i<R.labels.length;i++) rememberLabelXY(R.labels[i]);
+  return R.labels;
 }
 /* 整环同样走 SVG 用户坐标，绕盘心 (C,C) 转。
    CSS rotate + 子级 SVG rotate 叠在一起，窄屏缩放后数字会甩到盘外。 */
@@ -496,6 +449,7 @@ function spinRing(R){
 }
 function cancelSnap(R){
   R.snapId=(R.snapId||0)+1;
+  R.inertiaId=(R.inertiaId||0)+1;
   R.g.classList.remove("snapping");
 }
 /* cubic-bezier(.3,1.34,.44,1) —— 与原先 .ring-g.snapping 的回弹同形 */
@@ -512,52 +466,66 @@ function snapEase(t){
   const cy=3*y1, by=3*(y2-y1)-cy, ay=1-cy-by;
   return ((ay*u+by)*u+cy)*u;
 }
-function animateSpin(k, from, to){
-  const R=RI[k], id=(R.snapId=(R.snapId||0)+1), dur=500, t0=performance.now();
+function animateSpin(k, from, to, dur){
+  const R=RI[k], id=(R.snapId=(R.snapId||0)+1), ms=(dur==null?360:dur), t0=performance.now();
   R.g.classList.add("snapping");
   function frame(now){
     if(R.snapId!==id) return;
-    const p=Math.min(1,(now-t0)/dur);
+    const p=Math.min(1,(now-t0)/ms);
     R.th=from+(to-from)*snapEase(p);
-    render(k);
+    renderSpin(k, false);
     if(p<1) requestAnimationFrame(frame);
     else { R.th=to; render(k); R.g.classList.remove("snapping"); }
   }
   requestAnimationFrame(frame);
 }
-function render(k){
+/* 只转环 + 正向刻度（拖动/惯性热路径，不碰读数布局） */
+function renderSpin(k, updateSel){
   const R=RI[k];
   spinRing(R);
-  if(k==="year"||k==="month"||k==="day"){
-    R.g.querySelectorAll(".tick-t").forEach(t=>{
-      const v=+t.getAttribute("data-v");
-      t.classList.toggle("sel",inPillar(R,v));
-      uprightLabel(t, -(R.th+v*R.step));
-    });
-  }else if(k==="hour"){
-    R.g.querySelectorAll(".hour-t").forEach(t=>{
-      const v=+t.getAttribute("data-v");
-      uprightLabel(t, -(R.th+v*R.step));
-      t.classList.toggle("sel",inPillar(R,v));
-      t.removeAttribute("opacity");              /* 字色已按本格对比度选定，不再整体压暗 */
-    });
-  }else{
-    R.g.querySelectorAll(".min-t").forEach(t=>{
-      const v=+t.getAttribute("data-v");
-      uprightLabel(t, -(R.th+v*R.step));
-      t.classList.toggle("sel",inPillar(R,v));
-    });
+  const labels=R.labels||cacheLabels(k);
+  for(let i=0;i<labels.length;i++){
+    const t=labels[i];
+    const v=+t.getAttribute("data-v");
+    uprightLabel(t, -(R.th+v*R.step));
+    if(updateSel!==false) t.classList.toggle("sel", inPillar(R,v));
+  }
+  if(k==="hour"){
+    for(let i=0;i<labels.length;i++) labels[i].removeAttribute("opacity");
+  }
+}
+function render(k){
+  const R=RI[k];
+  renderSpin(k, true);
+  if(k==="day"){
+    const max=maxDay();
+    const labels=R.labels||cacheLabels(k);
+    for(let i=0;i<labels.length;i++){
+      const t=labels[i];
+      t.classList.toggle("dim",(+t.getAttribute("data-v")+1)>max);
+    }
   }
   paintReadout();
 }
 function renderAll(){["year","month","day","hour","min"].forEach(render);}
+function ringIndexFromTheta(k){
+  const R=RI[k];
+  let v=Math.round(-R.th/R.step);
+  return ((v%R.count)+R.count)%R.count;
+}
+function angDelta(a,b){
+  let d=a-b;
+  if(d>180) d-=360;
+  if(d<-180) d+=360;
+  return d;
+}
 
-function syncTheta(k,animate){
+function syncTheta(k,animate,dur){
   const R=RI[k], target=-idxOf(k)*R.step;
   const from=R.th;
   const to=target + 360*Math.round((from-target)/360);
   if(animate && Math.abs(to-from)>0.05){
-    animateSpin(k, from, to);
+    animateSpin(k, from, to, dur);
   } else {
     cancelSnap(R);
     R.th=to;
@@ -574,13 +542,19 @@ function setPV(id,val){
   const a=el("tspan",{}); a.textContent=val; e.appendChild(a);
   const b=el("tspan",{class:"u",dx:"1.5"}); b.textContent=PVU[id]; e.appendChild(b);
 }
+/* 读数区已改为 input：拖盘时不覆盖正在编辑的框 */
+function setRoVal(id,v){
+  const e=$("#"+id); if(!e) return;
+  if(document.activeElement===e) return;
+  e.value=String(v);
+}
 function paintReadout(){
   const LUN=(CAL==="lunar");
-  $("#roY").textContent = LUN?L.y:S.y;
-  $("#roM").textContent = LUN?((L.lp?"闰":"")+LU_MN[L.m-1]):S.m;
-  $("#roD").textContent = LUN?LU_DN[L.d-1]:S.d;
-  $("#roS").textContent = pad2(S.hh)+":"+pad2(S.mi);
-  $("#roMi").textContent = S.mi+" 分";
+  setRoVal("roY", LUN?L.y:S.y);
+  setRoVal("roM", LUN?((L.lp?"闰":"")+L.m):S.m);
+  setRoVal("roD", LUN?L.d:S.d);
+  setRoVal("roH", pad2(S.hh));
+  setRoVal("roMi", pad2(S.mi));
   /* 浮层里的放大读数，与读数区同源 */
   setPV("pvY",LUN?L.y:S.y);
   setPV("pvM",LUN?L.m:S.m);
@@ -589,23 +563,48 @@ function paintReadout(){
   setPV("pvI",pad2(S.mi));
   /* 年份位数多时略微收窄，连同单位也仍落在浮层内 */
   $("#pvY").setAttribute("font-size", String(LUN?L.y:S.y).length>4?17:19);
-  const max=maxDay();
-  RI.day.g.querySelectorAll(".tick-t").forEach(t=>{
-    t.classList.toggle("dim",(+t.getAttribute("data-v")+1)>max);
-  });
   fitReadout();
+}
+/* 拖动中只刷新读数文字，跳过 fitReadout 强制布局 */
+function paintReadoutLite(){
+  const LUN=(CAL==="lunar");
+  setRoVal("roY", LUN?L.y:S.y);
+  setRoVal("roM", LUN?((L.lp?"闰":"")+L.m):S.m);
+  setRoVal("roD", LUN?L.d:S.d);
+  setRoVal("roH", pad2(S.hh));
+  setRoVal("roMi", pad2(S.mi));
+  setPV("pvY",LUN?L.y:S.y);
+  setPV("pvM",LUN?L.m:S.m);
+  setPV("pvD",LUN?L.d:S.d);
+  setPV("pvH",pad2(S.hh));
+  setPV("pvI",pad2(S.mi));
 }
 
 /* ── 读数整行等比缩放 ──
-   时与分同行后整行变宽，窄屏放不下。整行按内容自然宽生成，再等比缩到容器内：
-   transform 不影响布局尺寸，故用 offsetWidth/offsetHeight 读自然宽高，
-   缩放后把外层高度收成「自然高 × k」，不留空档。                     */
+   手机窄屏：整行按内容自然宽生成，再等比缩到容器内。
+   平板触屏：flex 铺满，不做 scale（便于点按输入）。 */
 let fitKey="";
 function fitReadout(force){
   const host=$("#readoutFit"), row=$("#readout");
   if(!host||!row) return;
+  if(typeof isTabletViewport==="function" ? isTabletViewport() :
+     (document.documentElement.hasAttribute("data-orasage-tablet-shell")||
+      document.documentElement.hasAttribute("data-orasage-bazi-immersive"))){
+    /* 平板：禁止 scale 放大；用 100% 宽 + min-width:0 收进容器 */
+    row.style.transform="";
+    row.style.marginLeft="";
+    row.style.width="100%";
+    row.style.maxWidth="100%";
+    host.style.height="";
+    host.style.maxWidth="100%";
+    host.style.overflow="hidden";
+    fitKey="";
+    return;
+  }
   const avail=host.clientWidth;
-  const key=["roY","roM","roD","roS","roMi"].map(i=>$("#"+i).textContent).join("|")+"@"+avail;
+  const key=["roY","roM","roD","roH","roMi"].map(i=>{
+    const el=$("#"+i); return el?(el.value||""):"";
+  }).join("|")+"@"+avail;
   if(!force&&key===fitKey) return;          /* 内容与可用宽都没变就免测，省掉强制重排 */
   fitKey=key;
   const nat=row.offsetWidth, nh=row.offsetHeight;
@@ -615,15 +614,143 @@ function fitReadout(force){
   row.style.marginLeft=Math.max(0,(avail-nat*k)/2).toFixed(1)+"px";  /* origin 在左上，缩完再居中 */
   host.style.height=(nh*k).toFixed(1)+"px";
 }
-const onWinResize=()=>fitReadout(true); window.addEventListener("resize",onWinResize);
+/* ── 输入法：可视区一屏内固定表单（收起罗盘），避免整页撑破 ── */
+let lockedAppH=0;
+let imeOpen=false;
+let imeFocusEl=null;
+let imeShiftRaf=0;
+function layoutHeight(){
+  return lockedAppH || Math.round(window.innerHeight||0) || 0;
+}
+function lockAppHeight(force){
+  if(typeof isTabletViewport==="function" && !isTabletViewport()) return;
+  const h=Math.round(window.innerHeight||0);
+  if(!h) return;
+  /* 键盘弹出时 innerHeight 会变矮——不要把锁定高度跟着缩小 */
+  if(!force && lockedAppH && h < lockedAppH - 80) return;
+  if(force || !lockedAppH || h > lockedAppH + 40){
+    lockedAppH=h;
+    try{ document.documentElement.style.setProperty("--luopan-app-h", lockedAppH+"px"); }catch(_){}
+  }
+}
+function isPlaceInput(el){
+  if(!el || !el.closest) return false;
+  return !!(
+    el.closest(".place") ||
+    el.closest(".luopan-city-field") ||
+    el.classList.contains("luopan-name-field") ||
+    el.id==="luopan-name"
+  );
+}
+function visibleViewportHeight(){
+  const appH=layoutHeight();
+  const vv=window.visualViewport;
+  let h=appH;
+  if(vv && vv.height) h=Math.round(vv.height);
+  const inner=Math.round(window.innerHeight||0);
+  if(inner && inner < appH - 80) h=Math.min(h, inner);
+  return Math.max(240, h || appH || 0);
+}
+function pinScrollTop(){
+  try{
+    window.scrollTo(0,0);
+    document.documentElement.scrollTop=0;
+    document.body.scrollTop=0;
+    const main=document.querySelector(".orasage-app-main");
+    if(main) main.scrollTop=0;
+  }catch(_){}
+}
+function clearImeShift(){
+  imeOpen=false;
+  const screen=$("#dialScreen");
+  if(screen){
+    screen.style.transform="";
+    screen.style.transition="";
+  }
+  const rootEl=$(".luopan-root");
+  if(rootEl&&rootEl.style){
+    rootEl.style.height="";
+    rootEl.style.maxHeight="";
+  }
+  try{
+    document.documentElement.classList.remove("luopan-ime-open");
+    document.documentElement.classList.remove("luopan-ime-place");
+    document.documentElement.style.removeProperty("--luopan-vv-h");
+  }catch(_){}
+}
+function applyImeShift(){
+  if(typeof isTabletViewport==="function" && !isTabletViewport()){ clearImeShift(); return; }
+  if(!imeFocusEl || !document.contains(imeFocusEl)){ clearImeShift(); return; }
+  lockAppHeight(false);
+  const appH=layoutHeight();
+  if(!appH) return;
+  const vvH=visibleViewportHeight();
+  const kb=Math.max(0, appH - vvH);
+  if(kb < 72){
+    clearImeShift();
+    return;
+  }
+  imeOpen=true;
+  pinScrollTop();
+  const place=isPlaceInput(imeFocusEl);
+  try{
+    document.documentElement.classList.add("luopan-ime-open");
+    document.documentElement.classList.toggle("luopan-ime-place", place);
+    document.documentElement.style.setProperty("--luopan-vv-h", vvH+"px");
+  }catch(_){}
+  /* 姓名/城市：根高度跟可视区，收起罗盘，表单独占一屏——禁止 translate 撑破 */
+  const rootEl=$(".luopan-root");
+  if(rootEl&&rootEl.style){
+    rootEl.style.height=vvH+"px";
+    rootEl.style.maxHeight=vvH+"px";
+  }
+  const screen=$("#dialScreen");
+  if(screen){
+    screen.style.transition="";
+    screen.style.transform="";
+  }
+  if(!place){
+    /* 日期数字框：仅小幅上移，仍夹在可视一屏内 */
+    const el=imeFocusEl;
+    const pad=16;
+    const rect=el.getBoundingClientRect();
+    const need=Math.max(0, Math.round(rect.bottom - (vvH - pad)));
+    if(screen && need>0){
+      screen.style.transition="transform .16s ease-out";
+      screen.style.transform="translateY("+(-Math.min(need, Math.floor(vvH*0.35)))+"px)";
+    }
+  }
+}
+function scheduleImeShift(){
+  if(imeShiftRaf) cancelAnimationFrame(imeShiftRaf);
+  imeShiftRaf=requestAnimationFrame(()=>{
+    imeShiftRaf=0;
+    applyImeShift();
+  });
+  setTimeout(applyImeShift, 60);
+  setTimeout(applyImeShift, 280);
+}
+const onWinResize=()=>{
+  lockAppHeight(false);
+  if(imeOpen || imeFocusEl){ scheduleImeShift(); return; }
+  ensureDialSize();
+  fitReadout(true);
+};
+window.addEventListener("resize",onWinResize);
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitReadout(true));
+lockAppHeight(true);
 
 /* ── 拨盘：整盘统一监听，按触点半径就近取环 ──
-   视觉环带 26–28 宽保持精致，但手指容错 ±23（有效触摸宽约 46），
-   落在两环之间也能归到最近的一环，不再需要精确戳中。            */
+   跟手增益 + 即时转环；松手长惯性滑行后再吸附，滑动观感更明显。 */
+const DRAG_GAIN=1.65;          /* 手指角度 → 环角度放大，拨起来更“走” */
+const INERTIA_GAIN=2.8;        /* 松手速度放大 */
+const INERTIA_FRICTION=0.988;  /* 每 16ms 衰减，越小滑越久 */
+const INERTIA_MIN_VEL=0.018;   /* deg/ms，低于此结束惯性 */
+const INERTIA_FLICK=0.08;      /* 有滑动就至少给一脚惯性 */
 function dialGeom(e){
   const r=$("#dialSvg").getBoundingClientRect();
-  const cx=r.left+r.width/2, cy=r.top+r.height/2, sc=420/r.width;
+  const w=Math.max(r.width,1);
+  const cx=r.left+r.width/2, cy=r.top+r.height/2, sc=420/w;
   return {rad:Math.hypot(e.clientX-cx,e.clientY-cy)*sc,
           ang:Math.atan2(e.clientX-cx,-(e.clientY-cy))*180/Math.PI}; /* 12 点为 0，顺时针 */
 }
@@ -632,61 +759,168 @@ function ringAt(e){
   if(g.rad<SEAL_R||g.rad>210) return null;        /* 中心印与盘外不响应 */
   let best=null,bd=1e9;
   ["year","month","day","hour","min"].forEach(k=>{
-    const R=RI[k], d=Math.abs(g.rad-(R.r[0]+R.r[1])/2);
+    const R=RI[k], mid=((R.cur&&R.cur[0]!=null)?(R.cur[0]+R.cur[1])/2:(R.r[0]+R.r[1])/2);
+    const d=Math.abs(g.rad-mid);
     if(d<bd){bd=d;best=k;}
   });
   return best;
 }
 const dialEl=$(".dial");
 let act=null;
+let dragRaf=0;
 function focusRing(k,on){
   const R=RI[k];
   R.g.classList.toggle("on",on); R.edge.classList.toggle("on",on);
+  R.g.classList.toggle("spinning",on);
   const ro=$("#"+RINGRO[k]); if(ro) ro.classList.toggle("on",on);
 }
+function pushAngSample(actState, ang, t){
+  actState.samples.push({t:t, ang:ang});
+  while(actState.samples.length>2 && t-actState.samples[0].t>70) actState.samples.shift();
+}
+function estimateAngVel(samples){
+  if(!samples||samples.length<2) return 0;
+  /* 用末段加权：越近的样本权重越高，甩得更跟手 */
+  let wSum=0, vSum=0;
+  for(let i=1;i<samples.length;i++){
+    const a=samples[i-1], b=samples[i];
+    const dt=b.t-a.t;
+    if(dt<1) continue;
+    const w=1+(i/(samples.length-1))*2;
+    vSum+=(angDelta(b.ang, a.ang)/dt)*w;
+    wSum+=w;
+  }
+  return wSum? vSum/wSum : 0; /* deg / ms */
+}
+function commitDragTick(k){
+  if(!act) return;
+  const v=ringIndexFromTheta(k);
+  if(v===act.lastV) return;
+  act.lastV=v;
+  applyValue(k,v);
+  pulse(k,{lite:true});
+  paintReadoutLite();
+}
+function flushDragLabels(){
+  dragRaf=0;
+  if(!act) return;
+  commitDragTick(act.k);
+  renderSpin(act.k, true);
+}
+function scheduleUnfocus(k){
+  const seq=RI[k].seq;
+  setTimeout(()=>{
+    if(RI[k].seq!==seq) return;
+    setRingFocus(k,false);
+    dialEl.classList.remove("focus"); focusRing(k,false);
+  },520);
+}
+function runInertia(k, vel0, done){
+  const R=RI[k];
+  const id=(R.inertiaId=(R.inertiaId||0)+1);
+  let vel=vel0;
+  let last=performance.now();
+  let lastV=ringIndexFromTheta(k);
+  R.g.classList.add("coasting");
+  function frame(now){
+    if(R.inertiaId!==id){ R.g.classList.remove("coasting"); return; }
+    const dt=Math.min(34, Math.max(0, now-last));
+    last=now;
+    if(dt>0){
+      R.th+=vel*dt;
+      vel*=Math.pow(INERTIA_FRICTION, dt/16);
+    }
+    const v=ringIndexFromTheta(k);
+    if(v!==lastV){
+      lastV=v;
+      applyValue(k,v);
+      pulse(k,{lite:true});
+      paintReadoutLite();
+    }
+    renderSpin(k, true);
+    if(Math.abs(vel)<INERTIA_MIN_VEL){
+      R.g.classList.remove("coasting");
+      done();
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
 dialEl.addEventListener("pointerdown",e=>{
+  if(e.button!=null&&e.button!==0) return;
   const k=ringAt(e); if(!k||act) return;
   const R=RI[k];
-  act={k:k,last:dialGeom(e).ang,lastV:idxOf(k),x0:e.clientX,y0:e.clientY,moved:0};
+  const g0=dialGeom(e);
+  const now=performance.now();
   cancelSnap(R);
+  R.g.classList.remove("coasting");
+  act={
+    k:k,
+    pointerId:e.pointerId,
+    lastAng:g0.ang,
+    lastV:idxOf(k),
+    x0:e.clientX,
+    y0:e.clientY,
+    moved:0,
+    samples:[{t:now, ang:g0.ang}]
+  };
   dialEl.classList.add("focus");
   focusRing(k,true);
   setRingFocus(k,true);                 /* 带加粗 + 抬高层级，一次性做完 */
   try{ dialEl.setPointerCapture(e.pointerId); }catch(_){}
-  try{ if(navigator.vibrate) navigator.vibrate(10); }catch(_){}
+  try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){}
   e.preventDefault();
-});
+}, {passive:false});
 dialEl.addEventListener("pointermove",e=>{
-  if(!act) return;
-  const R=RI[act.k], g=dialGeom(e);
+  if(!act||(act.pointerId!=null&&e.pointerId!==act.pointerId)) return;
+  e.preventDefault();
+  const R=RI[act.k], g=dialGeom(e), now=performance.now();
   act.moved=Math.max(act.moved,Math.hypot(e.clientX-act.x0,e.clientY-act.y0));
-  let d=g.ang-act.last;
-  if(d>180)d-=360; if(d<-180)d+=360;
-  R.th+=d; act.last=g.ang;
-  let v=Math.round(-R.th/R.step); v=((v%R.count)+R.count)%R.count;
-  if(v!==act.lastV){ act.lastV=v; pulse(act.k); }
-  applyValue(act.k,v);
-  render(act.k);
-});
+  /* 即时转环（不等等 rAF），增益放大，滑动观感更明显 */
+  R.th+=angDelta(g.ang, act.lastAng)*DRAG_GAIN;
+  act.lastAng=g.ang;
+  pushAngSample(act, g.ang, now);
+  spinRing(R);
+  if(!dragRaf) dragRaf=requestAnimationFrame(flushDragLabels);
+}, {passive:false});
 function endDrag(e){
   if(!act) return;
+  if(e&&act.pointerId!=null&&e.pointerId!==act.pointerId) return;
+  if(dragRaf){ cancelAnimationFrame(dragRaf); dragRaf=0; }
   const k=act.k, R=RI[k];
-  if(act.moved<6){                       /* 轻点：把触点直接转到指针处 */
+  const moved=act.moved;
+  const samples=act.samples.slice();
+  if(e&&moved<6&&e.clientX!=null){      /* 轻点：把触点直接转到指针处 */
     R.th-=dialGeom(e).ang;
-    let v=Math.round(-R.th/R.step); v=((v%R.count)+R.count)%R.count;
-    applyValue(k,v); pulse(k);           /* 先落值，否则会被吸附按旧值拉回 */
+    const v=ringIndexFromTheta(k);
+    applyValue(k,v); pulse(k);
+  }else{
+    const v=ringIndexFromTheta(k);
+    applyValue(k,v);
+  }
+  renderSpin(k, true);
+  let vel=estimateAngVel(samples)*INERTIA_GAIN;
+  /* 有明显滑动时，方向上至少踹一脚，避免一松手就死停 */
+  if(moved>=10){
+    const dir=vel===0 ? (samples.length>=2?Math.sign(angDelta(samples[samples.length-1].ang, samples[0].ang)):1) : Math.sign(vel)||1;
+    if(Math.abs(vel)<INERTIA_FLICK) vel=dir*INERTIA_FLICK;
   }
   act=null;
-  syncTheta(k,true);                                     /* 吸附带回弹 */
-  const seq=RI[k].seq;                                   /* 记下本轮令牌 */
-  setTimeout(()=>{
-    if(RI[k].seq!==seq) return;                           /* 期间又拨了本环：交给新一轮收尾，别把它收回 */
-    setRingFocus(k,false);                                 /* 回弹动画走完再收回带厚与层级 */
-    dialEl.classList.remove("focus"); focusRing(k,false);
-  },560);
+  const finish=()=>{
+    syncTheta(k,true, moved>=10 ? 420 : 360);
+    paintReadout();
+    scheduleUnfocus(k);
+  };
+  if(moved>=10 && Math.abs(vel)>=INERTIA_FLICK*0.85){
+    runInertia(k, vel, finish);
+  }else{
+    finish();
+  }
 }
 dialEl.addEventListener("pointerup",endDrag);
 dialEl.addEventListener("pointercancel",endDrag);
+dialEl.addEventListener("lostpointercapture",endDrag);
 
 /* 把环上的索引写回状态（月份变更时顺带收拢日期） */
 function applyValue(k,v){
@@ -743,7 +977,75 @@ root.querySelectorAll(".sx").forEach(b=>b.addEventListener("click",()=>{
   paintSex();
 }));
 
-/* ── ± 微调 ── */
+/* ── 文字输入 + 左右 ± 微调 ── */
+function parseIntLoose(raw){
+  const m=String(raw==null?"":raw).match(/-?\d+/);
+  return m?parseInt(m[0],10):NaN;
+}
+function parseLunarMonthInput(raw){
+  const t=String(raw==null?"":raw).trim();
+  if(!t) return null;
+  const leap=/闰/.test(t);
+  let n=parseIntLoose(t);
+  if(!Number.isFinite(n)){
+    for(let i=0;i<LU_MN.length;i++){
+      if(t.indexOf(LU_MN[i])>=0){ n=i+1; break; }
+    }
+  }
+  if(!Number.isFinite(n)||n<1||n>12) return null;
+  const Y=luY(); if(!Y) return null;
+  if(leap){
+    if(!Y.leap||Y.leap!==n) return null;
+    return Y.leap;
+  }
+  /* 非闰：映射到 ms 下标（有闰月时，闰月之后下标 +1） */
+  return (Y.leap&&n>Y.leap)?n:n-1;
+}
+function commitRoField(el){
+  if(!el||!el.id) return;
+  const raw=String(el.value||"").trim();
+  const id=el.id;
+  let ok=false;
+  if(id==="roY"){
+    const y=parseIntLoose(raw);
+    const lo=RI.year.base, hi=lo+RI.year.count-1;
+    if(Number.isFinite(y)&&y>=lo&&y<=hi){
+      applyValue("year", y-lo); ok=true;
+    }
+  }else if(id==="roM"){
+    if(CAL==="solar"){
+      const m=parseIntLoose(raw);
+      if(Number.isFinite(m)&&m>=1&&m<=12){ applyValue("month", m-1); ok=true; }
+    }else{
+      const j=parseLunarMonthInput(raw);
+      if(j!=null&&j>=0&&j<RI.month.count){ applyValue("month", j); ok=true; }
+    }
+  }else if(id==="roD"){
+    const d=parseIntLoose(raw);
+    const mx=maxDay();
+    if(Number.isFinite(d)&&d>=1&&d<=mx){ applyValue("day", d-1); ok=true; }
+  }else if(id==="roH"){
+    const h=parseIntLoose(raw);
+    if(Number.isFinite(h)&&h>=0&&h<=23){ applyValue("hour", h); ok=true; }
+  }else if(id==="roMi"){
+    const mi=parseIntLoose(raw);
+    if(Number.isFinite(mi)&&mi>=0&&mi<=59){ applyValue("min", mi); ok=true; }
+  }
+  ["year","month","day","hour","min"].forEach(x=>syncTheta(x,false));
+  paintReadout();
+  if(!ok){ /* 非法输入：paintReadout 已回填合法值 */ }
+}
+["roY","roM","roD","roH","roMi"].forEach(id=>{
+  const el=$("#"+id); if(!el) return;
+  el.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+  });
+  el.addEventListener("change",()=>commitRoField(el));
+  el.addEventListener("blur",()=>commitRoField(el));
+  el.addEventListener("focus",()=>{
+    try{ el.select(); }catch(_){}
+  });
+});
 root.querySelectorAll(".mini").forEach(b=>{
   b.addEventListener("click",()=>{
     const k=b.getAttribute("data-k"), d=+b.getAttribute("data-d");
@@ -752,99 +1054,45 @@ root.querySelectorAll(".mini").forEach(b=>{
     v=((v%R.count)+R.count)%R.count;
     applyValue(k,v);
     ["year","month","day","hour","min"].forEach(x=>syncTheta(x,x===k));
+    paintReadout();
   });
 });
-
-/* ══════════════════════════════════════════════
-   三、语音
-   ══════════════════════════════════════════════ */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const seal=$("#seal"), live=$("#live"), liveTx=$("#liveTx"), liveSt=$("#liveSt");
-function sealHTML(svg,s1,s3){
-  seal.innerHTML=svg+ (s1?`<div class="s1">${s1}</div>`:"") + (s3?`<div class="s3">${s3}</div>`:"");
-}
-const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>';
-let rec=null,recording=false,lastTranscript="",speechApplied=false;
-if(SR){
-  rec=new SR(); rec.lang="zh-CN"; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
-  rec.onresult=e=>{
-    let text="";
-    for(let i=0;i<e.results.length;i++) text+=e.results[i][0].transcript;
-    lastTranscript=text;
-    liveTx.textContent=text||"…";
-  };
-  rec.onerror=e=>{
-    if(e.error==="aborted"||e.error==="no-speech") return;
-    recording=false; seal.classList.remove("listening"); sealHTML(MIC,"","");
-    live.hidden=false; liveSt.textContent="未识别";
-    liveTx.textContent = (e.error==="not-allowed") ? "未获麦克风授权，可用罗盘拨选。" : "未能识别，请再说一次，或拨动罗盘。";
-    setTimeout(()=>{ if(!recording) live.hidden=true; },4200);
-  };
-  rec.onend=()=>{
-    const was=recording;
-    recording=false; seal.classList.remove("listening"); sealHTML(MIC,"","");
-    if(was) commitSpeech();
-  };
-}
-function startRec(){
-  if(!SR){ live.hidden=false; liveSt.textContent="此浏览器不支持语音";
-    liveTx.textContent="可用罗盘拨选。"; return; }
-  lastTranscript=""; speechApplied=false;
-  recording=true; seal.classList.add("listening");
-  live.hidden=false; liveSt.textContent="聆听中"; liveTx.textContent="";
-  sealHTML(MIC,"聆听…","");
-  try{ rec.start(); }catch(err){
-    recording=false; seal.classList.remove("listening"); sealHTML(MIC,"","");
-    liveSt.textContent="未识别";
-    liveTx.textContent="麦克风正忙，请再点一次中央印章。";
-  }
-}
-function stopRec(){
-  recording=false; seal.classList.remove("listening");
-  sealHTML(MIC,"","");
-  try{ rec && rec.stop(); }catch(_){}
-  commitSpeech();
-}
-function commitSpeech(){
-  const t=(lastTranscript||"").trim();
-  if(speechApplied) return;
-  if(!t){
-    live.hidden=false;
-    liveSt.textContent="未听清";
-    liveTx.textContent="请再说一次年月日时和城市，或拨动罗盘。";
-    setTimeout(()=>{ if(!recording) live.hidden=true; },3500);
-    return;
-  }
-  speechApplied=true;
-  handle(t);
-}
-function handle(t){
-  lastTranscript=t;
-  const o=parseSpeech(t);
-  let miss=[];
-  if(o.y){S.y=o.y;} else miss.push("年");
-  if(o.m){S.m=o.m;} else miss.push("月");
-  if(o.d){S.d=o.d;} else miss.push("日");
-  if(o.hh!==null){ S.hh=o.hh; S.mi=o.mi||0; } else miss.push("时");
-  if(o.sex){ S.sex=o.sex; paintSex(); }
-  const mx=maxDay(); if(S.d>mx) S.d=mx;
-  syncL();
-  ["year","month","day","hour","min"].forEach(x=>syncTheta(x,true));
-  live.hidden=false;
-  liveSt.textContent="已记下";
-  const hm=pad2(S.hh)+":"+pad2(S.mi);
-  const heard=t.replace(/[<>&]/g,"");
-  liveTx.innerHTML=miss.length? `${S.y} 年 ${S.m} 月 ${S.d} 日　${hm}<br><span style="color:#A8433A">${miss.join(" · ")} 未辨，可拨盘补正</span><br><span style="opacity:.7">听到：${heard}</span>`
-                             : `${S.y} 年 ${S.m} 月 ${S.d} 日　${hm}<br><span style="opacity:.7">听到：${heard}</span>`;
-  if(hooks && typeof hooks.onTranscript==="function") hooks.onTranscript(t);
-  setTimeout(()=>{ if(!recording) live.hidden=true; },6000);
-}
-seal.addEventListener("pointerdown",e=>{ e.stopPropagation(); });
-seal.addEventListener("click",e=>{
-  e.stopPropagation();
-  recording?stopRec():startRec();
+/* 姓名/出生地/日期输入：键盘上方一屏内固定表单 */
+root.addEventListener("focusin",e=>{
+  const t=e.target;
+  if(!t || (t.tagName!=="INPUT" && t.tagName!=="TEXTAREA")) return;
+  imeFocusEl=t;
+  lockAppHeight(false);
+  pinScrollTop();
+  scheduleImeShift();
 });
-seal.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();recording?stopRec():startRec();} });
+root.addEventListener("focusout",()=>{
+  setTimeout(()=>{
+    const a=document.activeElement;
+    if(a && (a.tagName==="INPUT"||a.tagName==="TEXTAREA") && root.contains(a)){
+      imeFocusEl=a;
+      scheduleImeShift();
+      return;
+    }
+    imeFocusEl=null;
+    clearImeShift();
+  }, 60);
+});
+function onVisualViewport(){
+  pinScrollTop();
+  if(imeFocusEl) scheduleImeShift();
+  else {
+    lockAppHeight(false);
+    if(!imeOpen){ ensureDialSize(); fitReadout(true); }
+  }
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", onVisualViewport);
+  window.visualViewport.addEventListener("scroll", onVisualViewport);
+}
+/* 阻止浏览器把焦点输入滚出一屏 */
+const onWinScroll=()=>{ if(imeOpen||imeFocusEl) pinScrollTop(); };
+window.addEventListener("scroll", onWinScroll, {passive:true});
 
 /* ══════════════════════════════════════════════
    四、竹简命盘
@@ -965,6 +1213,136 @@ if(goBtn) goBtn.onclick=()=>{
 syncL();
 ["year","month","day","hour","min"].forEach(k=>{ RI[k].th=-idxOf(k)*RI[k].step; render(k); });
 
+/* Android 平板 / Chrome 83：无 aspect-ratio（88+）时 height:auto 的 .dial 常塌成 0，
+   #dialSvg height:100% 也会 used height=0，只剩中心印。
+   主路径：始终按容器可用宽写回正方形显式像素（CSS aspect-ratio 只是现代增强）。 */
+function isTabletViewport(){
+  try{
+    const html=document.documentElement;
+    if(html&&(
+      html.hasAttribute("data-orasage-tablet-shell")||
+      html.hasAttribute("data-orasage-bazi-immersive")||
+      html.classList.contains("orasage-native-shell")
+    )) return true;
+    const root=$(".luopan-root");
+    if(root&&root.classList.contains("luopan-tablet-immersive")) return true;
+    const w=Math.round(window.innerWidth||0), h=Math.round(window.innerHeight||0);
+    if(w<600||h<600) return false;
+    if(window.matchMedia("(pointer:coarse)").matches) return true;
+    if(window.matchMedia("(any-pointer:coarse)").matches) return true;
+    if(w<=1023) return true;
+    /* web 平板常见分辨率：1024×1280 / 800×1280 / 1280×800 */
+    if(w>=768&&w<=1366&&h>=700) return true;
+    if(h>=768&&h<=1366&&w>=700&&Math.max(w,h)<=1600) return true;
+    return false;
+  }catch(_){ return false; }
+}
+/* 平板：罗盘占约 48% 视口高；表单列宽独立（--luopan-form-col）可更宽 */
+function dialMaxWidth(){
+  if(isTabletViewport()){
+    const vh=layoutHeight() || Math.round(window.innerHeight||0);
+    const iw=Math.round(window.innerWidth||0);
+    const stage=$(".dial-stage");
+    let stageW=0, stageH=0;
+    if(stage){
+      const r=stage.getBoundingClientRect();
+      stageW=Math.round(r.width||0);
+      stageH=Math.round(r.height||0);
+    }
+    const byW=Math.max(220, Math.round((stageW||iw) * 0.92));
+    const byV=Math.max(220, Math.floor(vh * 0.48));
+    const byStage=stageH>40 ? Math.max(220, stageH-28) : byV;
+    return Math.min(byW, byV, byStage);
+  }
+  const iw=Math.round(window.innerWidth||0);
+  if(iw>0&&iw<=400) return 374;
+  return 418;
+}
+function ensureDialSize(){
+  if(imeOpen) return; /* 键盘期间保持盘径，避免变形 */
+  const svg=$("#dialSvg"), box=$(".dial");
+  if(!svg||!box) return;
+  const host=box.parentElement;
+  const stage=$(".dial-stage");
+  /* 平板优先用舞台宽；否则用父级可用宽，避免读到上次写死的 box.style.width */
+  let avail=0;
+  if(stage){
+    avail=Math.round(stage.getBoundingClientRect().width||stage.clientWidth||0);
+  }
+  if(avail<40){
+    avail=Math.round((host&&(host.getBoundingClientRect().width||host.clientWidth))||0);
+  }
+  if(avail<40){
+    avail=Math.round(box.getBoundingClientRect().width||box.clientWidth||0);
+  }
+  if(avail<40){
+    avail=Math.round(window.innerWidth||0);
+  }
+  const maxW=dialMaxWidth();
+  const w=Math.max(120, Math.min(maxW, avail||maxW));
+  const prev=+svg.getAttribute("width")||0;
+  box.style.width=w+"px";
+  box.style.height=w+"px";
+  box.style.maxWidth="100%";
+  box.style.minHeight="0";
+  box.style.paddingBottom="0";
+  svg.style.width=w+"px";
+  svg.style.height=w+"px";
+  svg.style.maxWidth="100%";
+  svg.setAttribute("width", String(w));
+  svg.setAttribute("height", String(w));
+  /* 盘径写入 --luopan-col；表单列宽不超过 dialScreen 内容宽，避免日期行横向撑破 */
+  try{
+    const rootEl=$(".luopan-root")||document.documentElement;
+    if(rootEl&&rootEl.style){
+      rootEl.style.setProperty("--luopan-col", w+"px");
+      if(isTabletViewport()){
+        const screen=$("#dialScreen");
+        const avail=Math.round((screen&&(screen.clientWidth||screen.getBoundingClientRect().width))||0);
+        const iw=Math.round(window.innerWidth||0);
+        const cap=avail>40 ? avail : Math.max(0, Math.round(iw*0.92));
+        const formW=Math.max(w, Math.min(cap, 920));
+        rootEl.style.setProperty("--luopan-form-col", formW+"px");
+      }
+    }
+  }catch(_){}
+  if(Math.abs(prev-w)>1){
+    ["year","month","day","hour","min"].forEach(k=>render(k));
+  }
+}
+function releaseDialFocus(){
+  const dial=$(".dial");
+  if(!dial) return;
+  dial.classList.remove("focus");
+  ["year","month","day","hour","min"].forEach(k=>focusRing(k,false));
+  ["year","month","day","hour","min"].forEach(k=>setRingFocus(k,false));
+}
+lockAppHeight(true);
+ensureDialSize();
+requestAnimationFrame(()=>{ lockAppHeight(true); ensureDialSize(); fitReadout(true); });
+setTimeout(()=>ensureDialSize(), 0);
+setTimeout(()=>ensureDialSize(), 300);
+let dialRo=null;
+try{
+  if(typeof ResizeObserver!=="undefined"){
+    dialRo=new ResizeObserver(()=>{ if(!imeOpen) ensureDialSize(); });
+    const box=$(".dial"); if(box) dialRo.observe(box);
+    const stage=$(".dial-stage"); if(stage) dialRo.observe(stage);
+  }
+}catch(_){}
+const onPageShow=()=>{
+  releaseDialFocus();
+  clearImeShift();
+  lockAppHeight(true);
+  ensureDialSize();
+  fitReadout(true);
+};
+window.addEventListener("pageshow", onPageShow);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") onPageShow(); });
+window.addEventListener("orientationchange", ()=>{
+  setTimeout(()=>{ lockAppHeight(true); clearImeShift(); ensureDialSize(); fitReadout(true); }, 200);
+});
+
 /* ── 入场：五环依次轻摆并「胀一下」，把「拨动 + 选中会加粗」这件事演给人看 ──
    摆幅按各环步长缩放（≤ 半格），摆动期间误触也不会跳到隔壁格。 */
 if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -982,18 +1360,20 @@ if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
   },700);
 }
 
-  try {
-    const say = new URLSearchParams(window.location.search).get("say");
-    if (say) setTimeout(() => handle(say), 500);
-  } catch (_) {}
-
   return {
     getState,
-    applyTranscript: handle,
     destroy() {
       window.removeEventListener("resize", onWinResize);
-      recording=false;
-      try { rec && rec.abort && rec.abort(); } catch (_) {}
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("scroll", onWinScroll);
+      try {
+        if(window.visualViewport){
+          window.visualViewport.removeEventListener("resize", onVisualViewport);
+          window.visualViewport.removeEventListener("scroll", onVisualViewport);
+        }
+      } catch (_) {}
+      clearImeShift();
+      try { dialRo && dialRo.disconnect && dialRo.disconnect(); } catch (_) {}
     }
   };
 }
