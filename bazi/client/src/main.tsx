@@ -5,7 +5,10 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
+import { persistChannelFromPage } from "../../../shared/sales-channels/client";
 import "./index.css";
+
+persistChannelFromPage();
 
 const queryClient = new QueryClient();
 
