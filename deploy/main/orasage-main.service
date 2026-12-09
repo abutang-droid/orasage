@@ -8,6 +8,7 @@ User=ubuntu
 WorkingDirectory=/opt/orasage/main
 EnvironmentFile=/opt/orasage/.env
 EnvironmentFile=-/opt/orasage/main/.env
+EnvironmentFile=-/opt/orasage/main/.env.local
 Environment=NODE_ENV=production
 # Cloudflare Tunnel + nginx split listen on 127.0.0.1:3100 and proxy to Next on :3105.
 Environment=PORT=3105
