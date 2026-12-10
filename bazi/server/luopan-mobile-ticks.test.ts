@@ -213,8 +213,8 @@ describe.skipIf(!dist)("luopan mobile tick invariants (built dist)", () => {
 
   it("built JS always pins dial SVG width/height for old Chrome", () => {
     const js = dist!.js;
-    // 函数名会被 minify 掉；保留的是 dialMaxWidth 用的 media 串 + setAttribute 宽高
-    expect(js).toMatch(/\(min-width:600px\) and \(min-height:600px\) and \(pointer:coarse\)/);
+    // Immersive dial sizing is shell-attr gated (web tablet = PC); still pin SVG size.
+    expect(js).toMatch(/data-orasage-tablet-shell/);
     expect(js).toMatch(/setAttribute\(["']width["']/);
     expect(js).toMatch(/setAttribute\(["']height["']/);
   });
