@@ -165,6 +165,8 @@ class MainActivity : AppCompatActivity() {
             builtInZoomControls = false
             displayZoomControls = false
             setSupportZoom(false)
+            // Keep date/readout row from WebView text-zoom stretch on focus.
+            textZoom = 100
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             mediaPlaybackRequiresUserGesture = false
             javaScriptCanOpenWindowsAutomatically = true
@@ -421,6 +423,8 @@ class MainActivity : AppCompatActivity() {
                     box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .readout {
+                    display: grid !important;
+                    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
                     width: 100% !important;
                     max-width: 100% !important;
                     min-width: 0 !important;
@@ -460,7 +464,9 @@ class MainActivity : AppCompatActivity() {
                     height: var(--luopan-vv-h, 100%) !important;
                   }
                   html.luopan-ime-open.luopan-ime-place .luopan-root .dial-stage,
-                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage {
+                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage,
+                  html.luopan-ime-open.luopan-ime-date .luopan-root .dial-stage,
+                  html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .dial-stage {
                     display: none !important;
                     flex: 0 0 0 !important;
                     height: 0 !important;
@@ -468,13 +474,28 @@ class MainActivity : AppCompatActivity() {
                     min-height: 0 !important;
                   }
                   html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-footer-panel,
-                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel {
+                  html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel,
+                  html.luopan-ime-open.luopan-ime-date .luopan-root .luopan-footer-panel,
+                  html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .luopan-footer-panel {
                     flex: 1 1 auto !important;
                     height: 100% !important;
                     max-height: 100% !important;
                     justify-content: flex-start !important;
                     overflow-x: hidden !important;
                     overflow-y: auto !important;
+                  }
+                  html.luopan-ime-open.luopan-ime-date .luopan-root .readout {
+                    display: grid !important;
+                    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    transform: none !important;
+                    margin-left: 0 !important;
+                  }
+                  html.luopan-ime-open.luopan-ime-date .luopan-root .ro .val-input {
+                    font-size: 16px !important;
+                    transform: none !important;
+                    box-shadow: inset 0 0 0 1.5px #8c3229 !important;
                   }
                   html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-city-dropdown,
                   html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-city-dropdown {
