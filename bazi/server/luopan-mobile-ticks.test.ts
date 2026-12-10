@@ -64,18 +64,20 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
-  it("adapts web homepage to tablet resolutions including 1024×1280", () => {
+  it("keeps web tablet browsers on PC layout; immersive is native-shell only", () => {
     const detect = fs.readFileSync(
       path.resolve(here, "../client/src/lib/baziTabletDetect.ts"),
       "utf8",
     );
-    expect(detect).toMatch(/1366/);
-    expect(detect).toMatch(/any-pointer:coarse/);
-    expect(detect).toContain("isBaziTabletLayoutSize");
-    expect(engine).toMatch(/1366/);
+    expect(detect).toContain("isNativeTabletShell");
+    expect(detect).toContain("shouldUseBaziTabletImmersive");
+    expect(detect).not.toMatch(/1366/);
+    expect(engine).not.toMatch(/1366/);
     expect(engine).toMatch(/luopan-tablet-immersive/);
-    expect(css).toMatch(/max-width:\s*1366px/);
+    expect(engine).toMatch(/data-orasage-tablet-shell/);
+    expect(css).not.toMatch(/max-width:\s*1366px/);
     expect(css).toMatch(/\.luopan-root\.luopan-tablet-immersive/);
+    expect(css).toMatch(/data-orasage-tablet-shell/);
   });
 
   it("keeps text inputs with flanking ± steppers for date/time", () => {
@@ -219,8 +221,8 @@ describe.skipIf(!dist)("luopan mobile tick invariants (built dist)", () => {
 
   it("built JS always pins dial SVG width/height for old Chrome", () => {
     const js = dist!.js;
-    // 函数名会被 minify 掉；保留的是 dialMaxWidth 用的 media 串 + setAttribute 宽高
-    expect(js).toMatch(/\(min-width:600px\) and \(min-height:600px\) and \(pointer:coarse\)/);
+    // Immersive dial sizing is shell-attr gated (web tablet = PC); still pin SVG size.
+    expect(js).toMatch(/data-orasage-tablet-shell/);
     expect(js).toMatch(/setAttribute\(["']width["']/);
     expect(js).toMatch(/setAttribute\(["']height["']/);
   });
