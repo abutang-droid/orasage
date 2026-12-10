@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
+import Script from "next/script"
 import "./globals.css"
 import AppShell from "@/components/AppShell"
 import { ChannelAttribution } from "@/components/ChannelAttribution"
@@ -10,6 +11,7 @@ import { resolveServerLang } from "@/lib/i18n/request-lang"
 import { siteMetadataForLang } from "@/lib/i18n/site-metadata"
 import { UserProvider } from "@/lib/user"
 import { ORASAGE_URLS } from "@/lib/orasage-seo"
+import { PC_NAV_BOOT_SCRIPT } from "@/lib/orasage-app-shell/pc-nav"
 import { localeFromTarotLang } from "@orasage/i18n"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,6 +55,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#faf9f5" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
+          {PC_NAV_BOOT_SCRIPT}
+        </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>

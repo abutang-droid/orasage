@@ -5,6 +5,14 @@ export { OrasageAuthChip } from './OrasageAuthChip';
 export { SiteTopNav } from './SiteTopNav';
 export { LocaleSwitcher } from './LocaleSwitcher';
 export { PortalFooter } from './PortalFooter';
+export { PcNavBoot } from './PcNavBoot';
+export {
+  applyPcNavMode,
+  shouldUsePcNav,
+  isTabletLikeScreen,
+  PC_NAV_ATTR,
+  PC_NAV_BOOT_SCRIPT,
+} from './pc-nav';
 export type { PortalFooterProps } from './PortalFooter';
 export { Disclaimer } from './Disclaimer';
 export type { DisclaimerProps } from './Disclaimer';

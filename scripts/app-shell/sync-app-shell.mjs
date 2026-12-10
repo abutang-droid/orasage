@@ -34,6 +34,8 @@ const TS_FILES = [
   'primary-nav.ts',
   'top-nav-html.ts',
   'tablet-rail-html.ts',
+  'pc-nav.ts',
+  'PcNavBoot.tsx',
   'index.ts',
 ];
 
@@ -108,8 +110,17 @@ function assertMobileNavPanelOpaque() {
     console.error('[app-shell] left tablet rail must not be re-enabled with display:flex in any media query');
     process.exit(1);
   }
-  if (!css.includes('@media (min-width: 768px)')) {
-    console.error('[app-shell] desktop/tablet top nav breakpoint (≥768px) missing');
+  if (!css.includes('min-width: 768px') || !css.includes('min-height: 600px')) {
+    console.error('[app-shell] desktop/tablet top nav breakpoint (≥768 or short-side ≥600) missing');
+    process.exit(1);
+  }
+  if (!css.includes('data-orasage-pc-nav')) {
+    console.error('[app-shell] data-orasage-pc-nav PC topnav override missing');
+    process.exit(1);
+  }
+  const pcNav = read(path.join(SOURCE_DIR, 'pc-nav.ts')) || '';
+  if (!pcNav.includes('applyPcNavMode') || !pcNav.includes('width=1024')) {
+    console.error('[app-shell] pc-nav.ts must widen tablet viewport to width=1024');
     process.exit(1);
   }
 
