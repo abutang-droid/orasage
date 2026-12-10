@@ -1,13 +1,12 @@
 import { mainPortalUrl, ORASAGE_URLS } from './config';
 import { pickLabel, SHELL_LABELS } from './labels';
 import { getPrimaryNavCategories } from './primary-nav';
-import { tabletRailHtml } from './tablet-rail-html';
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/** 静态页顶栏 HTML（auth-service 等无 React 环境）— PC 水平菜单 + 手机折叠按钮 + 平板导航轨 */
+/** 静态页顶栏 HTML（auth-service 等无 React 环境）— PC 水平菜单 + 手机折叠按钮（无左侧轨） */
 export function topNavHtml(locale = 'zh-CN'): string {
   const main = mainPortalUrl(locale);
   const categories = getPrimaryNavCategories(locale);
@@ -34,20 +33,8 @@ export function topNavHtml(locale = 'zh-CN'): string {
   const menu = pickLabel(SHELL_LABELS.menu, locale);
   const mine = pickLabel(SHELL_LABELS.mine, locale);
   const myReadings = pickLabel(SHELL_LABELS.myReadings, locale);
-  const profile = `${main}/profile`;
-  const rail = tabletRailHtml({
-    locale,
-    brandHref: main,
-    brandLabel: 'OraSage',
-    categories,
-    profileHref: profile,
-    profileLabel: mine,
-    readingsHref: `${main}/profile/readings`,
-    readingsLabel: myReadings,
-  });
 
   return `
-${rail}
 <header class="orasage-site-topnav">
   <div class="orasage-site-topnav-inner">
     <a href="${main}" class="orasage-site-topnav-brand">OraSage</a>

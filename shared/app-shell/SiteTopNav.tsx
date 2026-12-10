@@ -98,50 +98,6 @@ function renderHeaderTrailing(trailing: ReactNode, fallback: ReactNode): ReactNo
   return trailing;
 }
 
-function TabletRail({
-  locale,
-  brandHref,
-  brandLabel,
-  categories,
-}: {
-  locale: string;
-  brandHref: string;
-  brandLabel: string;
-  categories: NavCategory[];
-}) {
-  const util = getUtilityNav(locale);
-
-  return (
-    <nav className="orasage-tablet-rail" aria-label={pickLabel(SHELL_LABELS.menu, locale)}>
-      <a href={brandHref} className="orasage-tablet-rail-brand">
-        {brandLabel}
-      </a>
-      <div className="orasage-tablet-rail-scroll">
-        {categories.map((cat) => (
-          <div key={cat.id} className="orasage-tablet-rail-section">
-            <a href={cat.href} className="orasage-tablet-rail-heading">
-              {cat.label}
-            </a>
-            {(cat.children ?? []).map((child) => (
-              <a key={child.id} href={child.href} className="orasage-tablet-rail-link">
-                {child.label}
-              </a>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="orasage-tablet-rail-utilities">
-        <a href={util.profile.href} className="orasage-tablet-rail-link">
-          {util.profile.label}
-        </a>
-        <a href={util.myReadings.href} className="orasage-tablet-rail-link">
-          {util.myReadings.label}
-        </a>
-      </div>
-    </nav>
-  );
-}
-
 function MobileNavPanel({
   locale,
   onClose,
@@ -238,16 +194,6 @@ export function SiteTopNav({
 
   return (
     <>
-      {/* BaZi tablet immersive: never mount the rail — body:has(.orasage-tablet-rail)
-          still reserves a gutter even when display:none, and Chrome 83 lacks :has(). */}
-      {context !== 'bazi' ? (
-        <TabletRail
-          locale={locale}
-          brandHref={brandHref}
-          brandLabel={brandLabel}
-          categories={categories}
-        />
-      ) : null}
       <header className="orasage-site-topnav">
         <div className="orasage-site-topnav-inner">
           <a href={brandHref} className="orasage-site-topnav-brand">
