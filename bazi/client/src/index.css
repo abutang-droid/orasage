@@ -417,7 +417,7 @@
   }
 
   /* ── 响应式页脚 ── */
-  @media (max-width: 1024px) {
+  @media (max-width: 1023px) {
     .orasage-footer-main {
       grid-template-columns: 1.4fr 1fr 1fr;
       gap: 36px 28px;
