@@ -88,12 +88,7 @@
   color: #ffffff;
 }
 
-/* 窄窗轨布局才藏入口条；≥1024 平板浏览器保留（与 PC 一致） */
-@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
-  .bazi-entry-chrome {
-    display: none !important;
-  }
-}
+/* 仅 APK 沉浸壳隐藏入口条；平板/PC 浏览器始终保留（与 PC 一致） */
 html[data-orasage-tablet-shell] .bazi-entry-chrome,
 html.orasage-native-shell .bazi-entry-chrome,
 html[data-orasage-bazi-immersive] .bazi-entry-chrome {

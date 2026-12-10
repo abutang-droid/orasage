@@ -454,17 +454,21 @@
   margin-inline-start: 4px;
 }
 
-@media (min-width: 1024px) {
-  .orasage-site-topnav-menu--desktop {
+/*
+ * ≥768：PC / 平板浏览器水平顶栏（含 1024×1280）。
+ * 原生 APK 壳仍可自己藏顶栏；左侧轨已退役。
+ */
+@media (min-width: 768px) {
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-menu--desktop {
     display: flex;
   }
 
-  .orasage-site-topnav-mobile-actions {
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-mobile-actions {
     display: none;
   }
 
-  .orasage-site-mobile-nav-backdrop,
-  .orasage-site-mobile-nav-panel {
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-mobile-nav-backdrop,
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-mobile-nav-panel {
     display: none !important;
   }
 }
@@ -487,22 +491,6 @@ body:has(.orasage-tablet-rail),
 html[data-orasage-tablet-shell] body:has(.orasage-tablet-rail),
 html.orasage-native-shell body:has(.orasage-tablet-rail) {
   padding-inline-start: 0 !important;
-}
-
-/* 平板浏览器（≥768×700）与 PC 一致用水平顶栏 */
-@media (min-width: 768px) and (min-height: 700px) {
-  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-menu--desktop {
-    display: flex !important;
-  }
-  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-mobile-actions {
-    display: none !important;
-  }
-  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-brand {
-    display: flex;
-  }
-  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-inner {
-    justify-content: space-between;
-  }
 }
 
 /* Chrome 83 无 :has()：由 JS 写 data-orasage-bazi-immersive，清掉 body 预留白边并锁死滚动 */
@@ -652,7 +640,7 @@ html[data-orasage-bazi-tablet]:not([data-orasage-bazi-immersive]) .orasage-porta
   display: none !important;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .orasage-page-toolbar--subpage {
     display: none !important;
   }
@@ -729,8 +717,8 @@ html[data-orasage-bazi-tablet]:not([data-orasage-bazi-immersive]) .orasage-porta
   padding: 4px 0;
 }
 
-/* 页面自带返回链：移动端由 AppShell 统一提供，避免双层返回 */
-@media (max-width: 1023px) {
+/* 页面自带返回链：窄屏由 AppShell 统一提供，避免双层返回 */
+@media (max-width: 767.98px) {
   .orasage-subpage-back-local {
     display: none !important;
   }

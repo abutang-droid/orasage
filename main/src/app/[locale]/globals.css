@@ -197,14 +197,7 @@
     @apply mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10;
   }
 
-  /* Beside the nav rail (narrow windows under 1024 only). */
-  @media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
-    .home-tool-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-  }
+  /* Home tools: keep Tailwind md: 3-col on tablet/PC browsers; no legacy 2-col rail squeeze. */
 
   .home-section + .home-section {
     border-top: 0.5px solid rgb(var(--border));

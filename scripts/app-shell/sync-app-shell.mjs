@@ -108,12 +108,8 @@ function assertMobileNavPanelOpaque() {
     console.error('[app-shell] left tablet rail must not be re-enabled with display:flex in any media query');
     process.exit(1);
   }
-  if (!css.includes('@media (min-width: 1024px)')) {
-    console.error('[app-shell] desktop top nav breakpoint missing');
-    process.exit(1);
-  }
-  if (!css.includes('min-width: 768px') || !css.includes('min-height: 700px')) {
-    console.error('[app-shell] tablet-browser PC topnav guard (≥768×700) missing');
+  if (!css.includes('@media (min-width: 768px)')) {
+    console.error('[app-shell] desktop/tablet top nav breakpoint (≥768px) missing');
     process.exit(1);
   }
 

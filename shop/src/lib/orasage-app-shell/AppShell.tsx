@@ -69,7 +69,7 @@ export function AppShell({
         className={`orasage-app-main orasage-app-main--column orasage-app-main--no-bottomnav${immersive ? ' orasage-app-main--immersive' : ''}`}
       >
         {showBack && (
-          <div className="orasage-page-toolbar orasage-page-toolbar--subpage lg:hidden">
+          <div className="orasage-page-toolbar orasage-page-toolbar--subpage md:hidden">
             <Button
               type="button"
               variant="ghost"
