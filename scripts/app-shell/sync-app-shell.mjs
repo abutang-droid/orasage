@@ -100,12 +100,22 @@ function assertMobileNavPanelOpaque() {
     process.exit(1);
   }
 
-  if (!css.includes('.orasage-tablet-rail') || !css.includes('pointer: coarse') || !css.includes('min-height: 600px')) {
-    console.error('[app-shell] tablet rail media query missing — Android tablets would fall back to the phone menu');
+  if (
+    !css.includes('.orasage-tablet-rail') ||
+    !css.includes('max-width: 1023.98px') ||
+    !css.includes('min-height: 600px')
+  ) {
+    console.error(
+      '[app-shell] tablet rail media query missing (expect max-width: 1023.98px) — narrow tablets would fall back to the phone menu',
+    );
     process.exit(1);
   }
   if (!css.includes('@media (min-width: 1024px)')) {
     console.error('[app-shell] desktop top nav breakpoint missing');
+    process.exit(1);
+  }
+  if (!css.includes('min-width: 768px') || !css.includes('min-height: 700px')) {
+    console.error('[app-shell] tablet-browser PC topnav guard (≥768×700) missing');
     process.exit(1);
   }
   const railBlock = stripped.match(/\.orasage-tablet-rail\s*\{[^}]*\}/);

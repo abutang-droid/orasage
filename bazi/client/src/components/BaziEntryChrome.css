@@ -88,9 +88,8 @@
   color: #ffffff;
 }
 
-/* 平板沉浸：隐藏返回 + 模式切换，避免顶栏白边 */
-@media (min-width: 600px) and (min-height: 600px) and (pointer: coarse),
-       (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
+/* 窄窗轨布局才藏入口条；≥1024 平板浏览器保留（与 PC 一致） */
+@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
   .bazi-entry-chrome {
     display: none !important;
   }

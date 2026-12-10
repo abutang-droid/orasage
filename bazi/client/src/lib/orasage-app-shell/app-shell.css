@@ -469,11 +469,11 @@
   }
 }
 
-/* —— Android 平板导航轨 ——
+/* —— 窄窗导航轨（仅宽度 <1024）——
    短边 ≥600px（min-width 与 min-height 都 ≥600），所以手机横屏仍走折叠菜单。
-   触控主指针：含横屏平板。
-   宽度 600–1023 且高度 ≥600：中等窗口（平板竖屏、分屏）即使用精细指针也用导航轨。
-   ≥1024 且精细指针的 PC 顶栏规则在上面，不被这条覆盖。 */
+   宽度 600–1023 且高度 ≥600：分屏 / 小窗用导航轨。
+   ≥1024（含 1024×1280 竖屏平板浏览器）一律走上方 PC 顶栏，不再因 pointer:coarse 出左侧轨。
+   原生 APK 壳自行隐藏 web 轨。 */
 .orasage-tablet-rail,
 .orasage-tablet-only {
   display: none;
@@ -547,8 +547,8 @@
   padding-inline-start: 12px;
 }
 
-@media (min-width: 600px) and (min-height: 600px) and (pointer: coarse),
-       (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
+/* 仅窄于 1024 的窗口用左侧轨；宽屏平板浏览器（1024×1280 等）走 PC 顶栏 */
+@media (min-width: 600px) and (max-width: 1023.98px) and (min-height: 600px) {
   :root {
     --shell-rail-w: clamp(11.5rem, 22vw, 16rem);
   }
@@ -615,7 +615,6 @@
     align-items: center;
   }
 
-  /* 八字沉浸式仅 APK/显式 immersive — 勿在「平板 MQ」里藏顶栏，否则 1024×1280 浏览器无 PC 导航 */
   .orasage-app-shell[data-app="bazi"] {
     min-height: 100vh;
     min-height: 100dvh;
@@ -623,10 +622,9 @@
 }
 
 /*
- * ≥1024（含 1024×1280 竖屏平板浏览器）：与 PC 一致用顶栏。
- * 覆盖上方 coarse 指针轨；原生 APK 壳仍隐藏 web 轨（见上）。
+ * 平板浏览器保险：≥768×700 且非 APK 壳 → 强制 PC 顶栏（覆盖缓存旧 CSS / 分屏临界宽度）。
  */
-@media (min-width: 1024px) {
+@media (min-width: 768px) and (min-height: 700px) {
   html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) {
     --shell-rail-w: 0px;
   }
