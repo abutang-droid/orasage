@@ -73,3 +73,14 @@
   --tarot-overlay-dark: rgb(20 16 12 / 0.45);
   --tarot-map-blue-rgb: 120 150 190;
 }
+
+
+/* 平板/PC 浏览器：内容栏对齐桌面密度（不改写 viewport） */
+html[data-orasage-pc-nav] {
+  --content-max: 40rem;
+}
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
+  :root {
+    --content-max: 40rem;
+  }
+}

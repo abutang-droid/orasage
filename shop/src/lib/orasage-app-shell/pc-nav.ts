@@ -1,8 +1,12 @@
 /**
  * Force PC chrome on tablet *browsers* when CSS width alone would keep the phone UI.
  *
- * Many Android tablets report ~600–767 (or even ~360–980) CSS px with a mobile UA.
- * Native APK shell stays immersive and must not get this attribute / viewport rewrite.
+ * Many Android tablets report ~600–767 CSS px with a mobile UA.
+ * Native APK shell stays immersive and must not get this attribute.
+ *
+ * Do NOT rewrite meta viewport to width=1024: that lays out at 1024 while the
+ * visual viewport stays ~device-width (~700), clipping the right edge of SPA
+ * pages (bazi). Rely on `data-orasage-pc-nav` + CSS MQ instead.
  */
 
 export const PC_NAV_ATTR = 'data-orasage-pc-nav';
@@ -14,6 +18,21 @@ function isNativeShell(): boolean {
     html.hasAttribute('data-orasage-tablet-shell') ||
     html.classList.contains('orasage-native-shell')
   );
+}
+
+/** Clear legacy width=1024 rewrite from older boot scripts. */
+function clearLegacyViewportRewrite(): void {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (!meta || !meta.getAttribute('data-orasage-pc-viewport')) return;
+  meta.removeAttribute('data-orasage-pc-viewport');
+  const current = meta.getAttribute('content') || '';
+  if (/width\s*=\s*1024/i.test(current)) {
+    meta.setAttribute(
+      'content',
+      'width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover',
+    );
+  }
 }
 
 /** Tablet-class screen even if the layout viewport is phone-narrow. */
@@ -42,12 +61,13 @@ export function shouldUsePcNav(): boolean {
 }
 
 /**
- * Mark html + optionally widen viewport so Tailwind/md and shell CSS all see a desktop width.
- * Safe to call repeatedly (resize / late shell inject).
+ * Mark html for PC chrome + content unlock. Safe to call repeatedly.
+ * Never rewrites viewport width (see clearLegacyViewportRewrite).
  */
 export function applyPcNavMode(): boolean {
   if (typeof document === 'undefined') return false;
   const html = document.documentElement;
+  clearLegacyViewportRewrite();
   if (isNativeShell()) {
     html.removeAttribute(PC_NAV_ATTR);
     return false;
@@ -55,24 +75,11 @@ export function applyPcNavMode(): boolean {
   const on = shouldUsePcNav();
   if (on) {
     html.setAttribute(PC_NAV_ATTR, '1');
-    /* Narrow CSS viewport on a tablet-class screen → force desktop layout width. */
-    if (Math.round(window.innerWidth || 0) < 768) {
-      let meta = document.querySelector('meta[name="viewport"]');
-      if (!meta) {
-        meta = document.createElement('meta');
-        meta.setAttribute('name', 'viewport');
-        document.head.insertBefore(meta, document.head.firstChild);
-      }
-      if (!meta.getAttribute('data-orasage-pc-viewport')) {
-        meta.setAttribute('data-orasage-pc-viewport', '1');
-        meta.setAttribute('content', 'width=1024, initial-scale=1');
-      }
-    }
   } else {
     html.removeAttribute(PC_NAV_ATTR);
   }
   return on;
 }
 
-/** Inline boot snippet for <head> (FOUC + early viewport widen). Keep in sync with applyPcNavMode. */
-export const PC_NAV_BOOT_SCRIPT = `(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1");if(iw<768){var m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement("meta");m.setAttribute("name","viewport");document.head.insertBefore(m,document.head.firstChild)}if(m&&!m.getAttribute("data-orasage-pc-viewport")){m.setAttribute("data-orasage-pc-viewport","1");m.setAttribute("content","width=1024, initial-scale=1")}}}catch(e){}})();`;
+/** Inline boot snippet for <head> (FOUC). Keep in sync with applyPcNavMode. */
+export const PC_NAV_BOOT_SCRIPT = `(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var m=document.querySelector('meta[name="viewport"]');if(m&&m.getAttribute("data-orasage-pc-viewport")){m.removeAttribute("data-orasage-pc-viewport");var c=m.getAttribute("content")||"";if(/width\\s*=\\s*1024/i.test(c))m.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover")}var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1")}catch(e){}})();`;

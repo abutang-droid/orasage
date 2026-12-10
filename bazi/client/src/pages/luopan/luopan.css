@@ -28,6 +28,47 @@
    会被 width:max-content 的读数行顶出一个 430px 的 min-content 地板，窄屏整页横向溢出。
    width:100% + max-width 让窄屏真正收窄，超出部分由 fitReadout() 等比缩放消化。 */.luopan-root #dialScreen{width:100%;max-width:473px;margin:0 auto;min-width:0;}
 
+/* 平板/PC 浏览器：拉开手机栏；横屏压矮盘径以免首屏裁切 */
+html[data-orasage-pc-nav] .luopan-root #dialScreen,
+html[data-orasage-pc-nav] .luopan-root .head,
+html[data-orasage-pc-nav] .luopan-root .dial-wrap,
+html[data-orasage-pc-nav] .luopan-root .topbar,
+html[data-orasage-pc-nav] .luopan-root .readout-fit,
+html[data-orasage-pc-nav] .luopan-root .place,
+html[data-orasage-pc-nav] .luopan-root .act,
+html[data-orasage-pc-nav] .luopan-root .hint,
+html[data-orasage-pc-nav] .luopan-root .res,
+html[data-orasage-pc-nav] .luopan-root .stage-foot,
+html[data-orasage-pc-nav] .luopan-root .luopan-err {
+  max-width: min(36rem, 92vw);
+}
+html[data-orasage-pc-nav] .luopan-root .dial {
+  max-width: min(32rem, 72vw);
+}
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
+  .luopan-root #dialScreen,
+  .luopan-root .head,
+  .luopan-root .dial-wrap,
+  .luopan-root .topbar,
+  .luopan-root .readout-fit,
+  .luopan-root .place,
+  .luopan-root .act,
+  .luopan-root .hint,
+  .luopan-root .res,
+  .luopan-root .stage-foot,
+  .luopan-root .luopan-err {
+    max-width: min(36rem, 92vw);
+  }
+  .luopan-root .dial {
+    max-width: min(32rem, 72vw);
+  }
+}
+@media (orientation: landscape) and (max-height: 900px) {
+  html[data-orasage-pc-nav] .luopan-root .dial {
+    max-width: min(22rem, 48vh);
+  }
+}
+
 /* ── 页头 ── */.luopan-root .head{width:100%;max-width:473px;text-align:center;margin-bottom:16px;}.luopan-root .head h1{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:.14em;margin:0;color:var(--ink-900);}
 
 /* ── 罗盘 ── */

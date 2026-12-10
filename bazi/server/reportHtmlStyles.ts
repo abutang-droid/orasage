@@ -1791,45 +1791,45 @@ export const REPORT_PAGE_CSS = `
             .paywall-content,
             .footer-content,
             .section-body,
-            .kw-row {
+            html:not([data-orasage-pc-nav]) .kw-row {
                 padding-left: 20px;
                 padding-right: 20px;
             }
 
-            .top-nav-inner {
+            html:not([data-orasage-pc-nav]) .top-nav-inner {
                 padding: 0 16px;
             }
 
-            .nav-section-label {
+            html:not([data-orasage-pc-nav]) .nav-section-label {
                 display: none;
             }
 
-            .brand-lockup {
+            html:not([data-orasage-pc-nav]) .brand-lockup {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 0;
             }
 
-            .brand-lockup-primary {
+            html:not([data-orasage-pc-nav]) .brand-lockup-primary {
                 font-size: 17px;
             }
 
-            .brand-lockup-aux {
+            html:not([data-orasage-pc-nav]) .brand-lockup-aux {
                 font-size: 0.5em;
             }
 
-            .nav-logo-mark {
+            html:not([data-orasage-pc-nav]) .nav-logo-mark {
                 width: 26px;
                 height: 26px;
             }
 
             /* ---- Hero: quieter first screen ---- */
-            .hero {
+            html:not([data-orasage-pc-nav]) .hero {
                 padding: 88px 0 36px;
                 min-height: auto;
             }
 
-            .hero-issue {
+            html:not([data-orasage-pc-nav]) .hero-issue {
                 top: 72px;
                 left: 20px;
                 font-size: 9px;
@@ -1837,12 +1837,12 @@ export const REPORT_PAGE_CSS = `
                 opacity: 0.7;
             }
 
-            .hero-issue::before {
+            html:not([data-orasage-pc-nav]) .hero-issue::before {
                 width: 20px;
                 margin-right: 8px;
             }
 
-            .hero-headline {
+            html:not([data-orasage-pc-nav]) .hero-headline {
                 font-size: 30px;
                 line-height: 1.15;
                 margin-bottom: 16px;
@@ -1850,53 +1850,53 @@ export const REPORT_PAGE_CSS = `
                 text-wrap: pretty;
             }
 
-            .hero-subhead {
+            html:not([data-orasage-pc-nav]) .hero-subhead {
                 font-size: 16px;
                 margin-bottom: 28px;
                 line-height: 1.45;
             }
 
-            .hero-person-row {
+            html:not([data-orasage-pc-nav]) .hero-person-row {
                 margin-bottom: 28px;
                 font-size: 12px;
                 line-height: 1.55;
                 gap: 2px 6px;
             }
 
-            .hero-decoration {
+            html:not([data-orasage-pc-nav]) .hero-decoration {
                 width: 220px;
                 height: 220px;
                 right: -110px;
                 opacity: 0.04;
             }
 
-            .scroll-indicator {
+            html:not([data-orasage-pc-nav]) .scroll-indicator {
                 display: none;
             }
 
             /* ---- TOC: tappable, no chrome ---- */
-            .toc {
+            html:not([data-orasage-pc-nav]) .toc {
                 top: 52px;
                 padding: 10px 0;
             }
 
-            .toc-list {
+            html:not([data-orasage-pc-nav]) .toc-list {
                 gap: 8px;
                 padding: 0 12px;
                 scrollbar-width: none;
                 -ms-overflow-style: none;
             }
 
-            .toc-list::-webkit-scrollbar {
+            html:not([data-orasage-pc-nav]) .toc-list::-webkit-scrollbar {
                 display: none;
                 height: 0;
             }
 
-            .toc-item .toc-num {
+            html:not([data-orasage-pc-nav]) .toc-item .toc-num {
                 display: none;
             }
 
-            .toc-item a {
+            html:not([data-orasage-pc-nav]) .toc-item a {
                 font-size: 14px;
                 line-height: 1.2;
                 padding: 10px 12px;
@@ -1906,37 +1906,37 @@ export const REPORT_PAGE_CSS = `
             }
 
             .toc-item.active a,
-            .toc-item:hover a {
+            html:not([data-orasage-pc-nav]) .toc-item:hover a {
                 border-color: var(--terracotta);
                 color: var(--terracotta);
             }
 
-            .toc-item.active::after {
+            html:not([data-orasage-pc-nav]) .toc-item.active::after {
                 display: none;
             }
 
             /* ---- Sections: content over decoration ---- */
-            main {
+            html:not([data-orasage-pc-nav]) main {
                 padding-bottom: 96px;
             }
 
-            .section {
+            html:not([data-orasage-pc-nav]) .section {
                 padding: 56px 0;
             }
 
-            .section-header {
+            html:not([data-orasage-pc-nav]) .section-header {
                 margin-bottom: 28px;
                 padding-left: 20px;
                 padding-right: 20px;
             }
 
-            .section-number {
+            html:not([data-orasage-pc-nav]) .section-number {
                 font-size: 40px;
                 opacity: 0.08;
                 letter-spacing: 0.02em;
             }
 
-            .section-title {
+            html:not([data-orasage-pc-nav]) .section-title {
                 font-size: 24px;
                 line-height: 1.25;
                 text-wrap: pretty;
@@ -1944,47 +1944,47 @@ export const REPORT_PAGE_CSS = `
                 overflow-wrap: break-word;
             }
 
-            .section-subtitle {
+            html:not([data-orasage-pc-nav]) .section-subtitle {
                 font-size: 14px;
                 line-height: 1.55;
             }
 
             /* Drop-caps: stop crushing the text column */
-            .core-insight-body {
+            html:not([data-orasage-pc-nav]) .core-insight-body {
                 columns: 1;
             }
 
             .core-insight-body p,
             .personality-text p,
-            .section-body p {
+            html:not([data-orasage-pc-nav]) .section-body p {
                 text-align: left;
                 word-break: keep-all;
                 overflow-wrap: break-word;
             }
 
             .core-insight-body p:first-of-type::first-letter,
-            .personality-text p:first-of-type::first-letter {
+            html:not([data-orasage-pc-nav]) .personality-text p:first-of-type::first-letter {
                 font-size: 40px;
                 line-height: 0.95;
                 padding: 4px 8px 0 0;
             }
 
-            .pull-quote-text {
+            html:not([data-orasage-pc-nav]) .pull-quote-text {
                 font-size: 22px;
                 line-height: 1.4;
                 word-break: keep-all;
             }
 
-            .key-takeaway {
+            html:not([data-orasage-pc-nav]) .key-takeaway {
                 margin-top: 36px;
             }
 
-            .key-takeaway-box {
+            html:not([data-orasage-pc-nav]) .key-takeaway-box {
                 padding: 20px;
             }
 
             /* ---- Four pillars ---- */
-            .mingpan-board {
+            html:not([data-orasage-pc-nav]) .mingpan-board {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 12px;
                 width: 100%;
@@ -1992,89 +1992,89 @@ export const REPORT_PAGE_CSS = `
                 overflow: hidden;
             }
 
-            .mp-pillar {
+            html:not([data-orasage-pc-nav]) .mp-pillar {
                 min-width: 0;
                 padding: 20px 12px 16px;
             }
 
-            .mp-gan {
+            html:not([data-orasage-pc-nav]) .mp-gan {
                 font-size: 34px;
             }
 
-            .mp-zhi {
+            html:not([data-orasage-pc-nav]) .mp-zhi {
                 font-size: 24px;
             }
 
             /* ---- Five elements ---- */
-            .elements-grid {
+            html:not([data-orasage-pc-nav]) .elements-grid {
                 grid-template-columns: 1fr;
                 gap: 36px;
             }
 
-            .elements-donut {
+            html:not([data-orasage-pc-nav]) .elements-donut {
                 width: 200px;
                 height: 200px;
                 margin: 0 auto;
             }
 
-            .donut-inner {
+            html:not([data-orasage-pc-nav]) .donut-inner {
                 width: 132px;
                 height: 132px;
             }
 
-            .wx-radar-wrap {
+            html:not([data-orasage-pc-nav]) .wx-radar-wrap {
                 max-width: 280px;
                 margin: 0 auto;
             }
 
-            .wx-radar {
+            html:not([data-orasage-pc-nav]) .wx-radar {
                 width: 100%;
                 height: auto;
             }
 
-            .balance-section {
+            html:not([data-orasage-pc-nav]) .balance-section {
                 grid-template-columns: 1fr;
                 gap: 28px;
                 text-align: center;
             }
 
-            .personality-grid {
+            html:not([data-orasage-pc-nav]) .personality-grid {
                 grid-template-columns: 1fr;
                 gap: 36px;
             }
 
             .trait-cards-grid,
-            .talent-cards {
+            html:not([data-orasage-pc-nav]) .talent-cards {
                 grid-template-columns: 1fr;
             }
 
-            .caution-box {
+            html:not([data-orasage-pc-nav]) .caution-box {
                 padding: 28px 20px 20px;
             }
 
-            .caution-box::before {
+            html:not([data-orasage-pc-nav]) .caution-box::before {
                 left: 50%;
                 transform: translateX(-50%);
             }
 
             .caution-box-title,
-            .caution-box-desc {
+            html:not([data-orasage-pc-nav]) .caution-box-desc {
                 padding-left: 0;
                 text-align: center;
             }
 
-            .caution-box-title {
+            html:not([data-orasage-pc-nav]) .caution-box-title {
                 margin-top: 16px;
             }
 
             /* ---- Weekly: keep Chinese phrases intact ---- */
-            .weekly-timeline {
+            html:not([data-orasage-pc-nav]) .weekly-timeline {
                 grid-template-columns: 1fr;
                 gap: 1px;
             }
 
             /* 4 children: name, date, icon, suggestion → named areas */
-            .day-card {
+            html:not([data-orasage-pc-nav]) .day-card {
                 display: grid;
                 grid-template-columns: 52px 40px minmax(0, 1fr);
                 grid-template-rows: auto auto;
@@ -2088,7 +2088,7 @@ export const REPORT_PAGE_CSS = `
                 padding: 14px 16px 14px 14px;
             }
 
-            .day-date {
+            html:not([data-orasage-pc-nav]) .day-date {
                 grid-area: date;
                 margin-bottom: 0;
                 text-align: center;
@@ -2096,7 +2096,7 @@ export const REPORT_PAGE_CSS = `
                 line-height: 1.1;
             }
 
-            .day-name {
+            html:not([data-orasage-pc-nav]) .day-name {
                 grid-area: name;
                 font-size: 10px;
                 text-align: center;
@@ -2104,7 +2104,7 @@ export const REPORT_PAGE_CSS = `
                 letter-spacing: 0.08em;
             }
 
-            .day-icon {
+            html:not([data-orasage-pc-nav]) .day-icon {
                 grid-area: icon;
                 margin: 0;
                 width: 36px;
@@ -2113,7 +2113,7 @@ export const REPORT_PAGE_CSS = `
                 justify-self: center;
             }
 
-            .day-suggestion {
+            html:not([data-orasage-pc-nav]) .day-suggestion {
                 grid-area: suggestion;
                 font-size: 13px;
                 line-height: 1.45;
@@ -2123,16 +2123,16 @@ export const REPORT_PAGE_CSS = `
                 min-width: 0;
             }
 
-            .paywall-section {
+            html:not([data-orasage-pc-nav]) .paywall-section {
                 padding: 64px 0;
             }
 
-            .paywall-features {
+            html:not([data-orasage-pc-nav]) .paywall-features {
                 grid-template-columns: 1fr;
             }
 
             /* ---- FAB: compact round chip ---- */
-            .fab-share {
+            html:not([data-orasage-pc-nav]) .fab-share {
                 right: 14px;
                 bottom: 18px;
                 width: 48px;
@@ -2144,13 +2144,13 @@ export const REPORT_PAGE_CSS = `
                 box-shadow: 0 6px 18px rgba(201, 100, 66, 0.28);
             }
 
-            .footer {
+            html:not([data-orasage-pc-nav]) .footer {
                 padding: 48px 16px 112px;
             }
 
             .footer-note,
             .footer-copyright,
-            .footer-tagline {
+            html:not([data-orasage-pc-nav]) .footer-tagline {
                 max-width: 100%;
                 padding-left: 0;
                 padding-right: 0;
@@ -2159,7 +2159,7 @@ export const REPORT_PAGE_CSS = `
                 word-break: break-word;
             }
 
-            .footer-brand .brand-lockup {
+            html:not([data-orasage-pc-nav]) .footer-brand .brand-lockup {
                 justify-content: center;
                 align-items: center;
             }

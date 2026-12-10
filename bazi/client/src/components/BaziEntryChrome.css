@@ -11,6 +11,15 @@
   top: 0;
   z-index: 8;
 }
+
+html[data-orasage-pc-nav] .bazi-entry-chrome {
+  max-width: min(36rem, 92vw);
+}
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
+  .bazi-entry-chrome {
+    max-width: min(36rem, 92vw);
+  }
+}
 .bazi-entry-back {
   display: inline-flex;
   align-items: center;
