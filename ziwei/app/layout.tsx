@@ -74,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} data-theme="light" suppressHydrationWarning>
       <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <meta name="color-scheme" content="light" />
         <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
           {PC_NAV_BOOT_SCRIPT}

@@ -23,8 +23,13 @@
           } catch (e) {}
           if (!tablet) return;
           h.setAttribute('data-orasage-pc-nav', '1');
-          if (iw < 768 && sw >= 600) {
+          if (iw < 768) {
             var m = document.querySelector('meta[name="viewport"]');
+            if (!m) {
+              m = document.createElement('meta');
+              m.setAttribute('name', 'viewport');
+              document.head.insertBefore(m, document.head.firstChild);
+            }
             if (m && !m.getAttribute('data-orasage-pc-viewport')) {
               m.setAttribute('data-orasage-pc-viewport', '1');
               m.setAttribute('content', 'width=1024, initial-scale=1');
