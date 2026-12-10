@@ -1255,6 +1255,11 @@ function isTabletViewport(){
     return false;
   }catch(_){ return false; }
 }
+function isPcNavWeb(){
+  try{
+    return !!(document.documentElement&&document.documentElement.hasAttribute("data-orasage-pc-nav"));
+  }catch(_){ return false; }
+}
 /* 平板：罗盘占约 48% 视口高；表单列宽独立（--luopan-form-col）可更宽 */
 function dialMaxWidth(){
   if(isTabletViewport()){
@@ -1273,6 +1278,12 @@ function dialMaxWidth(){
     return Math.min(byW, byV, byStage);
   }
   const iw=Math.round(window.innerWidth||0);
+  const ih=Math.round(window.innerHeight||0);
+  /* Web tablet/PC：跟 CSS 解锁同门闩，横屏压矮以免首屏裁切 */
+  if(isPcNavWeb()||(iw>=600&&ih>=600)||iw>=768){
+    if(ih>0&&ih<=900&&iw>ih) return Math.min(420, Math.max(280, Math.floor(ih*0.48)));
+    return Math.min(560, Math.max(418, Math.round(iw*0.72)));
+  }
   if(iw>0&&iw<=400) return 374;
   return 418;
 }

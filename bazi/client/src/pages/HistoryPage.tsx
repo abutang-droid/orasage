@@ -99,7 +99,10 @@ export default function HistoryPage() {
 
   return (
     <div className="min-h-screen w-full" style={{ background: BG_PAGE }}>
-      <div className="w-full mx-auto min-h-screen flex flex-col" style={{ maxWidth: "430px" }}>
+      <div
+        className="w-full mx-auto min-h-screen flex flex-col"
+        style={{ maxWidth: "min(40rem, 92vw)" }}
+      >
         {/* 顶部导航 */}
         <div
           className="flex items-center justify-between px-5 py-3.5 sticky top-0 z-10"

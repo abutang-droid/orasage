@@ -13,6 +13,22 @@
   --ziwei-placeholder: var(--os-color-mono-gray-mid);
 }
 
+/* 平板/PC 浏览器：与顶栏同门闩，拉开手机栏宽 */
+html[data-orasage-pc-nav] .ziwei-chart-page {
+  max-width: min(40rem, 92vw);
+}
+html[data-orasage-pc-nav] .ziwei-birth-form-row--datetime {
+  flex-wrap: wrap;
+}
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
+  .ziwei-chart-page {
+    max-width: min(40rem, 92vw);
+  }
+  .ziwei-birth-form-row--datetime {
+    flex-wrap: wrap;
+  }
+}
+
 /* ── Hero ── */
 .ziwei-hero {
   position: relative;

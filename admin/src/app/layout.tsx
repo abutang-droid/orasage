@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import { AdminPlatformShell } from '@/components/AdminPlatformShell';
 import { buildOrasageMetadata } from '@/lib/orasage-seo';
 import { getAdminUser } from '@/lib/auth';
+import { PC_NAV_BOOT_SCRIPT } from '@/lib/orasage-app-shell/pc-nav';
+import { PcNavBoot } from '@/lib/orasage-app-shell/PcNavBoot';
 
 export const metadata: Metadata = {
   ...buildOrasageMetadata({
@@ -19,11 +22,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="zh-CN" data-theme="light">
+      <head>
+        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
+          {PC_NAV_BOOT_SCRIPT}
+        </Script>
+      </head>
       <body
         className="orasage-app-shell"
         data-theme="light"
         style={{ background: 'var(--orasage-background, #faf9f5)', color: 'var(--orasage-primary, #3d3929)' }}
       >
+        <PcNavBoot />
         <AdminPlatformShell showSidebar={!!admin} staffUser={admin ?? undefined}>{children}</AdminPlatformShell>
       </body>
     </html>
