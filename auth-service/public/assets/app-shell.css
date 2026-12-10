@@ -615,19 +615,41 @@
     align-items: center;
   }
 
-  /* 八字平板沉浸：隐藏顶部导航与页脚，去掉壳层边距白边 */
-  .orasage-app-shell[data-app="bazi"] .orasage-tablet-rail,
-  .orasage-app-shell[data-app="bazi"] .orasage-site-topnav,
-  .orasage-app-shell[data-app="bazi"] .orasage-portal-footer {
-    display: none !important;
-  }
-  .orasage-app-shell[data-app="bazi"] .orasage-app-main {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
+  /* 八字沉浸式仅 APK/显式 immersive — 勿在「平板 MQ」里藏顶栏，否则 1024×1280 浏览器无 PC 导航 */
   .orasage-app-shell[data-app="bazi"] {
     min-height: 100vh;
     min-height: 100dvh;
+  }
+}
+
+/*
+ * ≥1024（含 1024×1280 竖屏平板浏览器）：与 PC 一致用顶栏。
+ * 覆盖上方 coarse 指针轨；原生 APK 壳仍隐藏 web 轨（见上）。
+ */
+@media (min-width: 1024px) {
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) {
+    --shell-rail-w: 0px;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-tablet-rail {
+    display: none !important;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) body {
+    padding-inline-start: 0 !important;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-menu--desktop {
+    display: flex !important;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-mobile-actions {
+    display: none !important;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-brand {
+    display: flex;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-site-topnav-inner {
+    justify-content: space-between;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell) .orasage-tablet-only {
+    display: none !important;
   }
 }
 

@@ -64,18 +64,20 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-footer-panel/);
   });
 
-  it("adapts web homepage to tablet resolutions including 1024×1280", () => {
+  it("keeps web tablet browsers on PC layout; immersive is native-shell only", () => {
     const detect = fs.readFileSync(
       path.resolve(here, "../client/src/lib/baziTabletDetect.ts"),
       "utf8",
     );
-    expect(detect).toMatch(/1366/);
-    expect(detect).toMatch(/any-pointer:coarse/);
-    expect(detect).toContain("isBaziTabletLayoutSize");
-    expect(engine).toMatch(/1366/);
+    expect(detect).toContain("isNativeTabletShell");
+    expect(detect).toContain("shouldUseBaziTabletImmersive");
+    expect(detect).not.toMatch(/1366/);
+    expect(engine).not.toMatch(/1366/);
     expect(engine).toMatch(/luopan-tablet-immersive/);
-    expect(css).toMatch(/max-width:\s*1366px/);
+    expect(engine).toMatch(/data-orasage-tablet-shell/);
+    expect(css).not.toMatch(/max-width:\s*1366px/);
     expect(css).toMatch(/\.luopan-root\.luopan-tablet-immersive/);
+    expect(css).toMatch(/data-orasage-tablet-shell/);
   });
 
   it("keeps text inputs with flanking ± steppers for date/time", () => {

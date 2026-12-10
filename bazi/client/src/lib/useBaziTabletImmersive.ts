@@ -1,26 +1,34 @@
 import { useEffect, useState } from 'react';
-import { BAZI_TABLET_MQ, matchBaziTabletMq } from '@/lib/baziTabletDetect';
+import {
+  BAZI_TABLET_MQ,
+  isNativeTabletShell,
+  shouldUseBaziTabletImmersive,
+} from '@/lib/baziTabletDetect';
 
 export { BAZI_TABLET_MQ } from '@/lib/baziTabletDetect';
 
 const SCROLL_ALLOW =
   '.dial, input, textarea, select, button, a, .luopan-city-dropdown, [data-allow-scroll]';
 
-function useTabletMq(): boolean {
+function useNativeShellFlag(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const apply = () => setOn(matchBaziTabletMq());
+    const apply = () => setOn(isNativeTabletShell());
     apply();
-    const mq = window.matchMedia(BAZI_TABLET_MQ);
-    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', apply);
-    else mq.addListener(apply);
+    /* Shell attrs are set by APK inject; also watch resize in case of late inject. */
     window.addEventListener('resize', apply);
-    window.addEventListener('orientationchange', apply);
+    const mo = typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(apply)
+      : null;
+    if (mo) {
+      mo.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-orasage-tablet-shell', 'class'],
+      });
+    }
     return () => {
-      if (typeof mq.removeEventListener === 'function') mq.removeEventListener('change', apply);
-      else mq.removeListener(apply);
       window.removeEventListener('resize', apply);
-      window.removeEventListener('orientationchange', apply);
+      mo?.disconnect();
     };
   }, []);
   return on;
@@ -28,10 +36,11 @@ function useTabletMq(): boolean {
 
 /**
  * Tablet viewport detect only — no scroll lock.
- * Use on SPA sub-pages (/classic, /history) so chrome can adapt without freezing scroll.
+ * Web tablet browsers return false so classic/history keep PC topnav.
+ * APK shell returns true (chrome may still be stripped by shell CSS).
  */
 export function useIsBaziTablet(): boolean {
-  const on = useTabletMq();
+  const on = useNativeShellFlag();
   useEffect(() => {
     if (!on) {
       document.documentElement.removeAttribute('data-orasage-bazi-tablet');
@@ -46,12 +55,11 @@ export function useIsBaziTablet(): boolean {
 }
 
 /**
- * Luopan web/tablet homepage immersive mode: marks
- * `html[data-orasage-bazi-immersive]` and locks rubber-band / edge panning.
- * Must NOT run on report / classic / history pages.
+ * Luopan immersive mode: **native shell only**.
+ * Web / 1024×1280 browsers stay on PC layout (no data-orasage-bazi-immersive).
  */
 export function useBaziTabletImmersive(): boolean {
-  const on = useTabletMq();
+  const on = useNativeShellFlag() && shouldUseBaziTabletImmersive();
 
   useEffect(() => {
     if (!on) {

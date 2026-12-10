@@ -1217,6 +1217,7 @@ syncL();
    #dialSvg height:100% 也会 used height=0，只剩中心印。
    主路径：始终按容器可用宽写回正方形显式像素（CSS aspect-ratio 只是现代增强）。 */
 function isTabletViewport(){
+  /* Immersive dial sizing / IME: native APK shell only. Web tablet = PC layout. */
   try{
     const html=document.documentElement;
     if(html&&(
@@ -1226,14 +1227,6 @@ function isTabletViewport(){
     )) return true;
     const root=$(".luopan-root");
     if(root&&root.classList.contains("luopan-tablet-immersive")) return true;
-    const w=Math.round(window.innerWidth||0), h=Math.round(window.innerHeight||0);
-    if(w<600||h<600) return false;
-    if(window.matchMedia("(pointer:coarse)").matches) return true;
-    if(window.matchMedia("(any-pointer:coarse)").matches) return true;
-    if(w<=1023) return true;
-    /* web 平板常见分辨率：1024×1280 / 800×1280 / 1280×800 */
-    if(w>=768&&w<=1366&&h>=700) return true;
-    if(h>=768&&h<=1366&&w>=700&&Math.max(w,h)<=1600) return true;
     return false;
   }catch(_){ return false; }
 }

@@ -2250,4 +2250,18 @@ button{font:inherit}
                 padding-right: 28px;
             }
         }
+        /* ≥1024（含 1024×1280 平板浏览器）：与 PC 报告边距一致 */
+        @media (min-width:1024px) {
+            .container,
+            .hero-content,
+            .section-header,
+            .section-body,
+            .core-insight-body,
+            .paywall-content,
+            .footer-content,
+            .kw-row {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
 `.trim();

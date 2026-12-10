@@ -61,6 +61,14 @@
   }
 }
 
+/* 1024×1280 平板浏览器：与 PC 同宽阅读栏（居中 480），保证壳层顶栏可见 */
+@media (min-width: 1024px) {
+  .bazi-report-vibe {
+    margin: 0.5rem auto 2rem;
+    max-width: 480px;
+  }
+}
+
 .bazi-report-vibe .vr-display {
   font-family: var(--vibe-font-display);
 }
