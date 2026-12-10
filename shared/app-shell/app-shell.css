@@ -653,10 +653,13 @@ html[data-orasage-bazi-tablet]:not([data-orasage-bazi-immersive]) .orasage-porta
   display: none !important;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
   .orasage-page-toolbar--subpage {
     display: none !important;
   }
+}
+html[data-orasage-pc-nav] .orasage-page-toolbar--subpage {
+  display: none !important;
 }
 
 .orasage-page-toolbar--subpage {

@@ -56,9 +56,14 @@ export function applyPcNavMode(): boolean {
   if (on) {
     html.setAttribute(PC_NAV_ATTR, '1');
     /* Narrow CSS viewport on a tablet-class screen → force desktop layout width. */
-    if (Math.round(window.innerWidth || 0) < 768 && isTabletLikeScreen()) {
-      const meta = document.querySelector('meta[name="viewport"]');
-      if (meta && !meta.getAttribute('data-orasage-pc-viewport')) {
+    if (Math.round(window.innerWidth || 0) < 768) {
+      let meta = document.querySelector('meta[name="viewport"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'viewport');
+        document.head.insertBefore(meta, document.head.firstChild);
+      }
+      if (!meta.getAttribute('data-orasage-pc-viewport')) {
         meta.setAttribute('data-orasage-pc-viewport', '1');
         meta.setAttribute('content', 'width=1024, initial-scale=1');
       }
@@ -70,4 +75,4 @@ export function applyPcNavMode(): boolean {
 }
 
 /** Inline boot snippet for <head> (FOUC + early viewport widen). Keep in sync with applyPcNavMode. */
-export const PC_NAV_BOOT_SCRIPT = `(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1");if(iw<768&&sw>=600){var m=document.querySelector('meta[name="viewport"]');if(m&&!m.getAttribute("data-orasage-pc-viewport")){m.setAttribute("data-orasage-pc-viewport","1");m.setAttribute("content","width=1024, initial-scale=1")}}}catch(e){}})();`;
+export const PC_NAV_BOOT_SCRIPT = `(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1");if(iw<768){var m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement("meta");m.setAttribute("name","viewport");document.head.insertBefore(m,document.head.firstChild)}if(m&&!m.getAttribute("data-orasage-pc-viewport")){m.setAttribute("data-orasage-pc-viewport","1");m.setAttribute("content","width=1024, initial-scale=1")}}}catch(e){}})();`;
