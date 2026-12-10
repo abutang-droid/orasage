@@ -335,12 +335,15 @@ html[data-orasage-bazi-immersive] .luopan-root .act{
 html[data-orasage-tablet-shell] .luopan-root .readout,
 html.orasage-native-shell .luopan-root .readout,
 html[data-orasage-bazi-immersive] .luopan-root .readout{
+  display:grid !important;
+  grid-template-columns:repeat(5, minmax(0, 1fr)) !important;
   width:100% !important;
   max-width:100% !important;
   min-width:0 !important;
   gap:6px !important;
   overflow:hidden !important;
   transform:none !important;
+  margin-left:0 !important;
 }
 html[data-orasage-tablet-shell] .luopan-root .mini,
 html.orasage-native-shell .luopan-root .mini,
@@ -492,7 +495,10 @@ html.luopan-ime-open .luopan-root #dialScreen{
 html.luopan-ime-open.luopan-ime-place .luopan-root .dial-stage,
 html.luopan-ime-place[data-orasage-bazi-immersive] .luopan-root .dial-stage,
 html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .dial-stage,
-html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage{
+html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage,
+html.luopan-ime-open.luopan-ime-date .luopan-root .dial-stage,
+html[data-orasage-bazi-immersive].luopan-ime-date .luopan-root .dial-stage,
+html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .dial-stage{
   display:none !important;
   visibility:hidden !important;
   flex:0 0 0 !important;
@@ -506,7 +512,10 @@ html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .dial-stage{
 }
 html.luopan-ime-open.luopan-ime-place .luopan-root .luopan-footer-panel,
 html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .luopan-footer-panel,
-html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel{
+html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-panel,
+html.luopan-ime-open.luopan-ime-date .luopan-root .luopan-footer-panel,
+html[data-orasage-bazi-immersive].luopan-ime-date .luopan-root .luopan-footer-panel,
+html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .luopan-footer-panel{
   flex:1 1 auto !important;
   flex-basis:auto !important;
   height:100% !important;
@@ -518,6 +527,33 @@ html[data-orasage-tablet-shell].luopan-ime-place .luopan-root .luopan-footer-pan
   overflow-x:hidden !important;
   overflow-y:auto !important;
   -webkit-overflow-scrolling:touch;
+}
+/* 日期键盘期：五列网格锁死，禁止 scale / translate 变形 */
+html.luopan-ime-open.luopan-ime-date .luopan-root .readout-fit,
+html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .readout-fit,
+html[data-orasage-bazi-immersive].luopan-ime-date .luopan-root .readout-fit{
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  transform:none !important;
+}
+html.luopan-ime-open.luopan-ime-date .luopan-root .readout,
+html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .readout,
+html[data-orasage-bazi-immersive].luopan-ime-date .luopan-root .readout{
+  display:grid !important;
+  grid-template-columns:repeat(5, minmax(0, 1fr)) !important;
+  width:100% !important;
+  max-width:100% !important;
+  transform:none !important;
+  margin-left:0 !important;
+  overflow:hidden !important;
+}
+html.luopan-ime-open.luopan-ime-date .luopan-root .ro .val-input,
+html[data-orasage-tablet-shell].luopan-ime-date .luopan-root .ro .val-input,
+html[data-orasage-bazi-immersive].luopan-ime-date .luopan-root .ro .val-input{
+  font-size:16px !important;
+  transform:none !important;
+  box-shadow:inset 0 0 0 1.5px var(--zhu) !important;
 }
 html.luopan-ime-open.luopan-ime-place .luopan-root .hint,
 html.luopan-ime-open.luopan-ime-place .luopan-root .place-hint,
@@ -543,12 +579,15 @@ html[data-orasage-bazi-immersive].luopan-ime-place .luopan-root .luopan-city-dro
   box-sizing:border-box !important;
 }
 .luopan-root.luopan-tablet-immersive .readout{
+  display:grid !important;
+  grid-template-columns:repeat(5, minmax(0, 1fr)) !important;
   width:100% !important;
   max-width:100% !important;
   min-width:0 !important;
   gap:6px !important;
   overflow:hidden !important;
   transform:none !important;
+  margin-left:0 !important;
 }
 .luopan-root.luopan-tablet-immersive .mini{
   width:26px !important;

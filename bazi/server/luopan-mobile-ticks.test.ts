@@ -116,6 +116,14 @@ describe("luopan mobile tick invariants", () => {
     expect(css).toMatch(/luopan-ime-place.*\.dial-stage|html\.luopan-ime-open\.luopan-ime-place/);
   });
 
+  it("keeps date readout columns stable under IME (no whole-row deform)", () => {
+    expect(engine).toContain("function isDateInput");
+    expect(engine).toContain("luopan-ime-date");
+    expect(css).toMatch(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+    expect(css).toMatch(/luopan-ime-date/);
+    expect(css).toMatch(/luopan-ime-date[\s\S]*?\.dial-stage|html\.luopan-ime-open\.luopan-ime-date/);
+  });
+
   it("centers OraSage logo in the seal filling the inner circle", () => {
     const markup = fs.readFileSync(path.join(root, "markup.html"), "utf8");
     expect(markup).toMatch(/seal-logo/);

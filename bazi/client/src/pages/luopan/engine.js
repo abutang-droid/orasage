@@ -642,6 +642,15 @@ function isPlaceInput(el){
     el.id==="luopan-name"
   );
 }
+function isDateInput(el){
+  if(!el || !el.closest) return false;
+  return !!(
+    el.classList.contains("val-input") ||
+    el.closest("#readout") ||
+    el.closest("#readoutFit") ||
+    el.closest(".readout")
+  );
+}
 function visibleViewportHeight(){
   const appH=layoutHeight();
   const vv=window.visualViewport;
@@ -675,7 +684,16 @@ function clearImeShift(){
   try{
     document.documentElement.classList.remove("luopan-ime-open");
     document.documentElement.classList.remove("luopan-ime-place");
+    document.documentElement.classList.remove("luopan-ime-date");
     document.documentElement.style.removeProperty("--luopan-vv-h");
+  }catch(_){}
+  /* 清除日期行临时锁高，避免失焦后残留 */
+  try{
+    const row=$("#readout");
+    if(row){
+      row.style.height="";
+      row.style.minHeight="";
+    }
   }catch(_){}
 }
 function applyImeShift(){
@@ -693,12 +711,14 @@ function applyImeShift(){
   imeOpen=true;
   pinScrollTop();
   const place=isPlaceInput(imeFocusEl);
+  const date= !place && isDateInput(imeFocusEl);
   try{
     document.documentElement.classList.add("luopan-ime-open");
     document.documentElement.classList.toggle("luopan-ime-place", place);
+    document.documentElement.classList.toggle("luopan-ime-date", date);
     document.documentElement.style.setProperty("--luopan-vv-h", vvH+"px");
   }catch(_){}
-  /* 姓名/城市：根高度跟可视区，收起罗盘，表单独占一屏——禁止 translate 撑破 */
+  /* 姓名/城市/日期：根高度跟可视区，收起罗盘，表单独占一屏——禁止 translate 把日期行挤扁变形 */
   const rootEl=$(".luopan-root");
   if(rootEl&&rootEl.style){
     rootEl.style.height=vvH+"px";
@@ -709,16 +729,21 @@ function applyImeShift(){
     screen.style.transition="";
     screen.style.transform="";
   }
-  if(!place){
-    /* 日期数字框：仅小幅上移，仍夹在可视一屏内 */
-    const el=imeFocusEl;
-    const pad=16;
-    const rect=el.getBoundingClientRect();
-    const need=Math.max(0, Math.round(rect.bottom - (vvH - pad)));
-    if(screen && need>0){
-      screen.style.transition="transform .16s ease-out";
-      screen.style.transform="translateY("+(-Math.min(need, Math.floor(vvH*0.35)))+"px)";
+  if(date){
+    /* 锁定日期行像素高度，键盘期数字增减不改行高、不触发 scale */
+    const row=$("#readout");
+    if(row){
+      const h=Math.round(row.getBoundingClientRect().height||0);
+      if(h>0){
+        row.style.height=h+"px";
+        row.style.minHeight=h+"px";
+      }
+      row.style.transform="none";
+      row.style.marginLeft="0";
+      row.style.width="100%";
+      row.style.maxWidth="100%";
     }
+    fitReadout(true);
   }
 }
 function scheduleImeShift(){
