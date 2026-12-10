@@ -3,6 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <script>
+      (function () {
+        try {
+          var h = document.documentElement;
+          if (h.hasAttribute('data-orasage-tablet-shell') || h.classList.contains('orasage-native-shell')) return;
+          var sw = Math.min(screen.width || 0, screen.height || 0),
+            lw = Math.max(screen.width || 0, screen.height || 0),
+            iw = window.innerWidth || 0,
+            ih = window.innerHeight || 0,
+            short = Math.min(iw, ih),
+            long = Math.max(iw, ih);
+          var tablet = (sw >= 600 && lw >= 900) || (short >= 600 && long >= 900) || iw >= 768;
+          try {
+            tablet =
+              tablet ||
+              window.matchMedia('(min-width:600px) and (min-height:600px)').matches ||
+              window.matchMedia('(min-width:768px)').matches;
+          } catch (e) {}
+          if (!tablet) return;
+          h.setAttribute('data-orasage-pc-nav', '1');
+          if (iw < 768 && sw >= 600) {
+            var m = document.querySelector('meta[name="viewport"]');
+            if (m && !m.getAttribute('data-orasage-pc-viewport')) {
+              m.setAttribute('data-orasage-pc-viewport', '1');
+              m.setAttribute('content', 'width=1024, initial-scale=1');
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>八字排盘 · 五行自我探索 | OraSage</title>
     <meta name="description" content="OraSage 八字排盘 — 以五行结构作自我探索与文化参考，不构成专业建议。" />
     <meta name="keywords" content="OraSage, 八字, 排盘, BaZi, 命盘, 五行, 自我探索" />

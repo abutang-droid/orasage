@@ -12,7 +12,10 @@ import { PlausibleScript } from '@orasage/analytics/react';
 import { LiveChatWidget } from '@/components/LiveChatWidget';
 import { ORASAGE_URLS, orasageOpenGraph, orasageTwitter } from '@/lib/orasage-seo';
 import { buildHreflangAlternates } from '@/lib/seo';
+import { PcNavBoot } from '@/lib/orasage-app-shell/PcNavBoot';
+import { PC_NAV_BOOT_SCRIPT } from '@/lib/orasage-app-shell/pc-nav';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import './globals.css';
 
 type Props = {
@@ -84,9 +87,13 @@ export default async function LocaleLayout({ children, params }: Props) {
         <link rel="preconnect" href="https://cms.orasage.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cms.orasage.com" />
         <link rel="preconnect" href="https://admin.orasage.com" crossOrigin="anonymous" />
+        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
+          {PC_NAV_BOOT_SCRIPT}
+        </Script>
       </head>
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>
+          <PcNavBoot />
           <Suspense fallback={null}>
             <ChannelAttribution />
           </Suspense>

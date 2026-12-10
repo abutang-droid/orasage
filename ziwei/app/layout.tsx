@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { cookies, headers } from 'next/headers';
+import Script from 'next/script';
 import './globals.css';
 import { LocaleProvider, type Locale } from '@/lib/i18n';
 import { CityProviderShell } from '@/components/CityProviderShell';
 import { OraSageAppShell } from '@/components/OraSageAppShell';
 import { ChannelAttribution } from '@/components/ChannelAttribution';
 import { ORASAGE_URLS } from '@/lib/orasage-seo';
+import { PC_NAV_BOOT_SCRIPT } from '@/lib/orasage-app-shell/pc-nav';
 import { CORE_LOCALES, detectLocale, localeFromReferrerUrl, LOCALE_COOKIE, LOCALE_OVERRIDE_COOKIE } from '@orasage/i18n';
 
 const PAGE_TITLE = '紫微斗数排盘';
@@ -73,6 +75,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light" />
+        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
+          {PC_NAV_BOOT_SCRIPT}
+        </Script>
       </head>
       <body className="min-h-screen" style={{ background: 'var(--bg-0)', color: 'var(--tx-1)' }}>
         <LocaleProvider initialLocale={locale}>

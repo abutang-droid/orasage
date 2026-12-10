@@ -6,6 +6,7 @@ import { Button } from '@orasage/ui/button';
 import { appBrandLabel, shouldShowAppShellPageBack, type AppId } from './config';
 import { SiteTopNav } from './SiteTopNav';
 import { pickLabel, SHELL_LABELS } from './labels';
+import { PcNavBoot } from './PcNavBoot';
 import './app-shell.css';
 
 export type LocaleOption = { code: string; label: string };
@@ -54,6 +55,7 @@ export function AppShell({
 
   return (
     <div className="orasage-app-shell orasage-grain" data-theme={theme} data-app={appId}>
+      <PcNavBoot />
       {showSiteTopNav && (
         <SiteTopNav
           locale={locale}
