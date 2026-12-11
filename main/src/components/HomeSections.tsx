@@ -154,7 +154,7 @@ export function ToolCards() {
   return (
     <section id="tools" className="home-section">
       <ModuleTitle>{t('title')}</ModuleTitle>
-      <div className="home-tool-grid flex flex-col gap-3 sm:gap-4 md:grid md:grid-cols-3 md:gap-4">
+      <div className="home-tool-grid flex flex-col gap-3 sm:gap-4 md:grid md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {toolKeys.map((key, index) => {
           const Icon = toolIcons[key];
           return (
@@ -250,7 +250,7 @@ export function ShopSection({ catalog }: { catalog: HomepageCatalog }) {
         </a>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:gap-4">
+      <div className="home-product-grid grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 lg:gap-5">
         {visible.map((item) => (
           <a
             key={item.sku}
@@ -266,7 +266,7 @@ export function ShopSection({ catalog }: { catalog: HomepageCatalog }) {
                   src={item.imageUrl}
                   alt={item.name}
                   fill
-                  sizes="(max-width: 640px) 50vw, 33vw"
+                  sizes="(max-width: 1023px) 50vw, 33vw"
                   className="home-product-image"
                 />
               </div>

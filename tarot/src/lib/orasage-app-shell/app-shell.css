@@ -254,9 +254,46 @@
   display: none;
   align-items: center;
   justify-content: flex-end;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 20px;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.orasage-site-topnav-menu--desktop::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+
+/* 平板 / 窄桌面：压紧间距，避免语言/购物车掉到第二行 */
+@media (max-width: 1099px) {
+  .orasage-site-topnav-inner {
+    gap: 12px;
+  }
+
+  .orasage-site-topnav-menu--desktop {
+    gap: 10px;
+  }
+
+  .orasage-site-topnav-link {
+    font-size: 13px;
+    min-height: 40px;
+  }
+
+  .orasage-site-topnav-icon {
+    min-width: 36px;
+  }
+
+  .orasage-app-lang .orasage-app-lang-btn {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
 }
 
 .orasage-site-topnav-mobile-actions {
@@ -457,7 +494,7 @@
 /*
  * PC / 平板浏览器水平顶栏：
  * - 宽度 ≥768，或短边 ≥600（常见 Android 平板 CSS 宽 600–767）
- * - 或 html[data-orasage-pc-nav]（JS 按 screen 尺寸写入，并可能把 viewport 拉到 1024）
+ * - 或 html[data-orasage-pc-nav]（JS 按 screen 识别平板；不改写 viewport）
  * 原生 APK 壳排除；左侧轨已退役。
  */
 @media (min-width: 768px), (min-width: 600px) and (min-height: 600px) {
