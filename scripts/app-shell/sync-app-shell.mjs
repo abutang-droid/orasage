@@ -34,6 +34,7 @@ const TS_FILES = [
   'primary-nav.ts',
   'top-nav-html.ts',
   'tablet-rail-html.ts',
+  'legacy-builtins.ts',
   'legacy-flex-gap.ts',
   'pc-nav.ts',
   'PcNavBoot.tsx',
@@ -120,7 +121,7 @@ function assertMobileNavPanelOpaque() {
     process.exit(1);
   }
   const pcNav = read(path.join(SOURCE_DIR, 'pc-nav.ts')) || '';
-  if (!pcNav.includes('applyPcNavMode') || !pcNav.includes('LEGACY_FLEX_GAP_SCRIPT')) {
+  if (!pcNav.includes('applyPcNavMode') || !pcNav.includes('LEGACY_FLEX_GAP_SCRIPT') || !pcNav.includes('LEGACY_BUILTINS_SCRIPT')) {
     console.error('[app-shell] pc-nav.ts must export applyPcNavMode and prepend the Chrome 83 flex-gap polyfill');
     process.exit(1);
   }

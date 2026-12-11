@@ -8,6 +8,7 @@ import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 import postcssChrome83 from "../shared/build/postcss-chrome83.cjs";
 import postcssChrome83Post from "../shared/build/postcss-chrome83-post.cjs";
+import { LEGACY_BUILTINS_SCRIPT } from "./client/src/lib/orasage-app-shell/legacy-builtins";
 import { LEGACY_FLEX_GAP_SCRIPT } from "./client/src/lib/orasage-app-shell/legacy-flex-gap";
 
 // =============================================================================
@@ -156,11 +157,11 @@ function vitePluginManusDebugCollector(): Plugin {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
-function legacyFlexGapPlugin(): Plugin {
+function legacyChrome83Plugin(): Plugin {
   return {
-    name: "orasage-legacy-flex-gap",
+    name: "orasage-legacy-chrome83",
     transformIndexHtml() {
-      return [{ tag: "script", children: LEGACY_FLEX_GAP_SCRIPT, injectTo: "head-prepend" }];
+      return [{ tag: "script", children: LEGACY_BUILTINS_SCRIPT + LEGACY_FLEX_GAP_SCRIPT, injectTo: "head-prepend" }];
     },
   };
 }
@@ -168,7 +169,7 @@ function legacyFlexGapPlugin(): Plugin {
 const plugins = [
   react(),
   tailwindcss(),
-  legacyFlexGapPlugin(),
+  legacyChrome83Plugin(),
   jsxLocPlugin(),
   vitePluginManusRuntime(),
   vitePluginManusDebugCollector(),
