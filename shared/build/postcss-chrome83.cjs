@@ -143,10 +143,22 @@ function postcssChrome83() {
         if (!/color-mix\(/i.test(decl.value)) return;
         const fallback = staticColorMixFallback(decl.value);
         if (!fallback) return;
-        const guard = decl.parent;
-        const guarded =
-          guard && guard.type === 'atrule' && guard.name === 'supports' && /color-mix/.test(guard.params);
-        const anchor = guarded ? guard : decl;
+        const isGuard = (n) => n && n.type === 'atrule' && n.name === 'supports' && /color-mix/.test(n.params);
+        const parent = decl.parent;
+
+        // Flattened: `.x{background:var(--c)} @supports(color-mix){ .x{background:color-mix(…)} }`
+        if (parent.type === 'rule' && isGuard(parent.parent)) {
+          for (let sib = parent.parent.prev(); sib; sib = sib.prev()) {
+            if (sib.type !== 'rule' || sib.selector !== parent.selector) continue;
+            let target = null;
+            sib.each((n) => { if (n.type === 'decl' && n.prop === decl.prop) target = n; });
+            if (target) { target.value = fallback; return; }
+          }
+          return;
+        }
+
+        // Nested: `.x{ background:var(--c); @supports(color-mix){ background:color-mix(…) } }`
+        const anchor = isGuard(parent) ? parent : decl;
         let prev = anchor.prev();
         while (prev && prev.type === 'comment') prev = prev.prev();
         if (prev && prev.type === 'decl' && prev.prop === decl.prop) {
