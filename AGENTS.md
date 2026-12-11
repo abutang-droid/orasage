@@ -132,6 +132,18 @@ units, and remote deploy scripts targeting a single production VPS.
   `bazi/server/luopan-mobile-ticks.test.ts` (source **and** built dist).
   Overlaying a `bazi/dist` built without this fix will re-break production;
   `deploy/bazi/deploy-bazi.sh` runs the same vitest after `pnpm run build`.
+- **Chrome 83 tablet browser (Android 11 ZC-356):** it drops every `@layer`
+ block, `:is/:where`, flex `gap`, `aspect-ratio`, `replaceAll`. All apps run
+ `shared/build/postcss-chrome83.cjs` → `postcss-preset-env` →
+ `postcss-chrome83-post.cjs` (Next `postcss.config.mjs`, bazi `vite.config.ts`
+ `css.postcss`), which adds a flattened copy behind
+ `@supports not selector(:where(a))` (Chrome 83–87 only) and leaves modern CSS
+ untouched. JS polyfills ride in `PC_NAV_BOOT_SCRIPT` — keep it a plain inline
+ `<script>` in `<head>`, not `next/script` (its runtime may never boot). Add an
+ `@supports not (aspect-ratio: 1 / 1)` fallback for new aspect-ratio frames.
+ Clear `.next` after editing the plugins (webpack cache ignores them). Verify
+ with a real Chromium 83 build (Linux snapshot, 83.0.4103.x), not modern-Chrome
+ emulation.
 - No repo-wide automated test suite. Per app: `npx tsc --noEmit` (auth-service,
   shop, admin) or `npm run build` (main, cms) are the main programmatic
   checks. There is no ESLint config committed for any app.

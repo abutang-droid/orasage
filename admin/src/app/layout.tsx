@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import './globals.css';
 import { AdminPlatformShell } from '@/components/AdminPlatformShell';
 import { buildOrasageMetadata } from '@/lib/orasage-seo';
@@ -21,11 +20,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const admin = await getAdminUser();
 
   return (
-    <html lang="zh-CN" data-theme="light">
+    <html lang="zh-CN" data-theme="light" suppressHydrationWarning>
       <head>
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
       </head>
       <body
         className="orasage-app-shell"
