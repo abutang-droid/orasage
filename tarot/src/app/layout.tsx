@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import Script from "next/script"
 import "./globals.css"
 import AppShell from "@/components/AppShell"
 import { ChannelAttribution } from "@/components/ChannelAttribution"
@@ -50,14 +49,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const htmlLang = localeFromTarotLang(lang)
 
   return (
-    <html lang={htmlLang}>
+    <html lang={htmlLang} suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#faf9f5" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>

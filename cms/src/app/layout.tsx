@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import './platform-shell.css';
 import { PC_NAV_BOOT_SCRIPT } from '@/lib/orasage-app-shell/pc-nav';
 import { PcNavBoot } from '@/lib/orasage-app-shell/PcNavBoot';
@@ -12,11 +11,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
       </head>
       <body>
         <PcNavBoot />

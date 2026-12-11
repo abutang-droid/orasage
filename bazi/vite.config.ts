@@ -3,8 +3,12 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
+import postcssPresetEnv from "postcss-preset-env";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
+import postcssChrome83 from "../shared/build/postcss-chrome83.cjs";
+import postcssChrome83Post from "../shared/build/postcss-chrome83-post.cjs";
+import { LEGACY_FLEX_GAP_SCRIPT } from "./client/src/lib/orasage-app-shell/legacy-flex-gap";
 
 // =============================================================================
 // Manus Debug Collector - Vite Plugin
@@ -152,10 +156,32 @@ function vitePluginManusDebugCollector(): Plugin {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+function legacyFlexGapPlugin(): Plugin {
+  return {
+    name: "orasage-legacy-flex-gap",
+    transformIndexHtml() {
+      return [{ tag: "script", children: LEGACY_FLEX_GAP_SCRIPT, injectTo: "head-prepend" }];
+    },
+  };
+}
+
+const plugins = [
+  react(),
+  tailwindcss(),
+  legacyFlexGapPlugin(),
+  jsxLocPlugin(),
+  vitePluginManusRuntime(),
+  vitePluginManusDebugCollector(),
+];
 
 export default defineConfig({
   plugins,
+  css: {
+    // Chrome 83 (ZC-356) drops every `@layer` block Tailwind v4 emits; see shared/build/postcss-chrome83.cjs.
+    postcss: {
+      plugins: [postcssChrome83(), postcssPresetEnv(postcssChrome83.presetEnvOptions), postcssChrome83Post()],
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

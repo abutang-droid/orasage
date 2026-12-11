@@ -11,6 +11,7 @@
  *     only matches Safari/Firefox; Chrome 83 has no `@property` either
  *   - selector lists mixing in pseudos Chrome 83 rejects (e.g. preflight's
  *     `::file-selector-button`), which would void the whole list
+ *   - `dvh`/`svh`/`lvh` units (Chrome 108) → preceding `vh` fallback
  *   - `calc(infinity * 1px)` (Tailwind's `rounded-full`, Chrome 106) → 9999px
  *   - Tailwind's `color-mix()` fallback, which drops the alpha and paints the
  *     solid colour; replaced by an rgba() when the colour is a static hex
@@ -137,6 +138,12 @@ function postcssChrome83() {
       });
 
       root.walkDecls((decl) => {
+        if (/\d[dsl]v[hw]\b/.test(decl.value) && !decl.prop.startsWith('--')) {
+          const prev = decl.prev();
+          if (!(prev && prev.type === 'decl' && prev.prop === decl.prop)) {
+            decl.cloneBefore({ value: decl.value.replace(/(\d)[dsl](v[hw])\b/g, '$1$2') });
+          }
+        }
         if (decl.value.includes('infinity')) {
           decl.value = decl.value.replace(/calc\(\s*infinity\s*\*\s*1px\s*\)/g, '9999px');
         }

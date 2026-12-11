@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { cookies, headers } from 'next/headers';
-import Script from 'next/script';
 import './globals.css';
 import { LocaleProvider, type Locale } from '@/lib/i18n';
 import { CityProviderShell } from '@/components/CityProviderShell';
@@ -76,9 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
         <meta name="color-scheme" content="light" />
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-screen" style={{ background: 'var(--bg-0)', color: 'var(--tx-1)' }}>
         <LocaleProvider initialLocale={locale}>
