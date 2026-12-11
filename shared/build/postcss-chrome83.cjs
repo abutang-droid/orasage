@@ -3,9 +3,10 @@
  *
  * Chrome 83 drops whole rule blocks it cannot parse, so without this the tablet
  * renders an unstyled page: every utility lives in `@layer` (Chrome 99+).
- * This plugin handles what postcss-preset-env does not:
- *   - `:where()` / `:is()` (Chrome 88) → plain selector lists (complex
- *     arguments included, which preset-env refuses to expand)
+ * Layered rules and `:is()`/`:where()` (Chrome 88) are not rewritten in place,
+ * since flattening layers into specificity changes the cascade against other
+ * stylesheets. Instead a lowered copy is added behind `@supports not
+ * selector(:where(a))`, which only Chrome 83–87 match. Also handled:
  *   - `inset` shorthand (Chrome 87) → top/right/bottom/left
  *   - the `@supports` guard around Tailwind's `--tw-*` initial values, which
  *     only matches Safari/Firefox; Chrome 83 has no `@property` either
@@ -102,25 +103,96 @@ function staticColorMixFallback(value) {
   return /color-mix\(/i.test(replaced) ? null : replaced;
 }
 
+const LEGACY_GUARD = 'not selector(:where(a))';
+
+function hasAncestor(node, test) {
+  for (let p = node.parent; p; p = p.parent) if (test(p)) return true;
+  return false;
+}
+const isLegacyGuard = (n) => n.type === 'atrule' && n.name === 'supports' && n.params === LEGACY_GUARD;
+const isLayer = (n) => n.type === 'atrule' && n.name === 'layer';
+const isKeyframes = (n) => n.type === 'atrule' && /keyframes$/.test(n.name);
+
+function lowerSelector(selector) {
+  const s = selector.replace(/:where\(/g, ':is(');
+  if (!s.includes(':is(')) return s;
+  const out = [];
+  for (const part of splitSelectorList(s)) out.push(...(expandIs(part) || [part]));
+  return [...new Set(out)].join(', ');
+}
+
+/**
+ * Copy every layered rule, in layer order and without layers, into one
+ * `@supports not selector(:where(a))` block at the first layer's position.
+ * Only Chrome 83–87 match that guard (selector() shipped in 83, :where in 88),
+ * so modern engines keep the untouched `@layer` cascade. Unlayered rules after
+ * the copy still win ties, matching layers' "unlayered beats layered" order.
+ */
+function flattenLayersForLegacy(root, AtRule) {
+  const order = [];
+  const groups = new Map();
+  let firstTop = null;
+  root.walkAtRules('layer', (at) => {
+    if (hasAncestor(at, isLayer)) return;
+    let top = at;
+    while (top.parent && top.parent.type !== 'root') top = top.parent;
+    if (!firstTop) firstTop = top;
+    const names = at.nodes
+      ? [at.params.trim() || `__anonymous_${order.length}`]
+      : at.params.split(',').map((n) => n.trim()).filter(Boolean);
+    for (const n of names) if (!order.includes(n)) order.push(n);
+    if (!at.nodes || at.nodes.length === 0) return;
+    const copy = at.clone();
+    copy.walkAtRules('layer', (inner) => {
+      if (inner.nodes) inner.replaceWith(inner.nodes);
+      else inner.remove();
+    });
+    let wrapped = copy.nodes.slice();
+    for (let p = at.parent; p && p.type !== 'root'; p = p.parent) {
+      const w = p.clone({ nodes: [] });
+      w.append(wrapped);
+      wrapped = [w];
+    }
+    if (!groups.has(names[0])) groups.set(names[0], []);
+    groups.get(names[0]).push(...wrapped);
+  });
+  if (!firstTop || groups.size === 0) return;
+  const guard = new AtRule({ name: 'supports', params: LEGACY_GUARD });
+  for (const n of order) if (groups.has(n)) guard.append(groups.get(n));
+  let anchor = firstTop;
+  root.each((n) => {
+    if (n.type === 'atrule' && (n.name === 'import' || n.name === 'charset') && n.parent.index(n) > n.parent.index(anchor)) {
+      anchor = n;
+    }
+  });
+  if (anchor === firstTop) firstTop.before(guard);
+  else anchor.after(guard);
+}
+
 /** @type {import('postcss').PluginCreator<void>} */
 function postcssChrome83() {
   return {
     postcssPlugin: 'orasage-postcss-chrome83',
-    Once(root) {
+    Once(root, { AtRule }) {
       root.walkAtRules('supports', (rule) => {
         if (TW_PROPERTY_FALLBACK.test(rule.params)) {
-          rule.replaceWith(rule.nodes);
+          rule.params = `(${rule.params}) or (${LEGACY_GUARD})`;
         }
       });
 
+      flattenLayersForLegacy(root, AtRule);
+
       root.walkRules((rule) => {
-        if (rule.selector.includes(':where(')) {
-          rule.selector = rule.selector.replace(/:where\(/g, ':is(');
-        }
-        if (rule.selector.includes(':is(')) {
-          const expanded = [];
-          for (const s of splitSelectorList(rule.selector)) expanded.push(...(expandIs(s) || [s]));
-          rule.selector = [...new Set(expanded)].join(', ');
+        if (hasAncestor(rule, isKeyframes)) return;
+        if (/:(?:where|is)\(/.test(rule.selector)) {
+          const lowered = lowerSelector(rule.selector);
+          if (hasAncestor(rule, isLegacyGuard)) {
+            rule.selector = lowered;
+          } else if (!hasAncestor(rule, isLayer) && lowered !== rule.selector) {
+            const guard = new AtRule({ name: 'supports', params: LEGACY_GUARD });
+            guard.append(rule.clone({ selector: lowered }));
+            rule.after(guard);
+          }
         }
         const selectors = splitSelectorList(rule.selector);
         if (selectors.length < 2) return;
@@ -186,11 +258,12 @@ postcssChrome83.presetEnvOptions = {
   preserve: true,
   autoprefixer: false,
   features: {
-    'cascade-layers': true,
+    // Layers and :is/:where are lowered by this plugin behind LEGACY_GUARD only.
+    'cascade-layers': false,
+    'is-pseudo-class': false,
     'nesting-rules': true,
     'media-query-ranges': true,
     'color-mix': true,
-    'is-pseudo-class': { onComplexSelector: 'warning' },
     'logical-properties-and-values': { inlineDirection: 'left-to-right', blockDirection: 'top-to-bottom' },
   },
 };
