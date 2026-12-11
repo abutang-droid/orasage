@@ -1,0 +1,134 @@
+/**
+ * Lower Tailwind v4 output for Chrome 83 (Android 11 ZC-356 tablet browser / WebView).
+ *
+ * Chrome 83 drops whole rule blocks it cannot parse, so without this the tablet
+ * renders an unstyled page: every utility lives in `@layer` (Chrome 99+).
+ * This plugin handles what postcss-preset-env does not:
+ *   - `:where()` (Chrome 88) → `:is()`, which preset-env then expands
+ *   - `inset` shorthand (Chrome 87) → top/right/bottom/left
+ *   - the `@supports` guard around Tailwind's `--tw-*` initial values, which
+ *     only matches Safari/Firefox; Chrome 83 has no `@property` either
+ *   - selector lists mixing in pseudos Chrome 83 rejects (e.g. preflight's
+ *     `::file-selector-button`), which would void the whole list
+ *   - Tailwind's `color-mix()` fallback, which drops the alpha and paints the
+ *     solid colour; replaced by an rgba() when the colour is a static hex
+ * Run it after `@tailwindcss/postcss` and before `postcss-preset-env`;
+ * `postcss-chrome83-post.cjs` runs last.
+ * `aspect-ratio` (Chrome 88) needs per-component `@supports not (aspect-ratio: 1/1)` fallbacks.
+ * Flex `gap` (Chrome 84) cannot be lowered in CSS; see shared/app-shell/legacy-flex-gap.ts.
+ */
+
+const TW_PROPERTY_FALLBACK = /margin-trim/;
+const UNSUPPORTED_PSEUDO =
+  /::file-selector-button|::marker|:focus-visible|:has\(|::-moz-|:-moz-|:user-(?:valid|invalid)|:popover-open|::details-content|:open\b/;
+const STATIC_COLOR_MIX =
+  /color-mix\(\s*in srgb\s*,\s*(?:var\(\s*--[\w-]+\s*,\s*(#[0-9a-f]{3,8})\s*\)|(#[0-9a-f]{3,8}))\s+(\d+(?:\.\d+)?)%\s*,\s*transparent\s*\)/gi;
+
+function splitBox(value) {
+  const parts = value.trim().split(/\s+/);
+  const [t, r = t, b = t, l = r] = parts;
+  return { top: t, right: r, bottom: b, left: l };
+}
+
+function splitSelectorList(selector) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const ch = selector[i];
+    if (ch === '\\') i++;
+    else if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth--;
+    else if (ch === ',' && depth === 0) {
+      out.push(selector.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(selector.slice(start).trim());
+  return out.filter(Boolean);
+}
+
+function hexToRgb(hex) {
+  let h = hex.slice(1);
+  if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** color-mix(in srgb, <hex> N%, transparent) → rgba(); null if any color-mix stays dynamic. */
+function staticColorMixFallback(value) {
+  const replaced = value.replace(STATIC_COLOR_MIX, (_, varHex, hex, pct) => {
+    const [r, g, b] = hexToRgb(varHex || hex);
+    return `rgba(${r}, ${g}, ${b}, ${Number(pct) / 100})`;
+  });
+  return /color-mix\(/i.test(replaced) ? null : replaced;
+}
+
+/** @type {import('postcss').PluginCreator<void>} */
+function postcssChrome83() {
+  return {
+    postcssPlugin: 'orasage-postcss-chrome83',
+    Once(root) {
+      root.walkAtRules('supports', (rule) => {
+        if (TW_PROPERTY_FALLBACK.test(rule.params)) {
+          rule.replaceWith(rule.nodes);
+        }
+      });
+
+      root.walkRules((rule) => {
+        if (rule.selector.includes(':where(')) {
+          rule.selector = rule.selector.replace(/:where\(/g, ':is(');
+        }
+        const selectors = splitSelectorList(rule.selector);
+        if (selectors.length < 2) return;
+        const risky = selectors.filter((s) => UNSUPPORTED_PSEUDO.test(s));
+        if (risky.length === 0 || risky.length === selectors.length) return;
+        rule.cloneAfter({ selector: risky.join(', ') });
+        rule.selector = selectors.filter((s) => !UNSUPPORTED_PSEUDO.test(s)).join(', ');
+      });
+
+      root.walkDecls('inset', (decl) => {
+        const box = splitBox(decl.value);
+        for (const side of ['top', 'right', 'bottom', 'left']) {
+          decl.cloneBefore({ prop: side, value: box[side] });
+        }
+      });
+
+      root.walkDecls((decl) => {
+        if (!/color-mix\(/i.test(decl.value)) return;
+        const fallback = staticColorMixFallback(decl.value);
+        if (!fallback) return;
+        const guard = decl.parent;
+        const guarded =
+          guard && guard.type === 'atrule' && guard.name === 'supports' && /color-mix/.test(guard.params);
+        const anchor = guarded ? guard : decl;
+        let prev = anchor.prev();
+        while (prev && prev.type === 'comment') prev = prev.prev();
+        if (prev && prev.type === 'decl' && prev.prop === decl.prop) {
+          prev.value = fallback;
+        } else if (anchor.parent && anchor.parent.type === 'rule') {
+          anchor.before(decl.clone({ value: fallback }));
+        }
+      });
+    },
+  };
+}
+postcssChrome83.postcss = true;
+
+/** Options shared by every app's postcss.config.mjs. */
+postcssChrome83.presetEnvOptions = {
+  browsers: 'chrome >= 83',
+  stage: false,
+  preserve: true,
+  autoprefixer: false,
+  features: {
+    'cascade-layers': true,
+    'nesting-rules': true,
+    'media-query-ranges': true,
+    'color-mix': true,
+    'is-pseudo-class': { onComplexSelector: 'warning' },
+    'logical-properties-and-values': { inlineDirection: 'left-to-right', blockDirection: 'top-to-bottom' },
+  },
+};
+
+module.exports = postcssChrome83;
