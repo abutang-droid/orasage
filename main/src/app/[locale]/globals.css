@@ -258,6 +258,14 @@
     @apply relative aspect-square w-full overflow-hidden rounded-[calc(var(--os-radius-card,1rem)-4px)] bg-muted;
   }
 
+  /* Chrome 83（ZC-356 平板）无 aspect-ratio：图片是 fill 绝对定位，用 padding 撑方 */
+  @supports not (aspect-ratio: 1 / 1) {
+    .home-product-image-wrap {
+      height: 0;
+      padding-top: 100%;
+    }
+  }
+
   .home-product-image {
     @apply h-full w-full object-cover;
   }

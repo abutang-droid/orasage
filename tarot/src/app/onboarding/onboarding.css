@@ -274,3 +274,17 @@
     max-height: 50vh;
   }
 }
+
+/* Chrome 83 (ZC-356 tablet) has no aspect-ratio; give the 3:4 portrait an explicit height. */
+@supports not (aspect-ratio: 1 / 1) {
+  .onboarding-hero-portrait {
+    height: calc(min(220px, 58vw) * 4 / 3);
+  }
+
+  @media (min-width: 900px) {
+    .onboarding-hero-portrait {
+      width: min(320px, calc(min(38vw, 400px) - 56px));
+      height: calc(min(320px, calc(min(38vw, 400px) - 56px)) * 4 / 3);
+    }
+  }
+}

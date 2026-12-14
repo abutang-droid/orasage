@@ -3104,3 +3104,15 @@
   line-height: 1.5;
 }
 
+
+/* Chrome 83 (ZC-356 tablet) has no aspect-ratio. These square frames only hold
+   absolutely positioned fill media, so a padding box keeps them square. */
+@supports not (aspect-ratio: 1 / 1) {
+  .shop-product-image-wrap,
+  .shop-pdp-gallery-stage,
+  .shop-pdp-gallery-placeholder,
+  .shop-cart-item-image {
+    height: 0;
+    padding-top: 100%;
+  }
+}

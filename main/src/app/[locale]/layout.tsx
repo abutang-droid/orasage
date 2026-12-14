@@ -15,7 +15,6 @@ import { buildHreflangAlternates } from '@/lib/seo';
 import { PcNavBoot } from '@/lib/orasage-app-shell/PcNavBoot';
 import { PC_NAV_BOOT_SCRIPT } from '@/lib/orasage-app-shell/pc-nav';
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import './globals.css';
 
 type Props = {
@@ -82,14 +81,13 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages();
 
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://cms.orasage.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cms.orasage.com" />
         <link rel="preconnect" href="https://admin.orasage.com" crossOrigin="anonymous" />
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        {/* Plain inline script: next/script beforeInteractive waits on the Next runtime, which old tablet engines may never boot. */}
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <NextIntlClientProvider messages={messages}>

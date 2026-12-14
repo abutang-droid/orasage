@@ -13,6 +13,8 @@ export {
   PC_NAV_ATTR,
   PC_NAV_BOOT_SCRIPT,
 } from './pc-nav';
+export { LEGACY_BUILTINS_SCRIPT } from './legacy-builtins';
+export { LEGACY_FLEX_GAP_SCRIPT } from './legacy-flex-gap';
 export type { PortalFooterProps } from './PortalFooter';
 export { Disclaimer } from './Disclaimer';
 export type { DisclaimerProps } from './Disclaimer';

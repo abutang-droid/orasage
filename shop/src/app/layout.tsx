@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
-import Script from 'next/script';
 import './globals.css';
 import { ShopShell } from '@/components/ShopShell';
 import { ChannelAttribution } from '@/components/ChannelAttribution';
@@ -42,11 +41,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
       <head>
-        <Script id="orasage-pc-nav-boot" strategy="beforeInteractive">
-          {PC_NAV_BOOT_SCRIPT}
-        </Script>
+        <script id="orasage-pc-nav-boot" dangerouslySetInnerHTML={{ __html: PC_NAV_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-sage-bg text-sage-primary antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
