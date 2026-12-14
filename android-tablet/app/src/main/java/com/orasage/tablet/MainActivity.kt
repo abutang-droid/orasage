@@ -379,8 +379,8 @@ class MainActivity : AppCompatActivity() {
                   }
                   /* 免费简版：加宽 + 双列（兜底旧内联 CSS 未刷新的 reading_*.html） */
                   html[data-orasage-tablet-shell] .bv-main {
-                    max-width: min(920px, 100%) !important;
-                    padding: 28px 32px 56px !important;
+                    max-width: min(960px, 100%) !important;
+                    padding: 28px 28px 56px !important;
                     display: grid !important;
                     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
                     gap: 20px !important;
@@ -388,14 +388,20 @@ class MainActivity : AppCompatActivity() {
                     box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .bv-header,
+                  html[data-orasage-tablet-shell] .bv-card.bv-top,
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"],
                   html[data-orasage-tablet-shell] .bv-cta,
                   html[data-orasage-tablet-shell] .bv-footer {
                     grid-column: 1 / -1 !important;
                   }
+                  html[data-orasage-tablet-shell] .bv-top-grid {
+                    display: grid !important;
+                    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+                    gap: 18px !important;
+                    align-items: center !important;
+                  }
                   html[data-orasage-tablet-shell] .bv-card { margin-top: 0 !important; }
-                  html[data-orasage-tablet-shell] .bv-h1 { font-size: 34px !important; }
-                  html[data-orasage-tablet-shell] .bv-pillar-gan { font-size: 22px !important; }
+                  html[data-orasage-tablet-shell] .bv-pillar-gan { font-size: 26px !important; }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] {
                     display: grid !important;
                     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;

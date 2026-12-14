@@ -11,8 +11,8 @@ android {
         applicationId = "com.orasage.tablet"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.3.17"
+        versionCode = 23
+        versionName = "2.3.18"
 
         // Open straight into BaZi luopan (tablet one-screen test surface).
         buildConfigField("String", "START_URL", "\"https://bazi.orasage.com/\"")
