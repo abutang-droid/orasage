@@ -90,10 +90,11 @@ describe("renderMarkdown", () => {
     expect(html).toContain("你的结构速览");
     expect(html).not.toContain("你的命局解读");
     expect(html).toContain('data-report-tier="free"');
-    expect(html).toContain('data-brief-layout="v4"');
-    expect(html).toContain('data-brief-skin="ochre"');
-    expect(html).toContain("#c96442");
+    expect(html).toContain('data-brief-layout="v5"');
+    expect(html).toContain('data-brief-skin="parchment"');
+    expect(html).toContain("#A8433A");
     expect(html).toContain('class="report-longform brief-vibe"');
+    expect(html).toContain("命运速读");
     expect(html).not.toContain("算法依据");
     expect(html).not.toContain("2026：机会变多");
     expect(html).not.toContain('class="weekly-timeline"');
@@ -120,8 +121,8 @@ describe("renderMarkdown", () => {
     expect(html).not.toContain("Vibe Camp");
     expect(html).not.toContain("$0.99");
     const main = html.split("<main")[1]?.split("</main>")[0] ?? "";
-    expect(main.indexOf("四柱命盘")).toBeLessThan(main.indexOf("五行分析"));
-    expect(main.indexOf("五行分析")).toBeLessThan(main.indexOf("核心洞察"));
+    expect(main.indexOf('data-dom-id="simple-top"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
+    expect(main.indexOf('data-dom-id="simple-elements"')).toBeLessThan(main.indexOf('data-dom-id="simple-insight"'));
     const note = (main.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
     expect([...note.replace(/<[^>]+>/g, "")].length).toBeLessThanOrEqual(200);
     expect(html).toContain("查看完整命理报告");
@@ -299,13 +300,13 @@ describe("relayoutFreeBriefHtml", () => {
 </main>
 </html>`;
     const out = relayoutFreeBriefHtml(old);
-    expect(out).toContain('data-brief-layout="v4"');
-    expect(out).toContain('data-brief-skin="ochre"');
-    expect(out).toContain("#c96442");
+    expect(out).toContain('data-brief-layout="v5"');
+    expect(out).toContain('data-brief-skin="parchment"');
+    expect(out).toContain("#A8433A");
     expect(out).toContain("brief-vibe");
     const main = out.split("<main")[1]?.split("</main>")[0] ?? "";
-    expect(main.indexOf("四柱命盘")).toBeLessThan(main.indexOf("五行分析"));
-    expect(main.indexOf("五行分析")).toBeLessThan(main.indexOf("核心洞察"));
+    expect(main.indexOf('data-dom-id="simple-top"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
+    expect(main.indexOf('data-dom-id="simple-elements"')).toBeLessThan(main.indexOf('data-dom-id="simple-insight"'));
     expect(main).toContain('class="bv-donut"');
     expect(main).toContain("庚");
     const note = (main.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";

@@ -352,7 +352,10 @@ class MainActivity : AppCompatActivity() {
                   }
                   html[data-orasage-tablet-shell][data-orasage-bazi-immersive] body {
                     position: fixed !important;
-                    inset: 0 !important;
+                    top: 0 !important;
+                    right: 0 !important;
+                    bottom: 0 !important;
+                    left: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root {
                     padding: 0 !important;
@@ -379,8 +382,8 @@ class MainActivity : AppCompatActivity() {
                   }
                   /* 免费简版：加宽 + 双列（兜底旧内联 CSS 未刷新的 reading_*.html） */
                   html[data-orasage-tablet-shell] .bv-main {
-                    max-width: min(920px, 100%) !important;
-                    padding: 28px 32px 56px !important;
+                    max-width: min(960px, 100%) !important;
+                    padding: 28px 28px 56px !important;
                     display: grid !important;
                     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
                     gap: 20px !important;
@@ -388,40 +391,79 @@ class MainActivity : AppCompatActivity() {
                     box-sizing: border-box !important;
                   }
                   html[data-orasage-tablet-shell] .bv-header,
+                  html[data-orasage-tablet-shell] .bv-card.bv-top,
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"],
                   html[data-orasage-tablet-shell] .bv-cta,
                   html[data-orasage-tablet-shell] .bv-footer {
                     grid-column: 1 / -1 !important;
                   }
+                  html[data-orasage-tablet-shell] .bv-top-grid {
+                    display: grid !important;
+                    grid-template-columns: auto minmax(0, 1.15fr) minmax(0, 1.05fr) !important;
+                    gap: 16px 20px !important;
+                    align-items: center !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-day-seal {
+                    grid-column: 1 !important;
+                    grid-row: 1 !important;
+                    height: 112px !important;
+                    width: 112px !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-hero-body {
+                    grid-column: 2 !important;
+                    grid-row: 1 !important;
+                    min-width: 0 !important;
+                    overflow: hidden !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-pillars-wrap {
+                    grid-column: 3 !important;
+                    grid-row: 1 !important;
+                    min-width: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-h2 {
+                    margin: 0 !important;
+                    overflow-wrap: anywhere !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-meta {
+                    overflow-wrap: anywhere !important;
+                    word-break: break-word !important;
+                  }
                   html[data-orasage-tablet-shell] .bv-card { margin-top: 0 !important; }
-                  html[data-orasage-tablet-shell] .bv-h1 { font-size: 34px !important; }
-                  html[data-orasage-tablet-shell] .bv-pillar-gan { font-size: 22px !important; }
+                  html[data-orasage-tablet-shell] .bv-pillars { padding: 0 !important; }
+                  html[data-orasage-tablet-shell] .bv-pillar-gan,
+                  html[data-orasage-tablet-shell] .bv-pillars .mp-gan { font-size: 24px !important; }
+                  html[data-orasage-tablet-shell] .bv-pillar-zhi,
+                  html[data-orasage-tablet-shell] .bv-pillars .mp-zhi { font-size: 17px !important; }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] {
                     display: grid !important;
-                    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
-                    gap: 16px 24px !important;
+                    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr) !important;
+                    gap: 16px 20px !important;
                     align-items: start !important;
                   }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-card-head {
                     grid-column: 1 / -1 !important;
-                    margin-bottom: 0 !important;
+                    margin-bottom: 4px !important;
                   }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-row {
                     grid-column: 1 !important;
                     grid-row: 2 !important;
+                    align-self: start !important;
+                    min-width: 0 !important;
                   }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-note {
                     grid-column: 1 !important;
                     grid-row: 3 !important;
                     margin-top: 0 !important;
+                    align-self: start !important;
                   }
                   html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-radar {
                     grid-column: 2 !important;
                     grid-row: 2 / span 2 !important;
                     margin-top: 0 !important;
                     align-self: center !important;
+                    justify-self: center !important;
                   }
-                  html[data-orasage-tablet-shell] .bv-radar svg { max-width: 300px !important; }
+                  html[data-orasage-tablet-shell] .bv-radar svg { max-width: 280px !important; }
                   html[data-orasage-tablet-shell].report-longform:not(.brief-vibe) {
                     --max-width: 960px;
                     --section-padding: 56px;
