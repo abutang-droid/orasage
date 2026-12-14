@@ -410,6 +410,7 @@ class MainActivity : AppCompatActivity() {
                     height: 52% !important;
                     gap: 22px !important;
                     justify-content: space-evenly !important;
+                    align-items: center !important;
                     padding: 8px 0 12px !important;
                     box-sizing: border-box !important;
                   }
@@ -420,7 +421,27 @@ class MainActivity : AppCompatActivity() {
                     width: 100% !important;
                     max-width: min(100%, var(--luopan-form-col, 100%)) !important;
                     min-width: 0 !important;
+                    margin-left: auto !important;
+                    margin-right: auto !important;
                     box-sizing: border-box !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .place-row {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: stretch !important;
+                    gap: 12px !important;
+                    width: 100% !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .place-name,
+                  html[data-orasage-tablet-shell] .luopan-root .place-city {
+                    flex: 1 1 0 !important;
+                    min-width: 0 !important;
+                    max-width: none !important;
+                  }
+                  html[data-orasage-tablet-shell] .luopan-root .act {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: center !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .readout {
                     display: grid !important;
@@ -503,10 +524,13 @@ class MainActivity : AppCompatActivity() {
                     overflow-y: auto !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .btn-main {
+                    display: block !important;
                     width: 48% !important;
                     min-width: 280px !important;
                     max-width: 420px !important;
                     min-height: 56px !important;
+                    margin-left: auto !important;
+                    margin-right: auto !important;
                   }
                   html[data-orasage-tablet-shell] .luopan-root .dial {
                     max-width: 100% !important;
