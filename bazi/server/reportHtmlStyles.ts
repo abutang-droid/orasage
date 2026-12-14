@@ -2264,4 +2264,45 @@ button{font:inherit}
                 padding-right: 40px;
             }
         }
+
+        /* APK / native shell：1024×1280 竖屏杂志紧凑化（勿用手机 768 折叠） */
+        html[data-orasage-tablet-shell],
+        html.orasage-native-shell {
+            --max-width: 960px;
+            --section-padding: 56px;
+        }
+        html[data-orasage-tablet-shell] .weekly-timeline,
+        html.orasage-native-shell .weekly-timeline {
+            padding: 0 20px;
+            gap: 1px;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+        html[data-orasage-tablet-shell] .day-card,
+        html.orasage-native-shell .day-card {
+            padding: 18px 8px;
+        }
+        html[data-orasage-tablet-shell] .day-card .day-name,
+        html.orasage-native-shell .day-card .day-name {
+            font-size: 12px;
+        }
+        html[data-orasage-tablet-shell] .day-card .day-suggestion,
+        html.orasage-native-shell .day-card .day-suggestion {
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        html[data-orasage-tablet-shell] .mingpan-board,
+        html.orasage-native-shell .mingpan-board,
+        html[data-orasage-tablet-shell] .elements-grid,
+        html.orasage-native-shell .elements-grid,
+        html[data-orasage-tablet-shell] .personality-grid,
+        html.orasage-native-shell .personality-grid {
+            padding-left: 20px;
+            padding-right: 20px;
+            box-sizing: border-box;
+        }
+        html[data-orasage-tablet-shell] .top-nav-inner,
+        html.orasage-native-shell .top-nav-inner {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
 `.trim();

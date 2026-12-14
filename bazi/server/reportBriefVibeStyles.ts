@@ -3,7 +3,11 @@
  * （OraSage Design Spec 赭石编辑风格）同色同字，禁止再退回 Vibe Camp 橙 (#f7663c)。
  */
 
+/** Marker embedded in CSS so serve-time refresh can skip already-current pages. */
+export const BRIEF_VIBE_CSS_VERSION = "v5-tablet";
+
 export const BRIEF_VIBE_CSS = `
+/* brief-vibe-css:${BRIEF_VIBE_CSS_VERSION} */
 :root{
   --brand-500:#c96442;--brand-600:#c96442;--brand-700:#934828;
   --brand-light:#e0a892;--brand-faded:#f4e0d5;
@@ -128,5 +132,113 @@ html.brief-vibe,html.brief-vibe body{margin:0;background:var(--background);color
   .bv-wx-row{flex-direction:column;align-items:stretch}
   .bv-donut-wrap{margin:0 auto}
   .bv-pillar-gan{font-size:16px}
+}
+/* 平板 / APK 壳 / PC-nav：加宽阅读栏 + 双列卡片，吃满 1024×1280 竖屏 */
+html[data-orasage-tablet-shell] .bv-main,
+html.orasage-native-shell .bv-main,
+html[data-orasage-pc-nav] .bv-main{
+  max-width:min(920px,100%);
+  padding:28px 32px 56px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:20px;
+  align-items:stretch;
+  box-sizing:border-box;
+}
+html[data-orasage-tablet-shell] .bv-header,
+html.orasage-native-shell .bv-header,
+html[data-orasage-pc-nav] .bv-header,
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"],
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"],
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"],
+html[data-orasage-tablet-shell] .bv-cta,
+html.orasage-native-shell .bv-cta,
+html[data-orasage-pc-nav] .bv-cta,
+html[data-orasage-tablet-shell] .bv-footer,
+html.orasage-native-shell .bv-footer,
+html[data-orasage-pc-nav] .bv-footer{
+  grid-column:1 / -1;
+}
+html[data-orasage-tablet-shell] .bv-h1,
+html.orasage-native-shell .bv-h1,
+html[data-orasage-pc-nav] .bv-h1{font-size:34px}
+html[data-orasage-tablet-shell] .bv-lead,
+html.orasage-native-shell .bv-lead,
+html[data-orasage-pc-nav] .bv-lead{font-size:15px}
+html[data-orasage-tablet-shell] .bv-card,
+html.orasage-native-shell .bv-card,
+html[data-orasage-pc-nav] .bv-card{margin-top:0;padding:22px}
+html[data-orasage-tablet-shell] .bv-pillar,
+html.orasage-native-shell .bv-pillar,
+html[data-orasage-pc-nav] .bv-pillar{padding:16px 8px}
+html[data-orasage-tablet-shell] .bv-pillar-gan,
+html.orasage-native-shell .bv-pillar-gan,
+html[data-orasage-pc-nav] .bv-pillar-gan{font-size:22px}
+html[data-orasage-tablet-shell] .bv-pillar-zhi,
+html.orasage-native-shell .bv-pillar-zhi,
+html[data-orasage-pc-nav] .bv-pillar-zhi{font-size:16px}
+html[data-orasage-tablet-shell] .bv-day-seal,
+html.orasage-native-shell .bv-day-seal,
+html[data-orasage-pc-nav] .bv-day-seal{height:112px;width:112px}
+html[data-orasage-tablet-shell] .bv-day-char,
+html.orasage-native-shell .bv-day-char,
+html[data-orasage-pc-nav] .bv-day-char{font-size:68px}
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"],
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"],
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"]{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:16px 24px;
+  align-items:start;
+}
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-card-head,
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"] > .bv-card-head,
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"] > .bv-card-head{grid-column:1 / -1;margin-bottom:0}
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-row,
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"] > .bv-wx-row,
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"] > .bv-wx-row{grid-column:1;grid-row:2}
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-note,
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"] > .bv-wx-note,
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"] > .bv-wx-note{grid-column:1;grid-row:3;margin-top:0}
+html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-radar,
+html.orasage-native-shell .bv-card[data-dom-id="simple-elements"] > .bv-radar,
+html[data-orasage-pc-nav] .bv-card[data-dom-id="simple-elements"] > .bv-radar{
+  grid-column:2;grid-row:2 / span 2;margin-top:0;align-self:center;
+}
+html[data-orasage-tablet-shell] .bv-radar svg,
+html.orasage-native-shell .bv-radar svg,
+html[data-orasage-pc-nav] .bv-radar svg{max-width:300px}
+html[data-orasage-tablet-shell] .bv-energy,
+html.orasage-native-shell .bv-energy,
+html[data-orasage-pc-nav] .bv-energy{gap:16px}
+html[data-orasage-tablet-shell] .fab-share,
+html.orasage-native-shell .fab-share{right:28px;bottom:28px}
+@media(min-width:768px) and (min-height:600px){
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-main{
+    max-width:min(920px,100%);
+    padding:28px 32px 56px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:20px;
+    align-items:stretch;
+    box-sizing:border-box;
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-header,
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"],
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-cta,
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-footer{grid-column:1 / -1}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card{margin-top:0}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-h1{font-size:34px}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-pillar-gan{font-size:22px}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"]{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px 24px;align-items:start
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"] > .bv-card-head{grid-column:1 / -1;margin-bottom:0}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"] > .bv-wx-row{grid-column:1;grid-row:2}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"] > .bv-wx-note{grid-column:1;grid-row:3;margin-top:0}
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-card[data-dom-id="simple-elements"] > .bv-radar{
+    grid-column:2;grid-row:2 / span 2;margin-top:0;align-self:center
+  }
+  html:not([data-orasage-tablet-shell]):not(.orasage-native-shell):not([data-orasage-pc-nav]) .bv-radar svg{max-width:300px}
 }
 `.trim();
