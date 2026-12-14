@@ -377,6 +377,63 @@ class MainActivity : AppCompatActivity() {
                     padding-left: 20px !important;
                     padding-right: 20px !important;
                   }
+                  /* 免费简版：加宽 + 双列（兜底旧内联 CSS 未刷新的 reading_*.html） */
+                  html[data-orasage-tablet-shell] .bv-main {
+                    max-width: min(920px, 100%) !important;
+                    padding: 28px 32px 56px !important;
+                    display: grid !important;
+                    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+                    gap: 20px !important;
+                    align-items: stretch !important;
+                    box-sizing: border-box !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-header,
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"],
+                  html[data-orasage-tablet-shell] .bv-cta,
+                  html[data-orasage-tablet-shell] .bv-footer {
+                    grid-column: 1 / -1 !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-card { margin-top: 0 !important; }
+                  html[data-orasage-tablet-shell] .bv-h1 { font-size: 34px !important; }
+                  html[data-orasage-tablet-shell] .bv-pillar-gan { font-size: 22px !important; }
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] {
+                    display: grid !important;
+                    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+                    gap: 16px 24px !important;
+                    align-items: start !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-card-head {
+                    grid-column: 1 / -1 !important;
+                    margin-bottom: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-row {
+                    grid-column: 1 !important;
+                    grid-row: 2 !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-wx-note {
+                    grid-column: 1 !important;
+                    grid-row: 3 !important;
+                    margin-top: 0 !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-card[data-dom-id="simple-elements"] > .bv-radar {
+                    grid-column: 2 !important;
+                    grid-row: 2 / span 2 !important;
+                    margin-top: 0 !important;
+                    align-self: center !important;
+                  }
+                  html[data-orasage-tablet-shell] .bv-radar svg { max-width: 300px !important; }
+                  html[data-orasage-tablet-shell].report-longform:not(.brief-vibe) {
+                    --max-width: 960px;
+                    --section-padding: 56px;
+                  }
+                  html[data-orasage-tablet-shell] .weekly-timeline {
+                    padding-left: 20px !important;
+                    padding-right: 20px !important;
+                    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+                  }
+                  html[data-orasage-tablet-shell] .day-card {
+                    padding: 18px 8px !important;
+                  }
                   html[data-orasage-tablet-shell] .orasage-app-shell,
                   html[data-orasage-tablet-shell] .orasage-site-chrome {
                     padding-left: 0 !important;

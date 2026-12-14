@@ -13,7 +13,7 @@ import {
   siteSignature,
 } from "../shared/site-brand.ts";
 import { strengthKind, strengthShort } from "../shared/vernacular.ts";
-import { BRIEF_VIBE_CSS } from "./reportBriefVibeStyles.ts";
+import { BRIEF_VIBE_CSS, BRIEF_VIBE_CSS_VERSION } from "./reportBriefVibeStyles.ts";
 import type { ReportChartMeta, ReportPageOptions } from "./reportHtml.ts";
 
 const BRIEF_COPY_MAX = 200;
@@ -687,8 +687,26 @@ function extractList(html: string, re: RegExp): string[] {
 }
 
 /**
+ * 已落盘的免费 brief-vibe 页：只刷新内联 CSS（平板排版等），不重写正文。
+ * 版本标记 brief-vibe-css:<ver> 已是当前则原样返回。
+ */
+export function refreshBriefVibeEmbeddedCss(html: string): string {
+  const head = html.slice(0, 2000);
+  if (!/data-report-tier=["']free["']/.test(head)) return html;
+  if (!/brief-vibe/.test(html.slice(0, 4000))) return html;
+  const marker = `brief-vibe-css:${BRIEF_VIBE_CSS_VERSION}`;
+  if (html.includes(marker)) return html;
+  if (!/\.bv-main\{/.test(html)) return html;
+  const next = html.replace(
+    /<style>([\s\S]*?)<\/style>/,
+    (full, body: string) => (/\.bv-main\{/.test(body) ? `<style>${BRIEF_VIBE_CSS}</style>` : full),
+  );
+  return next === html ? html : next;
+}
+
+/**
  * 从旧免费杂志 / v2 / 橙卡 v3 页抽出数据，重排成 v4 赭石卡片页。
- * 已是 v4 + ochre 才跳过，避免 CSS 更新后旧 v3 永久卡在橙 token。
+ * 已是 v4 + ochre：只刷新内联 CSS，避免 CSS 更新后旧页永久卡在窄栏。
  */
 export function relayoutFreeBriefToVibe(html: string): string {
   const head = html.slice(0, 1800);
@@ -698,7 +716,7 @@ export function relayoutFreeBriefToVibe(html: string): string {
     && /data-brief-skin=["']ochre["']/.test(head)
     && /brief-vibe/.test(html.slice(0, 4000))
   ) {
-    return html;
+    return refreshBriefVibeEmbeddedCss(html);
   }
   if (!/<main[\s\S]*<\/main>/i.test(html) && !/<section class="section/.test(html)) return html;
 

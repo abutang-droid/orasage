@@ -80,4 +80,20 @@ describe("readingReport", () => {
     expect(out).toContain("lang=zh-CN");
   });
 
+  it("refreshes embedded brief-vibe CSS for existing v4 ochre pages (tablet layout)", () => {
+    const staleCss = `<!doctype html><html lang="zh-CN" class="report-longform brief-vibe" data-report-tier="free" data-brief-layout="v4" data-brief-skin="ochre">
+<head><style>.bv-main{margin:0 auto;max-width:480px;padding:24px 16px 40px}</style></head>
+<body><main class="bv-main"><header class="bv-header"><h1 class="bv-h1">你的结构速览</h1></header>
+<article class="bv-card" data-dom-id="simple-hero"></article>
+<article class="bv-cta" data-dom-id="simple-cta"><a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic&amp;locale=zh-CN&amp;lang=zh-CN">unlock</a></article>
+</main></body></html>`;
+    const out = maybeRewriteServedReportHtml("reading_x.html", staleCss);
+    expect(out).toContain("brief-vibe-css:v5-tablet");
+    expect(out).toContain('html[data-orasage-tablet-shell] .bv-main');
+    expect(out).toContain("max-width:min(920px,100%)");
+    expect(out).toContain("你的结构速览");
+    // already current → no-op
+    expect(maybeRewriteServedReportHtml("reading_x.html", out)).toBe(out);
+  });
+
 });
