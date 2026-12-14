@@ -352,6 +352,7 @@ html[data-orasage-bazi-immersive] .luopan-root .luopan-footer-panel,
   height:52% !important;
   gap:22px !important;
   justify-content:space-evenly !important;
+  align-items:center !important;
   min-height:0 !important;
   padding:8px 0 12px !important;
   box-sizing:border-box !important;
@@ -367,11 +368,59 @@ html.orasage-native-shell .luopan-root .act,
 html[data-orasage-bazi-immersive] .luopan-root .topbar,
 html[data-orasage-bazi-immersive] .luopan-root .readout-fit,
 html[data-orasage-bazi-immersive] .luopan-root .place,
-html[data-orasage-bazi-immersive] .luopan-root .act{
+html[data-orasage-bazi-immersive] .luopan-root .act,
+.luopan-root.luopan-tablet-immersive .topbar,
+.luopan-root.luopan-tablet-immersive .readout-fit,
+.luopan-root.luopan-tablet-immersive .place,
+.luopan-root.luopan-tablet-immersive .act{
   max-width:min(100%, var(--luopan-form-col, 100%)) !important;
   width:100% !important;
   min-width:0 !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
   box-sizing:border-box !important;
+}
+/* APK / 沉浸：姓名与出生地等宽对称；起盘按钮在表单列内水平居中 */
+html[data-orasage-tablet-shell] .luopan-root .place-row,
+html.orasage-native-shell .luopan-root .place-row,
+html[data-orasage-bazi-immersive] .luopan-root .place-row,
+.luopan-root.luopan-tablet-immersive .place-row{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:stretch !important;
+  gap:12px !important;
+  width:100% !important;
+}
+html[data-orasage-tablet-shell] .luopan-root .place-name,
+html[data-orasage-tablet-shell] .luopan-root .place-city,
+html.orasage-native-shell .luopan-root .place-name,
+html.orasage-native-shell .luopan-root .place-city,
+html[data-orasage-bazi-immersive] .luopan-root .place-name,
+html[data-orasage-bazi-immersive] .luopan-root .place-city,
+.luopan-root.luopan-tablet-immersive .place-name,
+.luopan-root.luopan-tablet-immersive .place-city{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  max-width:none !important;
+}
+html[data-orasage-tablet-shell] .luopan-root .act,
+html.orasage-native-shell .luopan-root .act,
+html[data-orasage-bazi-immersive] .luopan-root .act,
+.luopan-root.luopan-tablet-immersive .act{
+  display:flex !important;
+  justify-content:center !important;
+  align-items:center !important;
+}
+html[data-orasage-tablet-shell] .luopan-root .btn-main,
+html.orasage-native-shell .luopan-root .btn-main,
+html[data-orasage-bazi-immersive] .luopan-root .btn-main,
+.luopan-root.luopan-tablet-immersive .btn-main{
+  display:block !important;
+  width:48% !important;
+  min-width:280px !important;
+  max-width:420px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
 }
 html[data-orasage-tablet-shell] .luopan-root .readout,
 html.orasage-native-shell .luopan-root .readout,
