@@ -231,14 +231,16 @@ function radarSvg(slices: WxSlice[], zh: boolean): string {
     return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
   }).join(" ");
   const labels = WX_BAR_ORDER.map((name, i) => {
-    const p = point(i, 1.18);
+    const p = point(i, 1.28);
     const val = byName.get(name) ?? 0;
-    const anchor = i === 1 ? "start" : i === 4 ? "end" : "middle";
-    return `<text x="${p.x.toFixed(2)}" y="${p.y.toFixed(2)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" font-weight="500" fill="var(--foreground)">${name} ${val.toFixed(1)}</text>`;
+    // 0=金(上) 1=木(右上) 2=水(右下) 3=火(左下) 4=土(左上)
+    const anchor = i === 1 || i === 2 ? "start" : i === 3 || i === 4 ? "end" : "middle";
+    const dy = i === 0 ? -2 : i === 2 || i === 3 ? 4 : 0;
+    return `<text x="${p.x.toFixed(2)}" y="${(p.y + dy).toFixed(2)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" font-weight="500" fill="var(--foreground)">${name} ${val.toFixed(1)}</text>`;
   }).join("");
   return `
 <div class="bv-radar wx-radar-wrap">
-  <svg class="wx-radar" viewBox="0 0 260 220" role="img" aria-label="${zh ? "五行雷达图" : "Five-element radar"}">
+  <svg class="wx-radar" viewBox="-8 -4 276 232" role="img" aria-label="${zh ? "五行雷达图" : "Five-element radar"}">
     ${grid}${axes}
     <polygon points="${dataPts}" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/>
     ${labels}
@@ -469,26 +471,24 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
   </header>
 
   <article class="bv-card bv-top" data-dom-id="simple-top">
-    <div class="bv-top-grid">
-      <div class="bv-hero" data-dom-id="simple-hero">
-        <div class="bv-day-seal">
-          <span class="bv-day-char">${escapeHtml(riZhu || name.slice(0, 1))}</span>
-          <span class="bv-day-tag">${zh ? "日主" : "DM"}</span>
-        </div>
-        <div class="bv-hero-body">
-          <h2 class="bv-h2">${escapeHtml(heroTitle)}</h2>
-          ${metaBits ? `<p class="bv-meta">${escapeHtml(metaBits)}</p>` : ""}
-          <div class="bv-chip-row">
-            ${heroBadge.trim()
-              ? `<span class="bv-chip primary">${escapeHtml(heroBadge.trim())}</span>`
-              : ""}
-            ${(chart.favorable && chart.favorable.length)
-              ? `<span class="bv-chip fav">${zh ? "喜用：" : "Useful: "}${escapeHtml(chart.favorable.join(zh ? "、" : ", "))}</span>`
-              : ""}
-            ${(chart.unfavorable && chart.unfavorable.length)
-              ? `<span class="bv-chip unfav">${zh ? "忌神：" : "Watch: "}${escapeHtml(chart.unfavorable.join(zh ? "、" : ", "))}</span>`
-              : ""}
-          </div>
+    <div class="bv-top-grid" data-dom-id="simple-hero">
+      <div class="bv-day-seal">
+        <span class="bv-day-char">${escapeHtml(riZhu || name.slice(0, 1))}</span>
+        <span class="bv-day-tag">${zh ? "日主" : "DM"}</span>
+      </div>
+      <div class="bv-hero-body">
+        <h2 class="bv-h2">${escapeHtml(heroTitle)}</h2>
+        ${metaBits ? `<p class="bv-meta">${escapeHtml(metaBits)}</p>` : ""}
+        <div class="bv-chip-row">
+          ${heroBadge.trim()
+            ? `<span class="bv-chip primary">${escapeHtml(heroBadge.trim())}</span>`
+            : ""}
+          ${(chart.favorable && chart.favorable.length)
+            ? `<span class="bv-chip fav">${zh ? "喜用：" : "Useful: "}${escapeHtml(chart.favorable.join(zh ? "、" : ", "))}</span>`
+            : ""}
+          ${(chart.unfavorable && chart.unfavorable.length)
+            ? `<span class="bv-chip unfav">${zh ? "忌神：" : "Watch: "}${escapeHtml(chart.unfavorable.join(zh ? "、" : ", "))}</span>`
+            : ""}
         </div>
       </div>
       ${pillarsHtml ? `<div class="bv-pillars-wrap" data-dom-id="simple-pillars">${pillarsHtml}</div>` : ""}

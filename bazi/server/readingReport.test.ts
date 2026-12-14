@@ -90,7 +90,7 @@ describe("readingReport", () => {
     const out = maybeRewriteServedReportHtml("reading_x.html", staleCss);
     expect(out).toContain('data-brief-layout="v5"');
     expect(out).toContain('data-brief-skin="parchment"');
-    expect(out).toContain("brief-vibe-css:v6-parchment");
+    expect(out).toContain("brief-vibe-css:v7-parchment-align");
     expect(out).toContain("命运速读");
     expect(out).toContain("#A8433A");
     // already current parchment → CSS refresh no-op
