@@ -12,9 +12,20 @@ import {
   siteDisplayName,
   siteSignature,
 } from "../shared/site-brand.ts";
-import { REPORT_PAGE_CSS } from "./reportHtmlStyles.ts";
 import { buildBriefVibePageHtml, relayoutFreeBriefToVibe } from "./reportBriefVibe.ts";
-
+import { XUANMO_REPORT_CSS } from "./reportXuanmoStyles.ts";
+import {
+  renderBgLayer,
+  renderFrameClose,
+  renderFrameOpen,
+  renderHero,
+  renderTopbar,
+  revealScript,
+  wxSlices,
+  renderPanSection,
+  renderWxTriptych,
+  renderXijiCards,
+} from "./reportXuanmoParts.ts";
 const WX_ORDER = ["木", "火", "土", "金", "水"] as const;
 const WX_EN: Record<string, string> = { 木: "Wood", 火: "Fire", 土: "Earth", 金: "Metal", 水: "Water" };
 const WX_CLASS: Record<string, string> = { 木: "wood", 火: "fire", 土: "earth", 金: "metal", 水: "water" };
@@ -825,6 +836,14 @@ function renderShareScript(payload: {
 </script>`;
 }
 
+
+function genderLabel(raw: string | undefined, zh: boolean): string {
+  const g = (raw || "").trim().toLowerCase();
+  if (g === "male" || g === "m" || g === "男") return zh ? "男命" : "Male";
+  if (g === "female" || g === "f" || g === "女") return zh ? "女命" : "Female";
+  return "";
+}
+
 /** 生成完整静态报告 HTML 页面（用户中心 / 邮件 / 分享） */
 export function buildReportPageHtml(options: ReportPageOptions): string {
   const date = options.generatedAt ?? new Date();
@@ -905,24 +924,12 @@ export function buildReportPageHtml(options: ReportPageOptions): string {
     }
   } else {
     const narrativeSections = sections;
+    // Chart pan / 五行 are rendered via 玄墨 xmPan/xmWx — keep narrative section indices contiguous.
     if (narrativeSections.length > 0) {
       contentSections.push(renderSectionBlock(narrativeSections[0], sectionIdx++, {
         isFirst: true,
         classic: classicFromFirst,
       }));
-    }
-    {
-      const n = String(sectionIdx + 1).padStart(2, "0");
-      const mingpan = renderMingPanBlock(chart, locale, n);
-      if (mingpan) {
-        sectionIdx++;
-        contentSections.push(mingpan);
-      }
-    }
-    if (chart.wuXing && Object.keys(chart.wuXing).length > 0) {
-      const n = String(sectionIdx + 1).padStart(2, "0");
-      sectionIdx++;
-      contentSections.push(renderWuXingBlock(chart.wuXing, locale, n));
     }
     for (let i = 1; i < narrativeSections.length; i++) {
       contentSections.push(renderSectionBlock(narrativeSections[i], sectionIdx++));
@@ -1007,11 +1014,27 @@ export function buildReportPageHtml(options: ReportPageOptions): string {
 
   const tier = options.tier ?? (options.showUpgrade ? "free" : "paid");
 
+  const gender = genderLabel(chart.gender, zh);
+  const slices = chart.wuXing && Object.keys(chart.wuXing).length ? wxSlices(chart.wuXing) : [];
+  // Prefer 玄墨 pan/wx when chart data present; keep narrative sections after
+  const xmPan = renderPanSection({ zh, chart, lead: dayMasterLine || subhead, n: "一" });
+  const xmWx = slices.length
+    ? (renderWxTriptych({ zh, slices, note: "", n: "二" }) + renderXijiCards({ zh, favorable: chart.favorable, unfavorable: chart.unfavorable }))
+    : "";
+  const narrativeOnly = contentSections.filter((s) =>
+    !/section-mingpan|section-elements|section-radar/.test(s)
+  );
+  const narrativeXm = narrativeOnly.map((html) => {
+    // retitle section numbers visually via existing markup
+    return html.replace(/class="section"/, 'class="section" data-reveal');
+  }).join("\n");
+
   return `<!doctype html>
-<html lang="${escapeAttr(locale)}" class="report-longform" data-report-tier="${tier}"${isFree ? ' data-brief-layout="v2"' : ""}>
+<html lang="${escapeAttr(locale)}" class="report-longform report-xuanmo" data-report-tier="${tier}" data-brief-skin="xuanmo">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F1">
 <script>(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var m=document.querySelector('meta[name="viewport"]');if(m&&m.getAttribute("data-orasage-pc-viewport")){m.removeAttribute("data-orasage-pc-viewport");var c=m.getAttribute("content")||"";if(/width\\s*=\\s*1024/i.test(c))m.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover")}var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1")}catch(e){}})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1026,83 +1049,44 @@ export function buildReportPageHtml(options: ReportPageOptions): string {
 <meta property="og:url" content="${escapeAttr(shareUrl)}">
 <meta property="og:image" content="${escapeAttr(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${escapeAttr(share.title)}">
-<meta name="twitter:description" content="${escapeAttr(share.description)}">
-<meta name="twitter:image" content="${escapeAttr(ogImage)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,18..72,300;0,18..72,400;0,18..72,500;1,18..72,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>${REPORT_PAGE_CSS}</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>${XUANMO_REPORT_CSS}</style>
 </head>
-<body>
-<nav class="top-nav" id="topNav">
-  <div class="top-nav-inner">
-    <a class="nav-logo" href="${zh ? "https://orasage.com/zh-CN" : "https://orasage.com/en"}" rel="noopener">
-      <div class="nav-logo-mark"><div class="diamond-shape"></div><div class="diamond-inner"></div></div>
-      ${brandLockup}
-    </a>
-    <span class="nav-section-label">${zh ? "八字报告" : "Bazi Report"} · ${escapeHtml(options.planLabel)}</span>
-    <div class="nav-actions">
-      <button type="button" class="nav-share-btn" data-share-open>${zh ? "分享" : "Share"}</button>
-      <div class="nav-avatar" aria-hidden="true">${escapeHtml(avatarChar)}</div>
-    </div>
-  </div>
-</nav>
-
-<section class="hero" id="hero">
-  <div class="hero-issue">${escapeHtml(issue)}</div>
-  <div class="hero-content">
-    <h1 class="hero-headline">${escapeHtml(heroHeadline)}</h1>
-    <p class="hero-subhead">${escapeHtml(subhead)}</p>
-    <div class="hero-person-row">${personBits}</div>
-  </div>
-  <div class="hero-decoration" aria-hidden="true">
-    <div class="star-compass">
-      <span class="compass-n">☰</span><span class="compass-s">☷</span>
-      <span class="compass-e">☲</span><span class="compass-w">☵</span>
-      <div class="compass-center"><div class="compass-center-inner"></div></div>
-    </div>
-  </div>
-  <div class="scroll-indicator"><span>Scroll</span><div class="scroll-indicator-line"></div></div>
-</section>
-
-${tocItems ? `<div class="toc" id="toc"><ul class="toc-list">${tocItems}</ul></div>` : ""}
-
-<main>
-${contentSections.join("\n")}
+<body data-mode="detailed">
+${renderBgLayer()}
+${renderTopbar({ zh, brand: brandPrimary, mode: "detailed" })}
+${renderFrameOpen()}
+${renderHero({ zh, name, chart, gender, briefLead: chart.strength || subhead })}
+${xmPan}
+${xmWx}
+${narrativeXm}
 ${productHtml}
-</main>
-
-${paywallHtml}
-
-<footer class="footer">
-  <div class="footer-brand">${brandLockup}</div>
-  <p class="footer-tagline">${zh ? "命理与能量" : "The Art of Timing"}</p>
-  <div class="footer-links">
-    <a class="footer-link" href="${zh ? "https://orasage.com/zh-CN" : "https://orasage.com/en"}" target="_blank" rel="noopener">orasage.com</a>
-    <a class="footer-link" href="${zh ? "https://bazi.orasage.com/?lang=zh-CN" : "https://bazi.orasage.com/?lang=en"}" target="_blank" rel="noopener">${zh ? "八字排盘" : "Bazi"}</a>
-    <a class="footer-link" href="#" data-share-open>${zh ? "分享报告" : "Share"}</a>
+${renderFrameClose()}
+<footer class="xm-footer">
+  <div class="brand">${brandLockup}</div>
+  <div class="meta">
+    ${escapeHtml(copyrightLine(locale, date.getFullYear()))}<br>
+    ${zh
+      ? `本报告由 ${escapeHtml(brandSignature)} 八字命理系统生成，内容仅供文化娱乐与自我探索参考。`
+      : `Generated by ${escapeHtml(brandSignature)} for cultural exploration and entertainment only.`}<br>
+    <a href="${zh ? "https://orasage.com/zh-CN" : "https://orasage.com/en"}">orasage.com</a>
+    · <a href="${zh ? "https://bazi.orasage.com/?lang=zh-CN" : "https://bazi.orasage.com/?lang=en"}">${zh ? "八字排盘" : "Bazi"}</a>
   </div>
-  <p class="footer-copyright">${escapeHtml(copyrightLine(locale, date.getFullYear()))}</p>
-  <p class="footer-note">${zh
-    ? `本报告由 ${brandSignature} 八字命理系统生成，内容仅供文化娱乐与自我探索参考。`
-    : `Generated by ${brandSignature} for cultural exploration and entertainment only.`}</p>
 </footer>
 
 <button type="button" class="fab-share" data-share-open aria-label="Share">${zh ? "分享" : "Share"}</button>
-
 <div class="share-overlay" id="shareOverlay" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
   <div class="share-sheet">
     <div class="share-sheet-head">
       <div>
-        <h2 class="share-sheet-title" id="shareSheetTitle">${zh ? "分享我的八字速览" : "Share this reading"}</h2>
-        <p class="share-sheet-sub">${zh ? "按设计规范生成的分享卡与文案" : "Designed share card & caption"}</p>
+        <h2 class="share-sheet-title" id="shareSheetTitle">${zh ? "分享我的八字报告" : "Share this reading"}</h2>
       </div>
       <button type="button" class="share-close" data-share-close aria-label="Close">×</button>
     </div>
     <div class="share-card">
       <div class="share-card-brand">${brandLockup}</div>
-      <div class="share-card-issue">${escapeHtml(issue)}</div>
       <div class="share-card-headline">${escapeHtml(name)}</div>
       <p class="share-card-line">${escapeHtml(dayMasterLine || subhead)}</p>
       <p class="share-card-meta">${escapeHtml(options.planLabel)}${pillars ? ` · ${escapeHtml(pillars)}` : ""}</p>
@@ -1115,20 +1099,21 @@ ${paywallHtml}
       <button type="button" class="share-btn" id="shareWechat">${zh ? "微信 / 朋友圈" : "WeChat"}</button>
     </div>
     <div class="share-platforms">
-      <button type="button" class="share-platform" id="shareWeibo"><span class="share-platform-icon"><span>微</span></span>微博</button>
-      <button type="button" class="share-platform" id="shareX"><span class="share-platform-icon"><span>X</span></span>X</button>
-      <button type="button" class="share-platform" id="shareFacebook"><span class="share-platform-icon"><span>f</span></span>Facebook</button>
-      <button type="button" class="share-platform" id="shareLinkedIn"><span class="share-platform-icon"><span>in</span></span>LinkedIn</button>
-      <button type="button" class="share-platform" id="shareTelegram"><span class="share-platform-icon"><span>Tg</span></span>Telegram</button>
-      <button type="button" class="share-platform" id="shareEmail"><span class="share-platform-icon"><span>@</span></span>Email</button>
+      <button type="button" class="share-platform" id="shareWeibo">微博</button>
+      <button type="button" class="share-platform" id="shareX">X</button>
+      <button type="button" class="share-platform" id="shareFacebook">Facebook</button>
+      <button type="button" class="share-platform" id="shareLinkedIn">LinkedIn</button>
+      <button type="button" class="share-platform" id="shareTelegram">Telegram</button>
+      <button type="button" class="share-platform" id="shareEmail">Email</button>
     </div>
   </div>
 </div>
 <div class="share-toast" id="shareToast" role="status"></div>
-
 ${renderShareScript({ shareUrl, shareText: share.text, shareTitle: share.title })}
+${revealScript()}
 </body>
 </html>`;
+
 }
 
 /** 从旧免费页抽出说明正文：丢掉章节标题、命盘、五行图，只留叙述。 */

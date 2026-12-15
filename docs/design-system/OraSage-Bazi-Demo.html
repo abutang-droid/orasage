@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OraSage · 八字 · 乾造 庚午 己丑 庚子 庚辰</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   OraSage · 玄墨 v2.1 — 八字解析示范（图形化增强版）
+   参考：东方传统版八字五行报告页
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --ink-900:#12100D; --ink-800:#2A2723; --ink-700:#4A443C;
+  --ink-500:#6B655C; --ink-300:#8E877B; --ink-200:#CFC8BB; --ink-100:#E7E0D3;
+  --paper-000:#FFFFFF; --paper-050:#FBF8F1; --paper-100:#F4EEE0;
+  --paper-aged:#EDE4D0;
+  --cinnabar:#9E2B25; --cinnabar-deep:#7C1F1A; --cinnabar-light:#C25A50;
+  --xuan:#171310; --xuan-raised:#221D18;
+  --wood:#3F6B54; --fire:#9E2B25; --earth:#8C6A3F; --metal:#8A8172; --water:#2B3A44;
+  --r-seal:2px; --r-sm:4px; --r-md:8px; --r-lg:12px;
+  --line-hair:1px solid var(--ink-100);
+  --d1:120ms; --d2:240ms; --d3:420ms; --d4:800ms;
+  --ease-ink:cubic-bezier(.16,1,.3,1);
+  --ease-std:cubic-bezier(.2,0,0,1);
+}
+
+html,body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color:var(--ink-900);
+  font-size:16px;line-height:1.75;letter-spacing:.02em;background:var(--paper-050);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;text-spacing-trim:space-first;}
+.serif{font-family:"Source Han Serif SC","Songti SC","Noto Serif SC","SimSun",serif}
+.mono{font-family:"JetBrains Mono","SF Mono","Menlo",monospace;font-variant-numeric:tabular-nums;letter-spacing:0}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit}
+button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
+
+/* ══ 宣纸纹 + 云纹背景 ══ */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-layer .grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bg-layer .clouds{position:absolute;right:-60px;bottom:-80px;width:520px;height:520px;opacity:.09}
+.bg-layer .clouds svg{width:100%;height:100%}
+.bg-layer .clouds-left{position:absolute;left:-80px;top:30vh;width:320px;height:320px;opacity:.06;transform:scaleX(-1)}
+.bg-layer .clouds-left svg{width:100%;height:100%}
+body.no-grain .bg-layer .grain{opacity:0}
+
+/* ══ 朱砂外框 + 角饰 ══ */
+.frame{position:relative;z-index:2;max-width:900px;margin:32px auto;padding:40px clamp(28px,4vw,48px) 56px;
+  border:1px solid rgba(158,43,37,.4);background:rgba(251,248,241,.92);backdrop-filter:blur(4px)}
+/* 四角朱砂 L 角饰 —— 贴住内容 + 内边距的边界 */
+.frame::before,.frame::after{content:"";position:absolute;width:28px;height:28px;border:1.5px solid var(--cinnabar);opacity:.85}
+.frame::before{top:26px;left:26px;border-right:0;border-bottom:0}
+.frame::after{top:26px;right:26px;border-left:0;border-bottom:0}
+.frame .ca-bl,.frame .ca-br{position:absolute;width:28px;height:28px;border:1.5px solid var(--cinnabar);opacity:.85}
+.frame .ca-bl{bottom:26px;left:26px;border-right:0;border-top:0}
+.frame .ca-br{bottom:26px;right:26px;border-left:0;border-top:0}
+.frame .ca-void{position:absolute;inset:0;pointer-events:none}
+.frame .ca-void::before,.frame .ca-void::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:140px;height:1px;background:linear-gradient(90deg,transparent,rgba(158,43,37,.3),transparent)}
+.frame .ca-void::before{top:14px}
+.frame .ca-void::after{bottom:14px}
+
+/* ══ 顶栏 ══ */
+.topbar{position:sticky;top:0;z-index:50;height:56px;display:flex;align-items:center;gap:12px;
+  padding:0 clamp(16px,4vw,48px);background:rgba(251,248,241,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--ink-100)}
+.mark{width:22px;height:22px;color:var(--ink-900);flex:none}
+.brand{font-family:"Source Han Serif SC","Songti SC",serif;font-weight:600;letter-spacing:.08em;font-size:14px}
+.brand small{font-family:"JetBrains Mono",mono;font-size:10px;color:var(--ink-300);margin-left:6px;letter-spacing:.04em}
+.tabs{margin-left:auto;display:flex;align-items:center;gap:0;border:1px solid var(--ink-200);border-radius:var(--r-md);overflow:hidden}
+.tabs button{height:32px;padding:0 16px;font-size:12px;letter-spacing:.06em;color:var(--ink-500);
+  transition:color var(--d1),background var(--d1)}
+.tabs button.active{background:var(--ink-900);color:#fff}
+.tabs button:not(.active):hover{color:var(--ink-900);background:var(--paper-100)}
+.grain-btn{font-size:12px;letter-spacing:.05em;color:var(--ink-500);margin-left:4px;padding:6px;
+  border-bottom:1px solid transparent;transition:color var(--d1),border-color var(--d1)}
+.grain-btn:hover{color:var(--ink-900);border-color:var(--ink-200)}
+
+/* ══ 布局 ══ */
+main{position:relative;z-index:3;padding:8px clamp(12px,2vw,20px)}
+
+/* ══ Hero · 用户卡 ══ */
+.hero{padding:28px 0 clamp(32px,5vw,48px);border-bottom:1px solid var(--ink-200);margin-bottom:clamp(28px,5vw,44px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end}
+.hero .eyebrow{font-family:"JetBrains Mono",mono;font-size:10px;color:var(--ink-500);letter-spacing:.22em;margin-bottom:18px;display:flex;gap:8px;align-items:center;text-transform:uppercase}
+.hero .eyebrow::after{content:"";flex:1;height:1px;background:var(--ink-200)}
+.hero h1{font-family:"Source Han Serif SC","Songti SC",serif;font-size:clamp(28px,4.2vw,42px);line-height:1.15;letter-spacing:.05em;font-weight:700}
+.hero h1 .hanzi{background:linear-gradient(180deg,#12100D 0%,#4A443C 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .meta{margin-top:20px;color:var(--ink-500);font-size:13px;letter-spacing:.04em;display:flex;gap:20px;flex-wrap:wrap}
+.hero .meta span{display:flex;gap:6px;align-items:center}
+.hero .meta b{font-family:"Source Han Serif SC","Songti SC",serif;font-size:14px;color:var(--ink-900);font-weight:500}
+
+/* Hero 右侧：日主卡 + 四柱小卡 */
+.hero-right{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.ri-zhu-card{position:relative;width:96px;height:96px;background:linear-gradient(145deg,#12100D,#2A2723);color:#F4EEE0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--r-sm);
+  box-shadow:0 4px 14px rgba(18,16,13,.18);overflow:hidden}
+.ri-zhu-card::after{content:"";position:absolute;inset:4px;border:1px solid rgba(244,238,224,.15);border-radius:2px}
+.ri-zhu-card .gz{font-family:"Source Han Serif SC","Songti SC",serif;font-size:36px;font-weight:700;line-height:1.05;letter-spacing:0}
+.ri-zhu-card .lbl{font-family:"JetBrains Mono",mono;font-size:9px;letter-spacing:.22em;color:rgba(244,238,224,.55);margin-top:2px}
+.ri-zhu-card .seal-mini{position:absolute;bottom:7px;right:7px;width:22px;height:22px;background:var(--cinnabar);border-radius:1px;
+  display:grid;place-items:center;font-family:"Source Han Serif SC","Songti SC",serif;font-size:11px;color:#fff;font-weight:700}
+
+.mini-pillars{display:grid;grid-template-columns:repeat(4,60px);gap:6px}
+.mp{position:relative;height:72px;border:1px solid var(--ink-200);border-radius:2px;padding:7px 4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  background:linear-gradient(180deg,#FBF8F1 0%,#EDE4D0 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.mp.special{background:linear-gradient(180deg,#9E2B25 0%,#7C1F1A 100%);border-color:var(--cinnabar);color:#FBF8F1}
+.mp .pl{font-family:"Source Han Serif SC","Songti SC",serif;font-size:9px;letter-spacing:.18em;color:var(--ink-500)}
+.mp.special .pl{color:rgba(251,248,241,.7)}
+.mp .gz-top{font-family:"Source Han Serif SC","Songti SC",serif;font-size:20px;font-weight:700;line-height:1;letter-spacing:0}
+.mp .gz-bot{font-family:"Source Han Serif SC","Songti SC",serif;font-size:20px;font-weight:700;line-height:1;letter-spacing:0}
+.mp.special .gz-top,.mp.special .gz-bot{color:#fff}
+.mp .wx-row{display:flex;gap:2px;margin-top:2px}
+.mp .wx-row i{width:4px;height:4px;border-radius:50%;display:inline-block}
+.mp .wx-row i.w{background:var(--wood)}
+.mp .wx-row i.f{background:var(--fire)}
+.mp .wx-row i.e{background:var(--earth)}
+.mp .wx-row i.m{background:var(--metal)}
+.mp .wx-row i.x{background:var(--water)}
+.mp.special .wx-row i{box-shadow:0 0 0 .5px rgba(255,255,255,.4)}
+.mp .rz-mark{position:absolute;top:2px;right:2px;font-family:"JetBrains Mono",mono;font-size:7px;color:rgba(255,255,255,.8);letter-spacing:.1em}
+
+/* Hero 底部喜忌快览 */
+.hero-xiji{display:flex;gap:0;border-top:1px solid var(--ink-200);margin-top:24px}
+.hero-xiji .hx{flex:1;padding:16px 22px;border-right:1px solid var(--ink-200)}
+.hero-xiji .hx:last-child{border-right:0}
+.hero-xiji .hx .hl{font-family:"JetBrains Mono",mono;font-size:10px;letter-spacing:.2em;color:var(--ink-300);margin-bottom:6px}
+.hero-xiji .hx .hv{font-family:"Source Han Serif SC","Songti SC",serif;font-size:20px;letter-spacing:.08em;color:var(--ink-900)}
+.hero-xiji .hx.ji .hv{color:var(--cinnabar)}
+.hero-xiji .hx.yong .hv{color:var(--wood)}
+.hero-xiji .hx .hsub{font-size:11px;color:var(--ink-500);margin-top:5px;letter-spacing:.03em}
+
+@media (max-width:680px){
+  .hero-grid{grid-template-columns:1fr;gap:20px}
+  .hero-right{flex-direction:row;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+  .mini-pillars{grid-template-columns:repeat(4,1fr);flex:1;min-width:240px}
+}
+
+/* ══ 通用区块 ══ */
+.sec{padding-top:28px;margin-top:36px;border-top:1px solid var(--ink-200)}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-n{font-family:"Source Han Serif SC","Songti SC",serif;font-size:13px;color:var(--ink-300);letter-spacing:.14em}
+.sec-h h2{font-family:"Source Han Serif SC","Songti SC",serif;font-size:clamp(22px,2.8vw,28px);line-height:1.3;font-weight:700;letter-spacing:.04em}
+.sec-h .en{margin-left:auto;font-family:"JetBrains Mono",mono;font-size:10px;color:var(--ink-300);letter-spacing:.1em;text-transform:uppercase}
+.sec-lead{font-size:14px;color:var(--ink-500);max-width:44em;margin-bottom:22px;line-height:1.9}
+.h3{font-family:"Source Han Serif SC","Songti SC",serif;font-size:18px;font-weight:500;margin:32px 0 10px;color:var(--ink-900);letter-spacing:.04em}
+.h3::before{content:"";display:inline-block;width:14px;height:1px;background:var(--cinnabar);margin-right:10px;vertical-align:middle}
+
+/* ══ 四柱排盘 ══ */
+.pan{display:grid;grid-template-columns:64px repeat(4,1fr);gap:0;border:var(--line-hair);
+  background:var(--ink-100);overflow:hidden;margin-top:6px}
+.pan .row{background:var(--paper-000)}
+.pan .row>div{padding:14px 8px;border-bottom:1px solid var(--ink-100);min-height:52px;
+  display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:3px}
+.pan .row:last-child>div{border-bottom:0}
+.pan .row>div:not(:last-child){border-right:1px solid var(--ink-100)}
+.pan .row.head>div{background:var(--paper-100);font-family:"Source Han Serif SC","Songti SC",serif;font-size:15px;color:var(--ink-700);font-weight:500;letter-spacing:.1em;padding-top:16px;padding-bottom:16px}
+.pan .row.label>div{background:var(--paper-100);font-family:"JetBrains Mono",mono;font-size:10px;color:var(--ink-300);letter-spacing:.06em;justify-content:flex-start;padding-left:12px}
+.pan .zhi{font-family:"Source Han Serif SC","Songti SC",serif;font-size:clamp(22px,3.5vw,30px);font-weight:700;line-height:1;color:var(--ink-900);letter-spacing:.02em}
+.pan .tian{font-family:"Source Han Serif SC","Songti SC",serif;font-size:clamp(13px,2vw,16px);color:var(--ink-700);letter-spacing:.04em}
+.pan .wuxing{display:inline-flex;gap:3px;margin-top:4px}
+.pan .wuxing i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.pan .wuxing i.w{background:var(--wood)}
+.pan .wuxing i.f{background:var(--fire)}
+.pan .wuxing i.e{background:var(--earth)}
+.pan .wuxing i.m{background:var(--metal)}
+.pan .wuxing i.x{background:var(--water)}
+.pan .shen{font-size:12px;color:var(--ink-500);margin-top:2px;letter-spacing:.03em}
+.pan .cang{font-size:11px;color:var(--ink-500);line-height:1.5;letter-spacing:.03em}
+.pan .cang b{font-family:"Source Han Serif SC","Songti SC",serif;color:var(--ink-700);font-weight:400}
+.pan .na{font-size:10px;color:var(--ink-300);letter-spacing:.04em;font-family:"JetBrains Mono",mono}
+.pan .row>div:first-child{background:var(--paper-100);color:var(--ink-700);font-family:"Source Han Serif SC","Songti SC",serif;font-size:13px;font-weight:500;justify-content:center}
+.pan .row.shi>div{font-family:"Source Han Serif SC","Songti SC",serif;font-size:13px;color:var(--ink-700);letter-spacing:.06em}
+.pan .row.shi>div b{color:var(--cinnabar);font-weight:500}
+
+/* 藏干可视化行 */
+.pan .row.cang-viz>div{padding:10px 8px;background:var(--paper-050)}
+.cang-dots{display:flex;gap:6px;align-items:center;justify-content:center}
+.cang-dots svg{width:26px;height:26px}
+.cang-dots .cd-label{font-size:9px;color:var(--ink-500);font-family:"Source Han Serif SC","Songti SC",serif;letter-spacing:.02em}
+
+@media (max-width:560px){
+  .pan{grid-template-columns:48px repeat(4,1fr)}
+  .pan .row.cang,.pan .row.na,.pan .row.cang-viz{display:none}
+  .pan .zhi{font-size:22px}
+  .pan .head>div,.pan .row.label>div{font-size:12px}
+  .pan .shen{font-size:11px}
+}
+
+/* ══ 五行三联图 ══ */
+.wx-triptych{display:grid;grid-template-columns:300px 1fr 280px;gap:24px;align-items:center;margin-top:8px}
+.wx-triptych .sec-fg{grid-column:1/-1;margin-bottom:-12px}
+@media (max-width:860px){
+  .wx-triptych{grid-template-columns:1fr;gap:28px}
+}
+
+/* 罗盘容器 */
+.luopan{position:relative;width:100%;aspect-ratio:1;max-width:300px;margin:0 auto}
+.luopan svg{width:100%;height:100%;overflow:visible}
+.luopan .lp-center-text{font-family:"Source Han Serif SC","Songti SC",serif}
+.luopan .lp-center-num{font-family:"JetBrains Mono",mono;font-variant-numeric:tabular-nums}
+
+/* 墨色条形图 */
+.mo-bars{display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.mo-row{display:grid;grid-template-columns:32px 1fr 40px;gap:10px;align-items:center}
+.mo-row .mrh{font-family:"Source Han Serif SC","Songti SC",serif;font-size:15px;font-weight:500;text-align:right}
+.mo-row .mrb{height:14px;background:var(--ink-100);border-radius:2px;position:relative;overflow:hidden}
+.mo-row .mri{position:absolute;inset:0;transform-origin:left center;animation:moFill 900ms var(--ease-ink) forwards}
+.mo-row .mrv{font-family:"JetBrains Mono",mono;font-size:13px;color:var(--ink-700);text-align:left;font-variant-numeric:tabular-nums}
+@keyframes moFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 雷达图 */
+.radar{position:relative;width:100%;aspect-ratio:1;max-width:280px;margin:0 auto}
+.radar svg{width:100%;height:100%;overflow:visible}
+
+/* ══ 喜忌条 ══ */
+.xiji{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:22px}
+@media (max-width:640px){.xiji{grid-template-columns:1fr}}
+.xiji .cell{background:var(--paper-000);padding:20px 18px;display:flex;flex-direction:column;gap:6px}
+.xiji .cell h4{font-family:"Source Han Serif SC","Songti SC",serif;font-size:14px;color:var(--ink-500);letter-spacing:.14em;font-weight:500;display:flex;gap:6px;align-items:center}
+.xiji .cell h4::before{content:"";width:8px;height:8px;border-radius:50%;display:inline-block}
+.xiji .yong h4::before{background:var(--cinnabar)}
+.xiji .ji h4::before{background:var(--wood)}
+.xiji .xian h4::before{background:var(--ink-500)}
+.xiji .cell .words{font-family:"Source Han Serif SC","Songti SC",serif;font-size:22px;letter-spacing:.12em;color:var(--ink-900);line-height:1.3;font-weight:500}
+.xiji .cell .desc{font-size:12px;color:var(--ink-500);line-height:1.8;letter-spacing:.03em;margin-top:4px}
+.xiji .yong .words{color:var(--cinnabar)}
+.xiji .ji .words{color:var(--wood)}
+
+/* ══ 大运概览 + 折线 ══ */
+.dayun-wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:var(--line-hair);background:var(--ink-100)}
+@media (max-width:560px){.dayun-wrap{grid-template-columns:repeat(3,1fr)}}
+.dy{background:var(--paper-000);border-right:1px solid var(--ink-100);border-bottom:1px solid var(--ink-100);padding:16px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;position:relative}
+.dy:last-child{border-right:0}
+.dy .zhi{font-family:"Source Han Serif SC","Songti SC",serif;font-size:22px;font-weight:700;color:var(--ink-900);letter-spacing:.02em;line-height:1}
+.dy .shen{font-size:11px;color:var(--ink-500);letter-spacing:.06em;margin-top:2px}
+.dy .range{font-family:"JetBrains Mono",mono;font-size:10px;color:var(--ink-300);letter-spacing:.02em;margin-top:auto}
+.dy .badge{position:absolute;top:8px;right:8px;width:10px;height:10px}
+.dy.good .zhi{color:var(--wood)}
+.dy.good .badge{color:var(--wood)}
+.dy.bad .zhi{color:var(--cinnabar)}
+.dy.bad .badge{color:var(--cinnabar)}
+.dy.neutral .zhi{color:var(--ink-700)}
+.dy.neutral .badge{color:var(--ink-500)}
+
+/* 大运折线图 */
+.dy-chart{margin-top:24px;width:100%;height:160px}
+.dy-chart svg{width:100%;height:100%;overflow:visible}
+
+/* 吉凶徽记（SVG 复用） */
+.jixi-badge{display:inline-block;width:12px;height:12px}
+
+/* ══ 太极 · 日主能量 ══ */
+.taiji-row{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;margin-top:8px;padding:20px;background:var(--paper-050);border:1px solid var(--ink-100)}
+.taiji-row svg{width:100px;height:100px}
+.taiji-row .tr-t{font-family:"Source Han Serif SC","Songti SC",serif;font-size:15px;color:var(--ink-700);letter-spacing:.04em;margin-bottom:6px}
+.taiji-row .tr-d{font-size:13px;color:var(--ink-500);line-height:1.9}
+@media (max-width:560px){.taiji-row{grid-template-columns:1fr}.taiji-row svg{margin:0 auto}}
+
+/* ══ 十神关系图 ══ */
+.shishen-wrap{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center;margin-top:12px}
+.shishen-wrap svg{width:100%;max-width:280px;aspect-ratio:1;margin:0 auto;display:block}
+.shishen-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px;color:var(--ink-700)}
+.shishen-legend .sl-row{display:flex;gap:8px;align-items:center}
+.shishen-legend .sl-line{width:20px;height:2px}
+.shishen-legend .sl-name{font-family:"Source Han Serif SC","Songti SC",serif}
+@media (max-width:680px){.shishen-wrap{grid-template-columns:1fr}}
+
+/* ══ 解读段落 ══ */
+.quote-block{border-left:1px solid var(--ink-900);padding:14px 22px;margin:22px 0;background:var(--paper-000);position:relative}
+.quote-block::before{content:"";position:absolute;left:-5px;top:12px;width:9px;height:9px;background:var(--ink-900)}
+.quote-block .q{font-family:"Source Han Serif SC","Songti SC",serif;font-size:17px;line-height:1.9;color:var(--ink-700);letter-spacing:.04em}
+.quote-block .src{font-size:11px;color:var(--ink-500);letter-spacing:.1em;margin-top:10px;font-family:"JetBrains Mono",mono}
+.analysis{font-size:15px;line-height:1.9;color:var(--ink-800);max-width:46em}
+.analysis p{margin-bottom:14px}
+.analysis b{color:var(--ink-900);font-weight:500}
+.analysis .hl{background:rgba(158,43,37,.08);color:var(--cinnabar-deep);padding:0 2px;border-radius:1px}
+
+/* ══ 流年表 ══ */
+.ln-table{width:100%;border-collapse:collapse;margin-top:12px}
+.ln-table th,.ln-table td{padding:12px 14px;border-bottom:1px solid var(--ink-100);text-align:left}
+.ln-table th{background:var(--paper-100);font-size:11px;letter-spacing:.1em;color:var(--ink-500);font-weight:400;font-family:"JetBrains Mono",mono}
+.ln-table td.num{font-family:"JetBrains Mono",mono;font-size:12px;color:var(--ink-300)}
+.ln-table td.tag{font-family:"Source Han Serif SC","Songti SC",serif;font-size:14px;color:var(--ink-900)}
+.ln-table td.ping{font-family:"JetBrains Mono",mono;font-size:11px;color:var(--wood);letter-spacing:.1em}
+.ln-table td.zhong{font-family:"JetBrains Mono",mono;font-size:11px;color:var(--ink-500);letter-spacing:.1em}
+.ln-table td.xiong{font-family:"JetBrains Mono",mono;font-size:11px;color:var(--cinnabar);letter-spacing:.1em}
+.ln-table td.comment{font-size:13px;color:var(--ink-700);line-height:1.7}
+
+/* ══ 分项卡 ══ */
+.trait-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:16px}
+.trait{background:var(--paper-000);padding:22px 24px}
+.trait h4{font-family:"Source Han Serif SC","Songti SC",serif;font-size:16px;font-weight:500;margin-bottom:8px;display:flex;gap:10px;align-items:center;letter-spacing:.06em}
+.trait h4::before{content:"";width:12px;height:1px;background:var(--ink-900)}
+.trait p{font-size:14px;line-height:1.9;color:var(--ink-700)}
+
+/* ══ 宜忌 ══ */
+.yiji{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:16px}
+@media (max-width:560px){.yiji{grid-template-columns:1fr}}
+.yiji .cell{background:var(--paper-000);padding:22px 24px}
+.yiji h4{font-family:"Source Han Serif SC","Songti SC",serif;font-size:13px;color:var(--ink-500);letter-spacing:.14em;margin-bottom:10px}
+.yiji ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.yiji li{font-family:"Source Han Serif SC","Songti SC",serif;font-size:16px;letter-spacing:.08em;color:var(--ink-900);line-height:1.6}
+.yiji li::before{content:"—";color:var(--ink-300);margin-right:10px}
+
+/* ══ 显隐 ══ */
+body[data-mode="simple"] .detail{display:none}
+body[data-mode="simple"] .hide-detailed{display:block}
+body[data-mode="detailed"] .hide-detailed{display:none}
+body[data-mode="detailed"] .detail{display:block}
+
+/* ══ 滚动入场 ══ */
+[data-reveal]{opacity:0;transform:translateY(10px);transition:opacity var(--d3) var(--ease-ink),transform var(--d3) var(--ease-ink)}
+[data-reveal].in{opacity:1;transform:none}
+@supports (view-timeline:--x){
+  [data-reveal]{animation:rvr both linear;animation-timeline:view();animation-range:entry 0% exit 6%}
+  @keyframes rvr{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  [data-reveal]{opacity:1;transform:none}
+}
+
+/* SVG 动画 */
+.luopan .lp-wedge{transition:opacity 600ms var(--ease-ink)}
+.luopan .lp-ring{stroke-dasharray:1000;stroke-dashoffset:1000;animation:lpDraw 1100ms var(--ease-ink) forwards}
+@keyframes lpDraw{to{stroke-dashoffset:0}}
+.radar .rd-area{opacity:0;animation:rdIn 700ms 200ms var(--ease-ink) forwards}
+@keyframes rdIn{to{opacity:.55}}
+.radar .rd-outline{stroke-dasharray:1000;stroke-dashoffset:1000;animation:lpDraw 900ms var(--ease-ink) forwards}
+.dy-chart .dyl-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:lpDraw 1200ms var(--ease-ink) forwards}
+.dy-chart .dyl-dot{opacity:0;animation:rdIn 500ms var(--ease-ink) forwards}
+.shishen-wrap .ssl-line{opacity:0;animation:sslIn 500ms var(--ease-ink) forwards}
+@keyframes sslIn{to{opacity:1}}
+
+/* ══ Toast ══ */
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);z-index:80;
+  background:var(--ink-900);color:var(--paper-050);font-family:"JetBrains Mono",mono;font-size:11px;letter-spacing:.04em;
+  padding:10px 18px;border-radius:var(--r-sm);opacity:0;pointer-events:none;
+  transition:opacity var(--d2),transform var(--d2) var(--ease-ink)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ══ 页脚 ══ */
+footer{background:var(--xuan);color:rgba(244,238,224,.75);margin:40px -40px -56px;padding:40px clamp(28px,4vw,48px);
+  display:flex;gap:32px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+footer .brand{font-family:"Source Han Serif SC","Songti SC",serif;font-size:15px;letter-spacing:.14em;color:rgba(244,238,224,.9)}
+footer .meta{font-family:"JetBrains Mono",mono;font-size:10px;letter-spacing:.06em;color:rgba(244,238,224,.5);line-height:2}
+</style>
+</head>
+<body data-mode="detailed">
+
+<!-- ════════════════ 背景层 ════════════════ -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="grain"></div>
+  <div class="clouds">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#12100D" fill-opacity=".5">
+        <path d="M30 140c-8 0-14-6-14-14s6-14 14-14c2 0 4 .5 6 1C33 103 47 95 61 95c4 0 8 .5 11 1.5C77 84 92 76 109 76c19 0 35 10 43 25 2-1 5-1.5 7-1.5 10 0 18 8 18 18 0 3-.7 5.5-1.8 7.7C180 142 165 150 147 150c-12 0-22-4-29-11-4 2-8 3-13 3-7 0-14-3-18-8-3 5-9 8-15 8-11 0-20-8-22-19-1.4 1-3 1.5-4.5 1.5-3 0-5.5-2.5-5.5-5.5s2.5-5.5 5.5-5.5c1 0 2 .3 2.8.7z"/>
+        <path d="M135 175c-6 0-11-5-11-11s5-11 11-11c1.5 0 3 .3 4 1 2.5-3.5 7-6 12-6 2 0 4 .3 5.5.9 2-3.4 6-5.9 11-5.9 7.5 0 13.5 6 13.5 13.5 0 1.8-.4 3.5-1 5 3 2 5 5.5 5 9.5 0 7-5.5 12.5-12.5 12.5-3 0-5.8-1-8-2.6-2.2 1-4.7 1.6-7.5 1.6-6 0-11-3-13-7.5-.7.3-1.5.4-2.3.4-2 0-3.7-1.7-3.7-3.7s1.7-3.7 3.7-3.7c.7 0 1.3.2 1.9.5.2 0 .4-.1.6-.1.3 0 .5 0 .8.1z"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════ 顶栏 ════════════════ -->
+<header class="topbar">
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <path fill="currentColor" d="M75.24 13.96 A44 44 0 1 1 86.04 24.76 L77.85 30.50 A34 34 0 1 0 69.50 22.15 Z"/>
+    <circle cx="50" cy="50" r="5" fill="currentColor"/>
+  </svg>
+  <span class="brand">OraSage<small>BAZI</small></span>
+  <div class="tabs" role="tablist" aria-label="解析详细程度">
+    <button role="tab" aria-controls="simple" id="tabSimple">简版</button>
+    <button role="tab" aria-controls="detailed" id="tabDetailed" class="active">详细</button>
+  </div>
+  <button class="grain-btn" id="grainBtn" aria-pressed="true">宣纸纹</button>
+</header>
+
+<!-- ════════════════ 外框容器 ════════════════ -->
+<div class="frame" data-reveal>
+  <span class="ca-bl"></span><span class="ca-br"></span>
+  <div class="ca-void"></div>
+
+<main>
+
+<!-- ════════════════ Hero ════════════════ -->
+<div class="hero" data-reveal>
+  <div class="eyebrow">乾造 · 四柱八字 · BAZI / SZ</div>
+  <div class="hero-grid">
+    <div>
+      <h1><span class="hanzi">庚午　己丑　庚子　庚辰</span></h1>
+      <div class="meta">
+        <span><b>男</b> · 1990-01-10</span>
+        <span><b>真太阳时</b> 07:52 · 辰时</span>
+        <span><b>上海</b> · 东经 121.47°</span>
+        <span><b>小寒后</b> 4 日 · 丑月</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="ri-zhu-card" aria-label="日主 庚">
+        <div class="gz">庚</div>
+        <div class="lbl">日主 · METAL</div>
+        <div class="seal-mini">庚</div>
+      </div>
+      <div class="mini-pillars">
+        <div class="mp"><div class="pl">年柱</div><div class="gz-top">庚</div><div class="gz-bot">午</div><div class="wx-row"><i class="m"></i><i class="f"></i></div></div>
+        <div class="mp"><div class="pl">月柱</div><div class="gz-top">己</div><div class="gz-bot">丑</div><div class="wx-row"><i class="e"></i><i class="e"></i></div></div>
+        <div class="mp special"><div class="pl">日柱</div><div class="rz-mark">日主</div><div class="gz-top">庚</div><div class="gz-bot">子</div><div class="wx-row"><i class="m"></i><i class="x"></i></div></div>
+        <div class="mp"><div class="pl">时柱</div><div class="gz-top">庚</div><div class="gz-bot">辰</div><div class="wx-row"><i class="m"></i><i class="e"></i></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-xiji">
+    <div class="hx yong"><div class="hl">喜用神 · FAVORED</div><div class="hv">甲木　丙火</div><div class="hsub">疏土暖局 · 补原局之不足</div></div>
+    <div class="hx ji"><div class="hl">忌神 · AVERSED</div><div class="hv">己土　辛金</div><div class="hsub">土燥金埋 · 身旺不宜再生</div></div>
+    <div class="hx"><div class="hl">闲神 · NEUTRAL</div><div class="hv">癸水　庚金</div><div class="hsub">日主本身 · 不增不减</div></div>
+  </div>
+</div>
+
+<!-- ════════════════ 一 四柱排盘 ════════════════ -->
+<section class="sec" id="pan" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">一</span>
+    <h2>四柱排盘</h2>
+    <span class="en">FOUR PILLARS</span>
+  </div>
+  <p class="sec-lead">庚金日主，生于丑月。丑为湿土，本气己土，藏癸水、辛金。土寒金藏，待丙火暖土、甲木疏土。</p>
+
+  <div class="pan" role="table" aria-label="四柱八字排盘">
+    <div class="row head" style="display:contents">
+      <div></div><div>年柱</div><div>月柱</div><div>日柱 · 日主</div><div>时柱</div>
+    </div>
+    <div class="row label" style="display:contents">
+      <div></div><div>1990 · 庚午</div><div>己丑</div><div>庚子</div><div>庚辰</div>
+    </div>
+    <div class="row zhi" style="display:contents">
+      <div>地支</div>
+      <div><span class="zhi">午</span><div class="wuxing"><i class="f"></i></div><div class="shen">伤官</div></div>
+      <div><span class="zhi">丑</span><div class="wuxing"><i class="e"></i></div><div class="shen">正印</div></div>
+      <div><span class="zhi">子</span><div class="wuxing"><i class="x"></i></div><div class="shen">食神</div></div>
+      <div><span class="zhi">辰</span><div class="wuxing"><i class="e"></i></div><div class="shen">偏印</div></div>
+    </div>
+    <div class="row tian" style="display:contents">
+      <div>天干</div>
+      <div><span class="tian">庚</span><div class="wuxing"><i class="m"></i></div><div class="shen">比肩</div></div>
+      <div><span class="tian">己</span><div class="wuxing"><i class="e"></i></div><div class="shen">正印</div></div>
+      <div><span class="tian">庚</span><div class="wuxing"><i class="m"></i></div><div class="shen"><b style="color:var(--cinnabar)">日主</b></div></div>
+      <div><span class="tian">庚</span><div class="wuxing"><i class="m"></i></div><div class="shen">比肩</div></div>
+    </div>
+    <div class="row shi" style="display:contents">
+      <div>十神</div>
+      <div>比肩 · <b>伤官</b></div>
+      <div><b>正印</b> · 正印</div>
+      <div><b>日主</b> · 食神</div>
+      <div>比肩 · <b>偏印</b></div>
+    </div>
+    <div class="row cang-viz" style="display:contents">
+      <div>藏干</div>
+      <div>
+        <div class="cang-dots" aria-label="午 藏干强度">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#9E2B25" stroke-width="3" stroke-linecap="round" stroke-dasharray="39.6 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6.5" text-anchor="middle" fill="#9E2B25" font-family="Source Han Serif SC, Songti SC, serif">丁</text></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#8C6A3F" stroke-width="3" stroke-linecap="round" stroke-dasharray="17 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6.5" text-anchor="middle" fill="#8C6A3F" font-family="Source Han Serif SC, Songti SC, serif">己</text></svg>
+        </div>
+      </div>
+      <div>
+        <div class="cang-dots" aria-label="丑 藏干强度">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#8C6A3F" stroke-width="3" stroke-linecap="round" stroke-dasharray="33.9 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#8C6A3F" font-family="Source Han Serif SC, Songti SC, serif">己</text></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#2B3A44" stroke-width="3" stroke-linecap="round" stroke-dasharray="11.3 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#2B3A44" font-family="Source Han Serif SC, Songti SC, serif">癸</text></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#8A8172" stroke-width="3" stroke-linecap="round" stroke-dasharray="11.3 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#8A8172" font-family="Source Han Serif SC, Songti SC, serif">辛</text></svg>
+        </div>
+      </div>
+      <div>
+        <div class="cang-dots" aria-label="子 藏干强度">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#2B3A44" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.5 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6.5" text-anchor="middle" fill="#2B3A44" font-family="Source Han Serif SC, Songti SC, serif">癸</text></svg>
+        </div>
+      </div>
+      <div>
+        <div class="cang-dots" aria-label="辰 藏干强度">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#8C6A3F" stroke-width="3" stroke-linecap="round" stroke-dasharray="28.3 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#8C6A3F" font-family="Source Han Serif SC, Songti SC, serif">戊</text></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#3F6B54" stroke-width="3" stroke-linecap="round" stroke-dasharray="17 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#3F6B54" font-family="Source Han Serif SC, Songti SC, serif">乙</text></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#E7E0D3" stroke-width="3"/><circle cx="12" cy="12" r="9" fill="none" stroke="#2B3A44" stroke-width="3" stroke-linecap="round" stroke-dasharray="11.3 56.5" transform="rotate(-90 12 12)"/><text x="12" y="13" font-size="6" text-anchor="middle" fill="#2B3A44" font-family="Source Han Serif SC, Songti SC, serif">癸</text></svg>
+        </div>
+      </div>
+    </div>
+    <div class="row cang" style="display:contents">
+      <div class="row-label">藏干</div>
+      <div class="cang"><b>丁</b>(0.7)<br>己(0.3)</div>
+      <div class="cang"><b>己</b>(0.6)<br>癸(0.2) 辛(0.2)</div>
+      <div class="cang"><b>癸</b>(1.0)</div>
+      <div class="cang"><b>戊</b>(0.5)<br>乙(0.3) 癸(0.2)</div>
+    </div>
+    <div class="row na" style="display:contents">
+      <div>纳音</div>
+      <div class="na">路旁土</div>
+      <div class="na">霹雳火</div>
+      <div class="na">壁上土</div>
+      <div class="na">白蜡金</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ 二 五行分布 ════════════════ -->
+<section class="sec" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">二</span>
+    <h2>五行分布</h2>
+    <span class="en">FIVE ELEMENTS</span>
+  </div>
+
+  <!-- 三联图：罗盘 + 墨色条 + 雷达图 -->
+  <div class="wx-triptych">
+
+    <!-- 五行罗盘 · 按 木1/火1/土5/金4/水2 比例 -->
+    <!-- 扇形角度 = count/13*360°；r=135；顺时针：木→火→土→金→水 -->
+    <div class="luopan" aria-label="五行罗盘">
+      <svg viewBox="-150 -150 300 300">
+        <!-- 外环刻度 -->
+        <circle cx="0" cy="0" r="142" fill="none" stroke="#CFC8BB" stroke-width="1" stroke-dasharray="2 4"/>
+        <circle cx="0" cy="0" r="128" fill="none" stroke="#CFC8BB" stroke-width="1"/>
+        <!-- 五个楔形（r=135，路径按 count/13 * 360° 精确计算） -->
+        <g class="lp-sectors">
+          <!-- 木 1 → 27.69°  起始 -103.85° → 结束 -76.15° -->
+          <path class="lp-wedge" d="M0 0 L-32 -131 A135 135 0 0 1 32 -131 Z" fill="#3F6B54" fill-opacity=".82"/>
+          <!-- 火 1 → 27.69°  起始 -76.15° → 结束 -48.46° -->
+          <path class="lp-wedge" d="M0 0 L32 -131 A135 135 0 0 1 90 -101 Z" fill="#9E2B25" fill-opacity=".82"/>
+          <!-- 土 5 → 138.46° 起始 -48.46° → 结束 90° -->
+          <path class="lp-wedge" d="M0 0 L90 -101 A135 135 0 0 1 0 135 Z" fill="#8C6A3F" fill-opacity=".88"/>
+          <!-- 金 4 → 110.77° 起始 90° → 结束 200.77° -->
+          <path class="lp-wedge" d="M0 0 L0 135 A135 135 0 0 1 -126 -48 Z" fill="#8A8172" fill-opacity=".85"/>
+          <!-- 水 2 → 55.38°  起始 200.77° → 闭合 -103.85° -->
+          <path class="lp-wedge" d="M0 0 L-126 -48 A135 135 0 0 1 -32 -131 Z" fill="#2B3A44" fill-opacity=".82"/>
+        </g>
+        <!-- 分隔线（对齐扇形边界） -->
+        <g stroke="#FBF8F1" stroke-width="1.2" opacity=".9">
+          <line x1="0" y1="0" x2="-32" y2="-131"/>
+          <line x1="0" y1="0" x2="90" y2="-101"/>
+          <line x1="0" y1="0" x2="0" y2="135"/>
+          <line x1="0" y1="0" x2="-126" y2="-48"/>
+        </g>
+        <!-- 中宫 -->
+        <circle cx="0" cy="0" r="62" fill="#FBF8F1"/>
+        <circle cx="0" cy="0" r="62" fill="none" stroke="#12100D" stroke-width="1"/>
+        <text x="0" y="-14" text-anchor="middle" font-size="11" fill="#6B655C" font-family="JetBrains Mono, monospace" letter-spacing="2">最　旺</text>
+        <text x="0" y="14" text-anchor="middle" font-size="34" fill="#8C6A3F" class="lp-center-text" font-family="Source Han Serif SC, Songti SC, serif" font-weight="700" letter-spacing="2">土</text>
+        <text x="0" y="34" text-anchor="middle" font-size="12" fill="#4A443C" font-family="JetBrains Mono, monospace" class="lp-center-num">5　·　38%</text>
+        <!-- 五行标签（在各扇形中心角外侧，r≈148） -->
+        <text x="0" y="-146" text-anchor="middle" font-size="12" fill="#3F6B54" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500">木　1</text>
+        <text x="104" y="-104" text-anchor="middle" font-size="12" fill="#9E2B25" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500">火　1</text>
+        <text x="0" y="152" text-anchor="middle" font-size="12" fill="#8C6A3F" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500">土　5</text>
+        <text x="-104" y="104" text-anchor="middle" font-size="12" fill="#8A8172" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500">金　4</text>
+        <text x="-104" y="-104" text-anchor="middle" font-size="12" fill="#2B3A44" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500">水　2</text>
+      </svg>
+    </div>
+
+    <!-- 墨色条形图 -->
+    <div class="mo-bars" aria-label="五行气数条">
+      <div class="mo-row"><div class="mrh" style="color:#8C6A3F">土</div><div class="mrb"><div class="mri" style="width:100%;background:linear-gradient(90deg,#12100D 0%,#4A443C 60%,#8C6A3F 100%)"></div></div><div class="mrv" style="color:#8C6A3F">5</div></div>
+      <div class="mo-row"><div class="mrh" style="color:#8A8172">金</div><div class="mrb"><div class="mri" style="width:80%;background:linear-gradient(90deg,#12100D 0%,#4A443C 60%,#8A8172 100%)"></div></div><div class="mrv" style="color:#8A8172">4</div></div>
+      <div class="mo-row"><div class="mrh" style="color:#2B3A44">水</div><div class="mrb"><div class="mri" style="width:40%;background:linear-gradient(90deg,#12100D 0%,#4A443C 60%,#2B3A44 100%)"></div></div><div class="mrv" style="color:#2B3A44">2</div></div>
+      <div class="mo-row"><div class="mrh" style="color:#3F6B54">木</div><div class="mrb"><div class="mri" style="width:20%;background:linear-gradient(90deg,#12100D 0%,#4A443C 60%,#3F6B54 100%)"></div></div><div class="mrv" style="color:#3F6B54">1</div></div>
+      <div class="mo-row"><div class="mrh" style="color:#9E2B25">火</div><div class="mrb"><div class="mri" style="width:20%;background:linear-gradient(90deg,#12100D 0%,#4A443C 60%,#9E2B25 100%)"></div></div><div class="mrv" style="color:#9E2B25">1</div></div>
+      <div style="margin-top:12px;font-size:12px;color:#8E877B;font-family:'JetBrains Mono',mono;letter-spacing:.06em">五行总数　13　·　土最旺</div>
+    </div>
+
+    <!-- 五边形雷达图 · 与条形图数据严格一致 -->
+    <!-- 归一化 value/5；最大半径 120 -->
+    <!-- 角度（上起顺时针，每 72°）：木=-90° 火=-18° 土=54° 金=126° 水=198° -->
+    <div class="radar" aria-label="五行雷达图">
+      <svg viewBox="-150 -150 300 300">
+        <!-- 背景五边形（满值 r=120） -->
+        <polygon points="0,-120 114,-37 71,97 -71,97 -114,-37" fill="none" stroke="#CFC8BB" stroke-width="1"/>
+        <polygon points="0,-90 85,-28 53,73 -53,73 -85,-28" fill="none" stroke="#CFC8BB" stroke-width="1"/>
+        <polygon points="0,-60 57,-18 35,49 -35,49 -57,-18" fill="none" stroke="#CFC8BB" stroke-width="1"/>
+        <polygon points="0,-30 28,-9 17,24 -17,24 -28,-9" fill="none" stroke="#CFC8BB" stroke-width="1"/>
+        <!-- 数据区：木(1,24) 火(1,24) 土(5,120) 金(4,96) 水(2,48) -->
+        <!-- 精确坐标：木(0,-24) 火(23,-7) 土(71,97) 金(-56,78) 水(-46,-15) -->
+        <polygon class="rd-area" points="0,-24 23,-7 71,97 -56,78 -46,-15" fill="#12100D"/>
+        <polygon class="rd-outline" points="0,-24 23,-7 71,97 -56,78 -46,-15" fill="none" stroke="#12100D" stroke-width="1.4"/>
+        <!-- 顶点圆圈 -->
+        <circle cx="0" cy="-24" r="4" fill="#3F6B54"/>
+        <circle cx="23" cy="-7" r="4" fill="#9E2B25"/>
+        <circle cx="71" cy="97" r="5" fill="#8C6A3F"/>
+        <circle cx="-56" cy="78" r="4" fill="#8A8172"/>
+        <circle cx="-46" cy="-15" r="4" fill="#2B3A44"/>
+        <!-- 标签 -->
+        <text x="0" y="-136" text-anchor="middle" font-size="13" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500" fill="#3F6B54">木　1</text>
+        <text x="138" y="-36" text-anchor="middle" font-size="13" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500" fill="#9E2B25">火　1</text>
+        <text x="100" y="132" text-anchor="middle" font-size="13" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500" fill="#8C6A3F">土　5</text>
+        <text x="-100" y="132" text-anchor="middle" font-size="13" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500" fill="#8A8172">金　4</text>
+        <text x="-138" y="-36" text-anchor="middle" font-size="13" font-family="Source Han Serif SC, Songti SC, serif" font-weight="500" fill="#2B3A44">水　2</text>
+      </svg>
+    </div>
+  </div>
+
+  <p class="analysis" style="margin-top:26px">
+    丑月土旺（土当令），天干己土透月干，年支午火生土、日支子水泄土、时支辰土比助。<b>土五、金四，全局偏燥</b>。庚金得根于辰中辛金、丑中辛金，自身不弱，但层层印星包裹，<span class="hl">金气受制</span>——印强夺食，日主被生太过反成负担。
+  </p>
+
+  <!-- 喜忌三卡 -->
+  <div class="xiji" role="group" aria-label="喜忌用神">
+    <div class="cell yong">
+      <h4>喜　用神</h4>
+      <div class="words">甲木 · 丙火</div>
+      <div class="desc">甲木疏土，解印星之壅塞；丙火暖土，使土能生金而不生寒。甲为主、丙为辅。</div>
+    </div>
+    <div class="cell ji">
+      <h4>忌　神</h4>
+      <div class="words">己土 · 辛金</div>
+      <div class="desc">己土（正印）为忌，生金太过反晦；辛金（劫财）为次忌，夺食生燥。</div>
+    </div>
+    <div class="cell xian">
+      <h4>闲　神</h4>
+      <div class="words">癸水 · 庚金</div>
+      <div class="desc">庚金为日主本身，不增不减；癸水伤官可缓燥土，但过寒时反需火暖。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ 三 大运概览（两版都显示） ════════════════ -->
+<section class="sec" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">三</span>
+    <h2>大运概览</h2>
+    <span class="en">TEN-YEAR CYCLE</span>
+  </div>
+  <p class="sec-lead">2 岁 2 月起运（阳历 1992-03-10）。顺行。</p>
+
+  <div class="dayun-wrap">
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">庚寅</div><div class="shen">比肩 · 偏财</div><div class="range">1992–2002</div></div>
+    <div class="dy neutral"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><div class="zhi">辛卯</div><div class="shen">劫财 · 正财</div><div class="range">2002–2012</div></div>
+    <div class="dy bad"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1 9,9 1,9" fill="currentColor"/></svg><div class="zhi">壬辰</div><div class="shen">食神 · 偏印</div><div class="range">2012–2022</div></div>
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">癸巳</div><div class="shen">伤官 · 正印</div><div class="range">2022–2032</div></div>
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">甲午</div><div class="shen">偏财 · 伤官</div><div class="range">2032–2042</div></div>
+    <div class="dy neutral"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><div class="zhi">乙未</div><div class="shen">正财 · 正印</div><div class="range">2042–2052</div></div>
+  </div>
+
+  <!-- 大运折线图 -->
+  <div class="dy-chart" aria-label="大运吉凶走势">
+    <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+      <!-- 背景网格 -->
+      <g stroke="#E7E0D3" stroke-width="1" stroke-dasharray="3 3" opacity=".6">
+        <line x1="0" y1="30" x2="600" y2="30"/>
+        <line x1="0" y1="65" x2="600" y2="65"/>
+        <line x1="0" y1="100" x2="600" y2="100"/>
+        <line x1="0" y1="135" x2="600" y2="135"/>
+      </g>
+      <!-- 纵轴标签 -->
+      <g font-family="JetBrains Mono, monospace" font-size="9" fill="#8E877B" text-anchor="end">
+        <text x="-4" y="33">吉</text>
+        <text x="-4" y="68">─</text>
+        <text x="-4" y="103">忌</text>
+      </g>
+      <!-- 折线 -->
+      <!-- 节点吉凶值：庚寅=吉(y=30), 辛卯=中(y=65), 壬辰=忌(y=100), 癸巳=吉(y=30), 甲午=吉(y=15), 乙未=中(y=65) -->
+      <!-- x = 50 + i*100 -->
+      <polyline class="dyl-line" points="50,30 150,65 250,100 350,30 450,15 550,65" fill="none" stroke="#12100D" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- 节点徽记 -->
+      <g>
+        <!-- 庚寅 吉 圆 -->
+        <circle class="dyl-dot" cx="50" cy="30" r="6" fill="#3F6B54" style="animation-delay:100ms"/>
+        <!-- 辛卯 中 方 -->
+        <rect class="dyl-dot" x="144" y="59" width="12" height="12" fill="#6B655C" style="animation-delay:200ms"/>
+        <!-- 壬辰 忌 三角 -->
+        <polygon class="dyl-dot" points="250,92 257,104 243,104" fill="#9E2B25" style="animation-delay:300ms"/>
+        <!-- 癸巳 吉 圆 -->
+        <circle class="dyl-dot" cx="350" cy="30" r="6" fill="#3F6B54" style="animation-delay:400ms"/>
+        <!-- 甲午 吉 圆 -->
+        <circle class="dyl-dot" cx="450" cy="15" r="6" fill="#3F6B54" style="animation-delay:500ms"/>
+        <!-- 乙未 中 方 -->
+        <rect class="dyl-dot" x="544" y="59" width="12" height="12" fill="#6B655C" style="animation-delay:600ms"/>
+      </g>
+      <!-- 大运名 -->
+      <g font-family="Source Han Serif SC, Songti SC, serif" font-size="12" fill="#4A443C" text-anchor="middle" letter-spacing="1">
+        <text x="50" y="150">庚寅</text>
+        <text x="150" y="150">辛卯</text>
+        <text x="250" y="150">壬辰</text>
+        <text x="350" y="150">癸巳</text>
+        <text x="450" y="150">甲午</text>
+        <text x="550" y="150">乙未</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ════════════════ 四 今日宜忌（简版专属） ════════════════ -->
+<section class="sec hide-detailed" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">四</span>
+    <h2>今日宜忌</h2>
+    <span class="en">DAILY</span>
+  </div>
+  <div class="yiji">
+    <div class="cell" style="border-right:1px solid var(--ink-100)">
+      <h4>宜</h4>
+      <ul>
+        <li>甲木日 · 疏土得助</li>
+        <li>签署、合作、谈项目</li>
+        <li>户外走动、晒太阳</li>
+      </ul>
+    </div>
+    <div class="cell">
+      <h4>忌</h4>
+      <ul>
+        <li>己土日 · 忌生太过</li>
+        <li>闭门久坐、思虑过深</li>
+        <li>深夜决策、大额签约</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ 详细版：旺衰分析 ════════════════ -->
+<section class="sec detail" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">三</span>
+    <h2>旺衰与格局</h2>
+    <span class="en">ANALYSIS</span>
+  </div>
+
+  <!-- 日主能量 · 太极图 -->
+  <div class="taiji-row" aria-label="日主能量层">
+    <svg viewBox="-60 -60 120 120">
+      <!-- 外圆 -->
+      <circle cx="0" cy="0" r="55" fill="#12100D"/>
+      <!-- 太极白半 -->
+      <path d="M0,-55 A55,55 0 0 1 0,55 A27.5,27.5 0 0 0 0,0 A27.5,27.5 0 0 1 0,-55 Z" fill="#FBF8F1"/>
+      <!-- 太极黑半 -->
+      <path d="M0,-55 A55,55 0 0 0 0,55 A27.5,27.5 0 0 1 0,0 A27.5,27.5 0 0 0 0,-55 Z" fill="#12100D"/>
+      <!-- 小圆眼 -->
+      <circle cx="0" cy="-27.5" r="9" fill="#12100D"/>
+      <circle cx="0" cy="27.5" r="9" fill="#FBF8F1"/>
+      <!-- 中宫庚 -->
+      <circle cx="0" cy="0" r="14" fill="#FBF8F1" stroke="#12100D" stroke-width="1"/>
+      <text x="0" y="5" text-anchor="middle" font-size="15" font-family="Source Han Serif SC, Songti SC, serif" font-weight="700" fill="#8C6A3F">庚</text>
+      <!-- 外圈文字 -->
+      <text x="0" y="-42" text-anchor="middle" font-size="7" fill="#FBF8F1" font-family="JetBrains Mono, monospace" letter-spacing="3">身　旺</text>
+      <text x="0" y="46" text-anchor="middle" font-size="7" fill="#FBF8F1" font-family="JetBrains Mono, monospace" letter-spacing="3">土　多</text>
+    </svg>
+    <div>
+      <div class="tr-t">日主能量层 · 庚金 · 身旺（土多金埋）</div>
+      <div class="tr-d">代表你的字「庚」——<b class="hl">刚、敏、直</b>。印星两重包裹，使这份刚不外露而内收，变成外冷内热、思多于行。伤官藏在午中，才华内敛，遇到契合的人会滔滔不绝，大部分时间在自己的系统里运转。</div>
+    </div>
+  </div>
+
+  <h3 class="h3">一、日主旺衰</h3>
+  <p class="analysis">
+    <b>庚金日主，生于丑月</b>。丑为腊月寒土，金藏土中，得月令之印。天干己土正印透出月干，年柱庚午比肩坐伤官，日柱庚子比肩坐食神，时柱庚辰比肩坐偏印——<span class="hl">三金、两土，日主身旺</span>。
+  </p>
+  <p class="analysis">
+    但旺而不刚：庚金虽得根，印星太旺（己土透出 + 辰丑皆土），土多金埋，反为所累。午火伤官远在年支，与丑、辰、子构成"四库相冲"之局，土气愈燥、金气愈晦。
+  </p>
+
+  <div class="quote-block">
+    <p class="q">"庚金带煞，刚健为最。得水而清，得火而锐；土润则生，土干则脆。"</p>
+    <p class="src">——《穷通宝鉴》</p>
+  </div>
+
+  <h3 class="h3">二、十神关系图</h3>
+  <div class="shishen-wrap" aria-label="十神关系图">
+    <svg viewBox="-160 -160 320 320">
+      <!-- 辅助圆 -->
+      <circle cx="0" cy="0" r="130" fill="none" stroke="#E7E0D3" stroke-width="1" stroke-dasharray="2 4"/>
+      <circle cx="0" cy="0" r="85" fill="none" stroke="#E7E0D3" stroke-width="1" stroke-dasharray="2 4"/>
+      <!-- 中心节点 -->
+      <circle cx="0" cy="0" r="22" fill="#12100D"/>
+      <circle cx="0" cy="0" r="22" fill="none" stroke="#9E2B25" stroke-width="1"/>
+      <text x="0" y="6" text-anchor="middle" font-size="20" fill="#FBF8F1" font-family="Source Han Serif SC, Songti SC, serif" font-weight="700">庚</text>
+      <text x="0" y="40" text-anchor="middle" font-size="9" fill="#6B655C" font-family="JetBrains Mono, monospace" letter-spacing="2">日　主</text>
+      <!-- 8 条关系线 + 节点 -->
+      <!-- 坐标：节点在半径 100 上 -->
+      <!-- 比肩(庚) @0°, 劫财(辛) @45°, 食神(癸) @90°, 伤官(壬) @135°, 偏财(甲) @180°, 正财(乙) @225°, 七杀(丙) @270°, 正官(丁) @315° -->
+      <!-- 连线 -->
+      <line class="ssl-line" x1="0" y1="0" x2="0" y2="-100" stroke="#8A8172" stroke-width="1" style="animation-delay:60ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="70.7" y2="-70.7" stroke="#8A8172" stroke-width="1" style="animation-delay:120ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="100" y2="0" stroke="#2B3A44" stroke-width="1" style="animation-delay:180ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="70.7" y2="70.7" stroke="#2B3A44" stroke-width="1" style="animation-delay:240ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="0" y2="100" stroke="#3F6B54" stroke-width="1" style="animation-delay:300ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="-70.7" y2="70.7" stroke="#3F6B54" stroke-width="1" style="animation-delay:360ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="-100" y2="0" stroke="#9E2B25" stroke-width="1" style="animation-delay:420ms"/>
+      <line class="ssl-line" x1="0" y1="0" x2="-70.7" y2="-70.7" stroke="#9E2B25" stroke-width="1" style="animation-delay:480ms"/>
+      <!-- 节点圆 + 字 -->
+      <!-- 比肩 庚 -->
+      <g>
+        <circle cx="0" cy="-100" r="16" fill="#FBF8F1" stroke="#8A8172" stroke-width="1.4"/>
+        <text x="0" y="-96" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#8A8172">庚</text>
+        <text x="0" y="-122" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">比　肩</text>
+      </g>
+      <!-- 劫财 辛 -->
+      <g>
+        <circle cx="70.7" cy="-70.7" r="16" fill="#FBF8F1" stroke="#8A8172" stroke-width="1.4"/>
+        <text x="70.7" y="-66" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#8A8172">辛</text>
+        <text x="70.7" y="-86" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">劫　财</text>
+      </g>
+      <!-- 食神 癸 -->
+      <g>
+        <circle cx="100" cy="0" r="16" fill="#FBF8F1" stroke="#2B3A44" stroke-width="1.4"/>
+        <text x="100" y="4" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#2B3A44">癸</text>
+        <text x="100" y="-22" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">食　神</text>
+      </g>
+      <!-- 伤官 壬 -->
+      <g>
+        <circle cx="70.7" cy="70.7" r="16" fill="#FBF8F1" stroke="#2B3A44" stroke-width="1.4"/>
+        <text x="70.7" y="75" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#2B3A44">壬</text>
+        <text x="70.7" y="97" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">伤　官</text>
+      </g>
+      <!-- 偏财 甲 -->
+      <g>
+        <circle cx="0" cy="100" r="16" fill="#FBF8F1" stroke="#3F6B54" stroke-width="1.4"/>
+        <text x="0" y="104" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#3F6B54">甲</text>
+        <text x="0" y="126" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">偏　财</text>
+      </g>
+      <!-- 正财 乙 -->
+      <g>
+        <circle cx="-70.7" cy="70.7" r="16" fill="#FBF8F1" stroke="#3F6B54" stroke-width="1.4"/>
+        <text x="-70.7" y="75" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#3F6B54">乙</text>
+        <text x="-70.7" y="97" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">正　财</text>
+      </g>
+      <!-- 七杀 丙 -->
+      <g>
+        <circle cx="-100" cy="0" r="16" fill="#FBF8F1" stroke="#9E2B25" stroke-width="1.4"/>
+        <text x="-100" y="4" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#9E2B25">丙</text>
+        <text x="-100" y="-22" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">七　杀</text>
+      </g>
+      <!-- 正官 丁 -->
+      <g>
+        <circle cx="-70.7" cy="-70.7" r="16" fill="#FBF8F1" stroke="#9E2B25" stroke-width="1.4"/>
+        <text x="-70.7" y="-66" text-anchor="middle" font-size="14" font-family="Source Han Serif SC, Songti SC, serif" font-weight="600" fill="#9E2B25">丁</text>
+        <text x="-70.7" y="-86" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#6B655C" letter-spacing="2">正　官</text>
+      </g>
+    </svg>
+    <div class="shishen-legend">
+      <div class="sl-row"><span class="sl-line" style="background:#8A8172"></span><span class="sl-name">比　劫 · 金</span><span style="color:#6B655C;font-size:11px">同我者</span></div>
+      <div class="sl-row"><span class="sl-line" style="background:#2B3A44"></span><span class="sl-name">食　伤 · 水</span><span style="color:#6B655C;font-size:11px">我生者</span></div>
+      <div class="sl-row"><span class="sl-line" style="background:#3F6B54"></span><span class="sl-name">财　星 · 木</span><span style="color:#6B655C;font-size:11px">我克者</span></div>
+      <div class="sl-row"><span class="sl-line" style="background:#9E2B25"></span><span class="sl-name">官　杀 · 火</span><span style="color:#6B655C;font-size:11px">克我者</span></div>
+      <div class="sl-row"><span class="sl-line" style="background:#8C6A3F"></span><span class="sl-name">印　星 · 土</span><span style="color:#6B655C;font-size:11px">生我者</span></div>
+      <div class="sl-row" style="grid-column:1/-1;color:#6B655C;font-size:12px;line-height:1.8">
+        原局有 · 比肩庚（年、时、日）· 正印己（月）· 偏印辰（时支）· 伤官午（年支）· 食神子（日支）。<br>
+        <b>财星不透、官杀不透</b>——命局最明显的"缺"。
+      </div>
+    </div>
+  </div>
+
+  <h3 class="h3">三、格局判断</h3>
+  <p class="analysis">
+    月柱己丑，正印格。身旺印强，<b>喜财官食伤</b>，忌比劫印。四柱天干皆土金，<b>无木火透出</b>——用神未透，<span class="hl">格局层次在"中平"一档</span>。幸大运顺行，庚寅、甲午、乙未皆带财官，可补原局之不足。
+  </p>
+
+  <h3 class="h3">四、藏干与透干</h3>
+  <div class="trait-grid">
+    <div class="trait"><h4>午中丁火 · 伤官</h4><p>年柱伤官得令于月令，才华外露，少年时思维活跃、表达欲强。但丁火远在年支，又被丑土相刑，锋芒有所收敛。</p></div>
+    <div class="trait"><h4>丑中辛金 · 劫财</h4><p>丑中藏辛金劫财，日主得强根而身旺。但劫财藏而不透，仅在岁运逢金时方显其性。</p></div>
+    <div class="trait"><h4>子辰半会水局</h4><p>日支子、时支辰，半会水局未成，但水气已聚。水为食伤，主思主言，日主内心丰富但表达通道被印星所阻。</p></div>
+    <div class="trait"><h4>子午冲 · 月令被伤</h4><p>年支午冲日支子，又冲月令丑，土受冲则散、金受克则明。此冲为命盘主要动力之一——变化、动荡、破局。</p></div>
+  </div>
+</section>
+
+<!-- ════════════════ 详细版：大运展开 ════════════════ -->
+<section class="sec detail" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">四</span>
+    <h2>大运</h2>
+    <span class="en">TEN-YEAR</span>
+  </div>
+  <p class="sec-lead">2 岁 2 月起运，顺行。大运从寅月（土旺木囚）起步，依次走庚寅、辛卯、壬辰、癸巳、甲午、乙未、丙申、丁酉、戊戌、己亥。</p>
+
+  <div class="dayun-wrap" style="margin-bottom:24px">
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">庚寅</div><div class="shen">比肩 · 偏财</div><div class="range">2–12 岁</div></div>
+    <div class="dy neutral"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><div class="zhi">辛卯</div><div class="shen">劫财 · 正财</div><div class="range">12–22 岁</div></div>
+    <div class="dy bad"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><polygon points="5,1 9,9 1,9" fill="currentColor"/></svg><div class="zhi">壬辰</div><div class="shen">食神 · 偏印</div><div class="range">22–32 岁</div></div>
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">癸巳</div><div class="shen">伤官 · 正印</div><div class="range">32–42 岁</div></div>
+    <div class="dy good"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="currentColor"/></svg><div class="zhi">甲午</div><div class="shen">偏财 · 伤官</div><div class="range">42–52 岁</div></div>
+    <div class="dy neutral"><svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg><div class="zhi">乙未</div><div class="shen">正财 · 正印</div><div class="range">52–62 岁</div></div>
+  </div>
+
+  <h3 class="h3">当前大运：癸巳（32–42 岁）</h3>
+  <p class="analysis">
+    <b>癸巳大运</b>：天干癸水（食神）、地支巳火（正官），食伤生财官，<span class="hl">日主喜用神双至</span>。癸巳与原局庚子形成"巳子刑"，土更燥、金更明——反而助伤官之力。
+  </p>
+  <p class="analysis">
+    这是一条转折运：壬辰运为忌（偏印夺食、自我消耗、关系动荡），癸巳运为喜，<b>事业方向稳定、人际改善、有正缘机会</b>。巳子刑、巳午未会三会火局，木火得势，财官得力。
+  </p>
+
+  <h3 class="h3">未来大运：甲午（42–52 岁）</h3>
+  <p class="analysis">
+    甲午大运为原局格局"补运"——<b>甲木正官</b>（用神）透出，午火伤官得地。甲午与原局庚午比肩、戊子相克，形成"伤官见官"之象——但这是"好的伤官见官"：伤官生财、财生官，事业上升期。
+  </p>
+</section>
+
+<!-- ════════════════ 详细版：流年 ════════════════ -->
+<section class="sec detail" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">五</span>
+    <h2>近期流年</h2>
+    <span class="en">ANNUAL</span>
+  </div>
+  <table class="ln-table">
+    <thead><tr><th>年份</th><th class="num">干支</th><th>纳音</th><th>吉凶</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr><td>2024</td><td class="num">甲辰</td><td class="tag">覆灯火</td><td class="ping">平</td><td class="comment">甲木用神透干，但辰土为忌，甲木坐囚。机会与压力并存。</td></tr>
+      <tr><td>2025</td><td class="num">乙巳</td><td class="tag">覆灯火</td><td class="zhong">中</td><td class="comment">乙木正官 + 巳火伤官，巳子刑动局。工作有变动信号。</td></tr>
+      <tr><td>2026</td><td class="num">丙午</td><td class="tag">天河水</td><td class="ping">平</td><td class="comment">丙火用神 + 午火伤官，丙午与年柱庚午形成甲午三会。火太旺反耗金，小心健康。</td></tr>
+      <tr><td>2027</td><td class="num">丁未</td><td class="tag">天河水</td><td class="xiong">忌</td><td class="comment">正印透出 + 丑未冲土，土更旺。工作压力最大的一年。</td></tr>
+      <tr><td>2028</td><td class="num">戊申</td><td class="tag">大驿土</td><td class="zhong">中</td><td class="comment">偏印 + 比肩。想法多、执行慢，贵人运平平。</td></tr>
+      <tr><td>2029</td><td class="num">己酉</td><td class="tag">大驿土</td><td class="xiong">忌</td><td class="comment">正印 + 劫财。劫财夺食、印星壅塞。忌大额投资、忌合伙。</td></tr>
+      <tr><td>2030</td><td class="num">庚戌</td><td class="tag">钗钏金</td><td class="zhong">中</td><td class="comment">比肩 + 偏印。比肩为日主本身，偏印为忌，年干自坐自耗。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════ 详细版：分项解读 ════════════════ -->
+<section class="sec detail" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">六</span>
+    <h2>分项解读</h2>
+    <span class="en">READINGS</span>
+  </div>
+
+  <h3 class="h3">性格</h3>
+  <p class="analysis">
+    庚金日主的底色：<b>刚、敏、直</b>。印星两重包裹，使这份刚不外露而内收，变成——外冷内热、思多于行、对自己要求高，对他人的期待也高。伤官藏在午中，才华内敛，遇到契合的人会忽然滔滔不绝，但大部分时间在自己的系统里运转。
+  </p>
+  <p class="analysis">
+    <span class="hl">子午冲</span>——外在的行动、公开的自我（午），与内在的思考、私密的自我（子）永远在打仗。想得多、做得快；做完又想、想完又做。这份张力是创意的来源，也是焦虑的来源。
+  </p>
+
+  <h3 class="h3">事业</h3>
+  <p class="analysis">
+    格局为<b>正印格</b>，印旺忌生——最适合"以印为用"的行业：教育、出版、咨询、信息、文化、学术研究、技术支持。在这些领域，印星的"生"反而是"护"，保护专业身份、积累资历。
+  </p>
+  <p class="analysis">
+    <span class="hl">不适合激进投机</span>：劫财暗藏，偏财不透，八字里没有"一夜翻盘"的命格。事业路径应该是：稳定积累 → 找到自己的方法 → 小步快跑。32 岁起癸巳、甲午两步大运，是正缘出现、事业定型的关键期。
+  </p>
+
+  <h3 class="h3">感情</h3>
+  <p class="analysis">
+    男命以财星为妻。全局无木，财星不透——<b>正缘来得迟</b>，且多在岁运逢财时出现。癸巳大运（32–42）巳中藏财，甲午大运（42–52）甲木正官透出又带财——这两个十年是感情的关键期。
+  </p>
+  <p class="analysis">
+    印星旺、比劫多：<b>容易"自己先把关系想好"，而不是和对方一起想</b>。子午冲也容易在关系里有"自己在和自己打架"的感觉，需要警惕。
+  </p>
+
+  <h3 class="h3">健康</h3>
+  <p class="analysis">
+    土旺金埋、水少——注意<b>脾胃、消化、呼吸系统</b>（金主肺、土主脾）。午火被丑刑，心火不旺，注意作息节律，避免深夜消耗。五行缺木，肝胆也需留意。
+  </p>
+</section>
+
+<!-- ════════════════ 详细版：建议 ════════════════ -->
+<section class="sec detail" data-reveal>
+  <div class="sec-h">
+    <span class="sec-n">七</span>
+    <h2>建议</h2>
+    <span class="en">PRACTICE</span>
+  </div>
+  <div class="trait-grid">
+    <div class="trait"><h4>补木 · 疏土</h4><p>日常多接触"木"的元素：户外运动、读书写作、园艺、穿戴绿色、起居宜东或东南。木为甲、乙、寅、卯，可留意相关的时日。</p></div>
+    <div class="trait"><h4>补火 · 暖局</h4><p>火为丙、丁、巳、午。每日晒太阳（30 分钟，不必正午）；冬季宜暖居；性格上培养"明确表达"的习惯，不要总在脑内想。</p></div>
+    <div class="trait"><h4>忌久坐 · 忌思虑</h4><p>土旺成局，最忌闭门久坐、思虑过度、熬夜。子午冲也提示：每"内耗"一小时，用"出门走十分钟"置换。</p></div>
+    <div class="trait"><h4>巳午年宜动</h4><p>蛇年马年（巳、午）是正缘和事业动象年，主动比等待有效。辰年、丑年、戌年、未年（四库）宜守不宜攻。</p></div>
+  </div>
+</section>
+
+</main>
+</div><!-- /.frame -->
+
+<!-- ════════════════ 页脚 ════════════════ -->
+<footer>
+  <div class="brand">OraSage · 八字解析示范</div>
+  <div class="meta">
+    乾造 庚午 己丑 庚子 庚辰<br>
+    排盘：1990-01-10 真太阳时 07:52 辰时 · 上海<br>
+    © OraSage Design System v2.1 玄墨
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast'),t;
+  function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(t);t=setTimeout(function(){toast.classList.remove('on')},1400)}
+
+  // ─── 模式切换 ───
+  var tabs={simple:document.getElementById('tabSimple'),detailed:document.getElementById('tabDetailed')};
+  function setMode(mode){
+    document.body.setAttribute('data-mode',mode);
+    Object.keys(tabs).forEach(function(k){
+      tabs[k].classList.toggle('active',k===mode);
+      tabs[k].setAttribute('aria-selected',String(k===mode));
+    });
+    requestAnimationFrame(function(){
+      document.querySelectorAll('[data-reveal]').forEach(function(el){
+        var r=el.getBoundingClientRect();
+        if(r.top<window.innerHeight*1.1) el.classList.add('in');
+      });
+    });
+    say(mode==='simple'?'已切换为简版':'已切换为详细版');
+  }
+  Object.keys(tabs).forEach(function(k){
+    tabs[k].addEventListener('click',function(){setMode(k)});
+  });
+
+  // ─── 宣纸纹 ───
+  var gb=document.getElementById('grainBtn');
+  gb.addEventListener('click',function(){
+    var on=document.body.classList.toggle('no-grain')===false;
+    gb.setAttribute('aria-pressed',String(on));
+    say(on?'宣纸纹 已开启':'宣纸纹 已关闭');
+  });
+
+  // ─── 滚动入场 ───
+  var items=document.querySelectorAll('[data-reveal]');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+      });
+    },{rootMargin:'0px 0px -6% 0px',threshold:0.04});
+    items.forEach(function(el,i){el.style.transitionDelay=Math.min(i%5,4)*70+'ms';io.observe(el)});
+  } else { items.forEach(function(el){el.classList.add('in')}) }
+})();
+</script>
+</body>
+</html>

@@ -87,51 +87,45 @@ describe("renderMarkdown", () => {
         unfavorable: ["火"],
       },
     });
-    expect(html).toContain("你的结构速览");
+    expect(html).toContain("八字解析");
     expect(html).not.toContain("你的命局解读");
     expect(html).toContain('data-report-tier="free"');
-    expect(html).toContain('data-brief-layout="v5"');
-    expect(html).toContain('data-brief-skin="parchment"');
+    expect(html).toContain('data-brief-layout="v9"');
+    expect(html).toContain('data-brief-skin="xuanmo"');
     expect(html).toContain("#9E2B25");
-    expect(html).toContain('class="report-longform brief-vibe"');
-    expect(html).toContain("命运速读");
-    expect(html).not.toContain("算法依据");
+    expect(html).toContain('class="brief-vibe"');
     expect(html).not.toContain("2026：机会变多");
     expect(html).not.toContain('class="weekly-timeline"');
     expect(html).toContain("海棠未眠");
     expect(html).toContain("brand-lockup-primary");
-    expect(html).toContain("brand-lockup-aux");
     expect(html).toContain("OraSage");
     expect(html).toContain("share-card");
     expect(html).toContain("data-share-open");
     expect(html).toContain("og:title");
     expect(html).not.toContain('class="elements-donut"');
-    expect(html).not.toContain('class="balance-gauge"');
-    expect(html).toContain('class="wx-radar"');
-    expect(html).toContain("四柱命盘");
-    expect(html).toContain("mingpan-board is-single-row");
-    expect(html).toContain("is-day-master");
+    expect(html).toContain('class="luopan"');
+    expect(html).toContain('class="radar"');
+    expect(html).toContain("四柱排盘");
+    expect(html).toContain("ri-zhu-card");
     expect(html).toContain("庚");
     expect(html).toContain("乙");
-    expect(html).toContain("核心洞察");
+    expect(html).toContain("命理速览");
     expect(html).toContain('data-dom-id="simple-elements"');
-    expect(html).toContain('class="bv-donut"');
     expect(html).not.toContain("tailwindcss");
     expect(html).not.toContain("lucide");
     expect(html).not.toContain("Vibe Camp");
     expect(html).not.toContain("$0.99");
     const main = html.split("<main")[1]?.split("</main>")[0] ?? "";
-    expect(main.indexOf('data-dom-id="simple-top"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
+    expect(main.indexOf('data-dom-id="simple-hero"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
     expect(main.indexOf('data-dom-id="simple-elements"')).toBeLessThan(main.indexOf('data-dom-id="simple-insight"'));
-    const note = (main.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+    const note = (main.match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect([...note.replace(/<[^>]+>/g, "")].length).toBeLessThanOrEqual(200);
     expect(html).toContain("查看完整命理报告");
     expect(html).toContain("付费解锁详细解读");
     expect(html).toContain("shop.orasage.com/checkout");
     expect(html).toContain("sku=report-bazi-basic");
-    expect(html).toContain("喜用：水、木");
-    expect(html).toContain("忌神：火");
-    expect(html).toContain("84%");
+    expect(html).toContain("喜用神");
+    expect(html).toContain("忌神");
   });
 
   it("free brief without ### keeps the AI paragraph and does not duplicate luckyLine", () => {
@@ -157,12 +151,12 @@ describe("renderMarkdown", () => {
       },
     });
     const main = html.split("<main")[1]?.split("</main>")[0] ?? "";
-    const note = (main.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+    const note = (main.match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect(note).toContain("日主乙木身强");
     expect(note).not.toContain("白色");
     expect(html).toContain("白色");
     expect(html.split("白色").length - 1).toBe(1);
-    expect([...note].length).toBeLessThanOrEqual(200);
+    expect([...note.replace(/<[^>]+>/g, "")].length).toBeLessThanOrEqual(200);
 
     const dupHtml = buildReportPageHtml({
       planLabel: "结构速览",
@@ -180,7 +174,7 @@ describe("renderMarkdown", () => {
       },
     });
     const dupMain = dupHtml.split("<main")[1]?.split("</main>")[0] ?? "";
-    const dupNote = (dupMain.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+    const dupNote = (dupMain.match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect(dupNote.split("白色").length - 1).toBe(1);
     expect(dupNote).toContain("日主乙木身强");
     expect(dupNote).toContain("白色");
@@ -209,10 +203,11 @@ describe("renderMarkdown", () => {
         wuXing: { 木: 3, 火: 2, 土: 2, 金: 1, 水: 1 },
       },
     });
-    expect(html).toContain("你的命局解读");
+    expect(html).toContain("八字解析");
     expect(html).toContain('data-report-tier="paid"');
-    expect(html).toContain('class="weekly-timeline"');
-    expect(html).toContain('class="elements-donut"');
+    expect(html).toContain('data-mode="detailed"');
+    expect(html).toContain('class="luopan"');
+    expect(html).toContain("report-xuanmo");
     expect(html).not.toContain("解锁完整命局报告");
     expect(html).not.toContain('class="paywall-cta"');
     expect(html).not.toContain('data-brief-layout="v4"');
@@ -241,10 +236,10 @@ describe("renderMarkdown", () => {
       reportContent: "### 开运建议\n佩戴水晶。",
       chart: { wuXing: { 木: 1, 火: 1, 土: 1, 金: 1, 水: 1 } },
     });
-    expect(html).not.toContain('class="mingpan-board"');
-    expect(html).not.toContain("四柱命盘");
-    expect(html).toContain('class="wx-radar"');
-    expect(html).toContain('class="elements-donut"');
+    expect(html).not.toContain('data-dom-id="simple-pillars"');
+    expect(html).not.toContain('id="pan"');
+    expect(html).toContain('class="luopan"');
+    expect(html).toContain('class="radar"');
   });
 
   it("buildReportPageHtml embeds share caption with report URL", () => {
@@ -256,7 +251,7 @@ describe("renderMarkdown", () => {
       chart: { dayMasterLine: "代表你的字：甲（木）　·　身强" },
     });
     expect(html).toContain("https://bazi.orasage.com/reports/chart_abc.html");
-    expect(html).toContain("分享我的八字速览");
+    expect(html).toContain("分享我的八字报告");
     expect(html).toContain("shareWeibo");
     expect(html).toContain("shareWechat");
   });
@@ -300,18 +295,18 @@ describe("relayoutFreeBriefHtml", () => {
 </main>
 </html>`;
     const out = relayoutFreeBriefHtml(old);
-    expect(out).toContain('data-brief-layout="v5"');
-    expect(out).toContain('data-brief-skin="parchment"');
+    expect(out).toContain('data-brief-layout="v9"');
+    expect(out).toContain('data-brief-skin="xuanmo"');
     expect(out).toContain("#9E2B25");
     expect(out).toContain("brief-vibe");
     const main = out.split("<main")[1]?.split("</main>")[0] ?? "";
-    expect(main.indexOf('data-dom-id="simple-top"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
+    expect(main.indexOf('data-dom-id="simple-hero"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));
     expect(main.indexOf('data-dom-id="simple-elements"')).toBeLessThan(main.indexOf('data-dom-id="simple-insight"'));
-    expect(main).toContain('class="bv-donut"');
+    expect(main).toContain('class="luopan"');
     expect(main).toContain("庚");
-    const note = (main.match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+    const note = (main.match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect(note).toContain("叙述");
-    expect([...note].length).toBeLessThanOrEqual(200);
+    expect([...note.replace(/<[^>]+>/g, "")].length).toBeLessThanOrEqual(200);
     expect(out).not.toContain("Vibe Camp");
   });
 
@@ -333,7 +328,7 @@ describe("relayoutFreeBriefHtml", () => {
 </section>
 </main>
 </html>`;
-    const note = ((relayoutFreeBriefHtml(old).split("<main")[1] || "").match(/simple-insight[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+    const note = ((relayoutFreeBriefHtml(old).split("<main")[1] || "").match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect(note).toContain("你落地的那一段");
     expect(note).not.toContain("这套配置在说什么");
     expect(note).not.toContain("最本质的能量特质");
