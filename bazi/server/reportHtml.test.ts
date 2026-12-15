@@ -92,7 +92,7 @@ describe("renderMarkdown", () => {
     expect(html).toContain('data-report-tier="free"');
     expect(html).toContain('data-brief-layout="v5"');
     expect(html).toContain('data-brief-skin="parchment"');
-    expect(html).toContain("#A8433A");
+    expect(html).toContain("#9E2B25");
     expect(html).toContain('class="report-longform brief-vibe"');
     expect(html).toContain("命运速读");
     expect(html).not.toContain("算法依据");
@@ -302,7 +302,7 @@ describe("relayoutFreeBriefHtml", () => {
     const out = relayoutFreeBriefHtml(old);
     expect(out).toContain('data-brief-layout="v5"');
     expect(out).toContain('data-brief-skin="parchment"');
-    expect(out).toContain("#A8433A");
+    expect(out).toContain("#9E2B25");
     expect(out).toContain("brief-vibe");
     const main = out.split("<main")[1]?.split("</main>")[0] ?? "";
     expect(main.indexOf('data-dom-id="simple-top"')).toBeLessThan(main.indexOf('data-dom-id="simple-elements"'));

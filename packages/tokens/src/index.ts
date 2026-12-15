@@ -7,16 +7,31 @@ export const CONTROL_HEIGHT_PX: Record<OrasageControlSize, number> = {
   lg: 48,
 };
 
+/** DS v2.0「玄墨」— docs/design-system/OraSage-Design-System-v2.0.md */
 export const ORASAGE_COLORS = {
-  background: '#faf9f5',
+  background: '#fbf8f1',
   surface: '#ffffff',
-  primary: '#3d3929',
-  secondary: '#6e6d68',
-  muted: '#9b988c',
-  border: '#dad9d4',
-  gold: '#c96442',
-  goldLight: '#e0a892',
-  brand: '#c96442',
-  cream: '#faf9f5',
-  creamCard: '#f5f4ef',
+  primary: '#12100d',
+  secondary: '#6b655c',
+  muted: '#8e877b',
+  border: '#cfc8bb',
+  borderHair: '#e7e0d3',
+  paper: '#fbf8f1',
+  paperSoft: '#f4eee0',
+  cinnabar: '#9e2b25',
+  cinnabarDeep: '#7c1f1a',
+  xuan: '#171310',
+  /** @deprecated use cinnabar — kept for callers expecting gold key */
+  gold: '#9e2b25',
+  goldLight: '#c25a50',
+  brand: '#12100d',
+  cream: '#fbf8f1',
+  creamCard: '#f4eee0',
+  wuxing: {
+    wood: '#3f6b54',
+    fire: '#9e2b25',
+    earth: '#8c6a3f',
+    metal: '#8a8172',
+    water: '#2b3a44',
+  },
 } as const;

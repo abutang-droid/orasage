@@ -1,41 +1,48 @@
 :root {
-  --shell-top-h: 52px;
+  --shell-top-h: 56px;
   --shell-bottom-h: 56px;
-  /* Light defaults on :root so SiteTopNav works outside .orasage-app-shell
-     (main portal Header). Dark shells override these on .orasage-app-shell. */
-  --shell-bg: #faf9f5;
+  /* DS v2.0「玄墨」— light defaults for SiteTopNav outside .orasage-app-shell */
+  --shell-bg: #fbf8f1;
   --shell-surface: #ffffff;
   --shell-menu-bg: #ffffff;
-  --shell-border: #dad9d4;
-  --shell-border-subtle: #e3e0d4;
-  --shell-text: #3d3929;
-  --shell-muted: #6e6d68;
-  --shell-gold: #c96442;
+  --shell-border: #cfc8bb;
+  --shell-border-subtle: #e7e0d3;
+  --shell-text: #12100d;
+  --shell-muted: #6b655c;
+  --shell-ink: #12100d;
+  --shell-cinnabar: #9e2b25;
+  /* legacy alias: accents that were terracotta → 朱砂（配额慎用） */
+  --shell-gold: var(--shell-cinnabar);
 }
 
 /* Token host for portal Header: panel is a sibling of the bar, not inside
    .orasage-site-topnav, so it would miss [&_.orasage-site-topnav]:bg-*. */
 .orasage-site-chrome {
-  --shell-bg: #faf9f5;
+  --shell-bg: #fbf8f1;
   --shell-surface: #ffffff;
   --shell-menu-bg: #ffffff;
-  --shell-border: #dad9d4;
-  --shell-border-subtle: #e3e0d4;
-  --shell-text: #3d3929;
-  --shell-muted: #6e6d68;
-  --shell-gold: #c96442;
+  --shell-border: #cfc8bb;
+  --shell-border-subtle: #e7e0d3;
+  --shell-text: #12100d;
+  --shell-muted: #6b655c;
+  --shell-ink: #12100d;
+  --shell-cinnabar: #9e2b25;
+  --shell-gold: var(--shell-cinnabar);
 }
 
 .orasage-app-shell {
-  --shell-bg: #1e1a16;
-  --shell-surface: rgba(42, 37, 33, 0.96);
-  --shell-menu-bg: #2a2521;
-  --shell-border: rgba(255, 255, 255, 0.08);
-  --shell-border-subtle: rgba(255, 255, 255, 0.04);
-  --shell-text: #f2ede7;
-  --shell-muted: #b4aba2;
-  --shell-gold: #c96442;
-  --shell-top-h: 52px;
+  /* Default shell is light 宣纸；玄色深区用 data-theme=dark */
+  --shell-bg: #fbf8f1;
+  --shell-surface: #ffffff;
+  --shell-menu-bg: #ffffff;
+  --shell-border: #cfc8bb;
+  --shell-border-subtle: #e7e0d3;
+  --shell-text: #12100d;
+  --shell-muted: #6b655c;
+  --shell-ink: #12100d;
+  --shell-cinnabar: #9e2b25;
+  --shell-gold: var(--shell-cinnabar);
+  --shell-top-h: 56px;
   --shell-bottom-h: 56px;
   min-height: 100dvh;
   display: flex;
@@ -45,15 +52,30 @@
   position: relative;
 }
 
+.orasage-app-shell[data-theme='dark'] {
+  --shell-bg: #171310;
+  --shell-surface: #221d18;
+  --shell-menu-bg: #221d18;
+  --shell-border: #4a443c;
+  --shell-border-subtle: #2a2723;
+  --shell-text: #fbf8f1;
+  --shell-muted: #8e877b;
+  --shell-ink: #fbf8f1;
+  --shell-cinnabar: #9e2b25;
+  --shell-gold: var(--shell-cinnabar);
+}
+
 .orasage-app-shell[data-theme='light'] {
-  --shell-bg: #faf9f5;
-  --shell-surface: rgba(255, 255, 255, 0.96);
+  --shell-bg: #fbf8f1;
+  --shell-surface: #ffffff;
   --shell-menu-bg: #ffffff;
-  --shell-border: #dad9d4;
-  --shell-border-subtle: #e3e0d4;
-  --shell-text: #3d3929;
-  --shell-muted: #6e6d68;
-  --shell-gold: #c96442;
+  --shell-border: #cfc8bb;
+  --shell-border-subtle: #e7e0d3;
+  --shell-text: #12100d;
+  --shell-muted: #6b655c;
+  --shell-ink: #12100d;
+  --shell-cinnabar: #9e2b25;
+  --shell-gold: var(--shell-cinnabar);
 }
 
 .orasage-app-topbar-start {
@@ -75,7 +97,7 @@
 }
 
 .orasage-app-back:hover {
-  color: var(--shell-gold);
+  color: var(--shell-ink);
 }
 
 .orasage-app-back span {
@@ -834,7 +856,7 @@ html[data-orasage-pc-nav] .orasage-page-toolbar--subpage {
 }
 
 .orasage-app-nav-item[data-active='true'] {
-  color: var(--shell-gold);
+  color: var(--shell-ink, var(--shell-text));
   font-weight: 600;
 }
 
@@ -847,7 +869,7 @@ html[data-orasage-pc-nav] .orasage-page-toolbar--subpage {
   width: 20px;
   height: 2px;
   border-radius: 1px;
-  background: var(--shell-gold);
+  background: var(--shell-ink, var(--shell-text));
 }
 
 .orasage-app-nav-brand {

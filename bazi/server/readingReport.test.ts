@@ -59,7 +59,7 @@ describe("readingReport", () => {
     expect(out).toContain("简版该留");
     expect(out).toContain('data-brief-layout="v5"');
     expect(out).toContain('data-brief-skin="parchment"');
-    expect(out).toContain("#A8433A");
+    expect(out).toContain("#9E2B25");
     expect(out).toContain("shop.orasage.com/checkout");
     expect(briefifyStaleFreeReportHtml(stale)).toContain("你的结构速览");
   });
@@ -90,9 +90,9 @@ describe("readingReport", () => {
     const out = maybeRewriteServedReportHtml("reading_x.html", staleCss);
     expect(out).toContain('data-brief-layout="v5"');
     expect(out).toContain('data-brief-skin="parchment"');
-    expect(out).toContain("brief-vibe-css:v7-parchment-align");
+    expect(out).toContain("brief-vibe-css:v8-xuanmo");
     expect(out).toContain("命运速读");
-    expect(out).toContain("#A8433A");
+    expect(out).toContain("#9E2B25");
     // already current parchment → CSS refresh no-op
     expect(maybeRewriteServedReportHtml("reading_x.html", out)).toBe(out);
   });
