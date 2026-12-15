@@ -361,7 +361,7 @@ OraSage 是一套文化自我探索站点：用传统历法与牌阵做结构对
 
 共享品牌图标在 `shared/brand/`。安装图标用 `favicon/icon-192.png` 与 `icon-512.png`。各测算的深色子品牌标（黑底深色图形）对比度不够，不用作主屏幕图标。
 
-视觉规范的历史版本在 `docs/design-system/`。全站壳层的颜色变量以 `shared/app-shell/` 现行样式为准：菜单与平板轨使用不透明底（`#ffffff`，可被 `--shell-menu-bg` 覆盖）。
+现行界面规范：[`docs/design-system/OraSage-Design-System-v2.0.md`](design-system/OraSage-Design-System-v2.0.md)「玄墨」；品牌识别：[`docs/design-system/OraSage-VI-v1.0.md`](design-system/OraSage-VI-v1.0.md)。历史稿（含 v1.1）仍在 `docs/design-system/`。全站壳层的颜色变量以 `shared/app-shell/` 现行样式为准（迁移到 v2.0 token 前仍为现行实现源）：菜单使用不透明底（`#ffffff`，可被 `--shell-menu-bg` 覆盖）。
 
 ---
 

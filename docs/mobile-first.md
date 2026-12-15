@@ -1,6 +1,7 @@
 # OraSage 前端设计规范
 
-> **移动优先（Mobile First）**：所有页面优先适配手机显示，再向上兼容平板与 PC。
+> **移动优先（Mobile First）**：所有页面优先适配手机显示，再向上兼容平板与 PC。  
+> 视觉 / 组件色板与排版以 [`design-system/OraSage-Design-System-v2.0.md`](design-system/OraSage-Design-System-v2.0.md)「玄墨」为准。
 
 ## 核心原则
 

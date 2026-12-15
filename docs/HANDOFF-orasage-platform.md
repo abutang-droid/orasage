@@ -127,7 +127,7 @@ LLM 生成 Markdown → 写 public/reports/*.html → PATCH reading.report_url +
 
 ### 设计规范
 
-参考：`uploads/OraSage-Design-System-Minimal-Refinement_1d35.md`（浅色纸感、克制金色、无五行色块泛滥）
+参考：[`docs/design-system/OraSage-Design-System-v2.0.md`](design-system/OraSage-Design-System-v2.0.md)「玄墨」+ [`OraSage-VI-v1.0.md`](design-system/OraSage-VI-v1.0.md)
 
 ---
 
@@ -200,7 +200,7 @@ PR: https://github.com/abutang-droid/orasage/pull/21 (draft)
 ## 8. 联系人 / 资源
 
 - 仓库：`https://github.com/abutang-droid/orasage`
-- 设计稿 MD：工作区 `uploads/OraSage-Design-System-Minimal-Refinement_1d35.md`
+- 设计规范：`docs/design-system/OraSage-Design-System-v2.0.md` + `OraSage-VI-v1.0.md`
 - Tarot 独立交接（另一项目）：`tarot/HANDOFF.md`（Manto，非本 monorepo 主线）
 
 ---
