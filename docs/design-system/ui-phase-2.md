@@ -11,7 +11,7 @@ Phase 1 完成 Token 映射与首批组件。Phase 2 解决**组件单一来源�
 ## 1. 目标架构（Current State）
 
 ```text
-OraSage-Design-System-v1.1-Revised.md  （品牌规范）
+OraSage-Design-System-v2.0.md  （界面「玄墨」；v1.1 为历史稿）
             │
             ▼
 shared/design-tokens/orasage-tokens.css   ← 权威运行时 CSS 变量
@@ -144,7 +144,8 @@ shop/tarot 须 `preserveSymlinks: true`（`tsconfig.json`，与 main 一致）�
 |------|------|
 | [ui-phase-1.md](./ui-phase-1.md) | Token 映射、首批组件 |
 | [ui-status-2026-07.md](./ui-status-2026-07.md) | **全站 UI 审查快照** |
-| [OraSage-Design-System-v1.1-Revised.md](./OraSage-Design-System-v1.1-Revised.md) | 品牌色、排版、组件视觉 |
+| [OraSage-Design-System-v2.0.md](./OraSage-Design-System-v2.0.md) | 界面「玄墨」：墨阶、宣纸、排版、组件、禁区 |
+| [OraSage-Design-System-v1.1-Revised.md](./OraSage-Design-System-v1.1-Revised.md) | 历史稿（单色灰阶，已由 v2.0 取代） |
 | [packages/ui/README.md](../../packages/ui/README.md) | 组件 API、接入方式 |
 | [shared/app-shell/README.md](../../shared/app-shell/README.md) | 导航同步 |
 | [packages/i18n/README.md](../../packages/i18n/README.md) | locale 基座 |

@@ -1,9 +1,9 @@
 # OraSage VI 视觉识别规范 v1.0
 
 > 状态：**已确认**（2026-07-08 决策：标志采用方案 A「玄璧」；采纳朱砂印色；命名裁决照此执行）
-> 上位文档：[`OraSage-Design-System-v1.1-Revised.md`](./OraSage-Design-System-v1.1-Revised.md)（界面层规范）。
+> 上位文档：[`OraSage-Design-System-v2.0.md`](./OraSage-Design-System-v2.0.md)（界面层规范「玄墨」；v1.1 历史稿见 [`OraSage-Design-System-v1.1-Revised.md`](./OraSage-Design-System-v1.1-Revised.md)）。
 > 本文档是**品牌识别层**规范，覆盖标志、色彩、字体、子品牌、数字应用（网站 / 移动 App / 社交媒体）与线下传播。
-> 界面组件（按钮、输入框、卡片等）以 DS v1.1 为准；两者冲突时，UI 细节以 DS 为准，品牌资产以本文档为准。
+> 界面组件（按钮、输入框、卡片等）以 DS v2.0 为准；两者冲突时，UI 细节以 DS 为准，品牌资产以本文档为准。朱砂界面色值以 DS v2.0 §1.3（`#9E2B25`）为准。
 
 ---
 
@@ -122,24 +122,30 @@
 
 ## 3. 色彩系统
 
-### 3.1 灰度宪法（沿用 DS v1.1，不变）
+### 3.1 灰度 / 墨色（界面以 DS v2.0 为准）
+
+品牌识别层仍可用下列「墨 / 纸」语义；**界面实现色值以 DS v2.0 §1 墨阶 / 纸阶为准**（焦墨 `#12100D`、宣白 `#FBF8F1` 等）。下表为 v1.0 定稿时的对照，迁移完成后可删。
+
+| Token（历史） | Hex（v1.0） | DS v2.0 对应 |
+| :--- | :--- | :--- |
+| 墨 Ink | `#171717` | 焦墨 `--os-ink-900` `#12100D` |
+| 深灰 Deep Gray | `#6B7280` | 中墨 `--os-ink-500` `#6B655C` |
+| 中灰 Mid Gray | `#A1A1AA` | 占位改用中墨（满足对比度） |
+| 浅灰 Light Gray | `#E7E5E4` | 清墨 / 极清 `#CFC8BB` / `#E7E0D3` |
+| 纸 Paper | `#FAFAF8` | 宣白 `--os-paper-050` `#FBF8F1` |
+| 宣白 White | `#FFFFFF` | 净白 `--os-paper-000` `#FFFFFF` |
+
+### 3.2 朱砂印色
+
+界面层（DS v2.0 §1.3）现行色值：
 
 | Token | Hex | 用途 |
 | :--- | :--- | :--- |
-| 墨 Ink | `#171717` | 品牌、一级文字、主按钮 |
-| 深灰 Deep Gray | `#6B7280` | 二级文字、图标 |
-| 中灰 Mid Gray | `#A1A1AA` | 占位符、弱文字 |
-| 浅灰 Light Gray | `#E7E5E4` | 边框、分割线 |
-| 纸 Paper | `#FAFAF8` | 全局背景 |
-| 宣白 White | `#FFFFFF` | 卡片、输入框 |
+| `--os-cinnabar` | `#9E2B25` | 朱砂主色（钤印、焦点环；每屏 ≤ 1） |
+| `--os-cinnabar-deep` | `#7C1F1A` | Pressed / 深底印色 |
+| `--os-cinnabar-light` | `#C25A50` | 仅 ≥ 24px 大字或图形 |
 
-### 3.2 朱砂印色（v1.0 新增）
-
-| Token | Hex | 用途 |
-| :--- | :--- | :--- |
-| `--os-color-cinnabar-600` | `#A63F33` | 朱砂主色（对白底对比度 ≈ 6.2:1，可作小字） |
-| `--os-color-cinnabar-700` | `#8C3529` | 朱砂元素 hover / active |
-| `--os-color-cinnabar-100` | `#F6E8E4` | 朱砂徽记浅底（极少用） |
+线下印刷打样仍可参考 v1.0 近似 `#A63F33` / Pantone 邻近色；定稿后回写本表与 DS。
 
 **定位：书画上的一方钤印，不是第二品牌色。**
 
