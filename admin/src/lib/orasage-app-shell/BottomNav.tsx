@@ -14,10 +14,11 @@ import {
 import { pickLabel, SHELL_LABELS } from './labels';
 
 const ICON_SIZE = 20;
-const ICON_STROKE = 1.6;
+const ICON_STROKE = 1.5;
 
 function NavIcon({ name, active }: { name: string; active: boolean }) {
-  const color = active ? 'var(--shell-gold)' : 'var(--shell-muted)';
+  /* DS v2.0：选中态焦墨，非朱砂 */
+  const color = active ? 'var(--shell-ink, var(--shell-text))' : 'var(--shell-muted)';
   const props = { size: ICON_SIZE, strokeWidth: ICON_STROKE, color, 'aria-hidden': true as const };
   switch (name) {
     case 'home':

@@ -5,189 +5,231 @@
  */
 
 /**
- * OraSage Design Tokens v2.0
- * Warm ochre editorial system — design-spec.html (八字报告设计系统) applied site-wide.
- * Brand: terracotta #C96442 · Surface: warm cream #FAF9F5 · Type: Newsreader / Lora / Poppins
+ * OraSage Design Tokens — DS v2.0「玄墨」
+ * Authority: docs/design-system/OraSage-Design-System-v2.0.md
+ * 墨分五色 · 纸取宣白 · 朱惟一印
  */
-@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,18..72,300;0,18..72,400;0,18..72,500;1,18..72,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap");
 
 :root {
   color-scheme: light;
 
-  /* Brand primitives (design-spec v1.0) */
-  --os-color-brand-500: #c96442;
-  --os-color-brand-300: #e0a892;
-  --os-color-brand-100: #f4e0d5;
-  --os-color-brand-700: #934828;
-  --os-rgb-brand-500: 201 100 66;
-  --os-rgb-brand-300: 224 168 146;
-  --os-rgb-brand-100: 244 224 213;
-  --os-rgb-brand-700: 147 72 40;
+  /* ─── DS v2.0 墨阶 ─── */
+  --os-ink-900: #12100d;
+  --os-ink-800: #2a2723;
+  --os-ink-700: #4a443c;
+  --os-ink-500: #6b655c;
+  --os-ink-300: #8e877b;
+  --os-ink-200: #cfc8bb;
+  --os-ink-100: #e7e0d3;
+  --os-rgb-ink-900: 18 16 13;
+  --os-rgb-ink-800: 42 39 35;
+  --os-rgb-ink-700: 74 68 60;
+  --os-rgb-ink-500: 107 101 92;
+  --os-rgb-ink-300: 142 135 123;
+  --os-rgb-ink-200: 207 200 187;
+  --os-rgb-ink-100: 231 224 211;
 
-  /* Warm cream surfaces */
-  --os-color-cream-bg: #faf9f5;
-  --os-color-cream-card: #f5f4ef;
-  --os-color-cream-hover: #f0ede4;
-  --os-color-cream-border: #dad9d4;
-  --os-color-cream-border-light: #e3e0d4;
-  --os-rgb-cream-bg: 250 249 245;
-  --os-rgb-cream-card: 245 244 239;
-  --os-rgb-cream-hover: 240 237 228;
-  --os-rgb-cream-border: 218 217 212;
-  --os-rgb-cream-border-light: 227 224 212;
+  /* ─── 纸阶 ─── */
+  --os-paper-000: #ffffff;
+  --os-paper-050: #fbf8f1;
+  --os-paper-100: #f4eee0;
+  --os-rgb-paper-000: 255 255 255;
+  --os-rgb-paper-050: 251 248 241;
+  --os-rgb-paper-100: 244 238 224;
 
-  /* Ink on cream */
-  --os-color-ink-text: #3d3929;
-  --os-color-ink-muted: #6e6d68;
-  --os-color-ink-light: #9b988c;
-  --os-rgb-ink-text: 61 57 41;
-  --os-rgb-ink-muted: 110 109 104;
-  --os-rgb-ink-light: 155 152 140;
+  /* ─── 朱 · 玄 ─── */
+  --os-cinnabar: #9e2b25;
+  --os-cinnabar-deep: #7c1f1a;
+  --os-cinnabar-light: #c25a50;
+  --os-xuan: #171310;
+  --os-xuan-raised: #221d18;
+  --os-rgb-cinnabar: 158 43 37;
+  --os-rgb-cinnabar-deep: 124 31 26;
+  --os-rgb-cinnabar-light: 194 90 80;
+  --os-rgb-xuan: 23 19 16;
+  --os-rgb-xuan-raised: 34 29 24;
 
-  /* Status / accent (design-spec) */
-  --os-color-success-soft: #788c5d;
-  --os-color-error-soft: #d64545;
-  --os-color-warn-soft: #d4872c;
-  --os-color-purple-soft: #9c87f5;
-  --os-rgb-success-soft: 120 140 93;
-  --os-rgb-error-soft: 214 69 69;
-  --os-rgb-warn-soft: 212 135 44;
-  --os-rgb-purple-soft: 156 135 245;
+  /* ─── 五行（仅数据层） ─── */
+  --os-wuxing-wood: #3f6b54;
+  --os-wuxing-fire: #9e2b25;
+  --os-wuxing-earth: #8c6a3f;
+  --os-wuxing-metal: #8a8172;
+  --os-wuxing-water: #2b3a44;
+  --os-rgb-wuxing-wood: 63 107 84;
+  --os-rgb-wuxing-fire: 158 43 37;
+  --os-rgb-wuxing-earth: 140 106 63;
+  --os-rgb-wuxing-metal: 138 129 114;
+  --os-rgb-wuxing-water: 43 58 68;
 
-  /* Compatibility aliases — former mono keys now map to cream/ink/brand */
-  --os-color-mono-black: var(--os-color-ink-text);
-  --os-color-mono-black-hover: var(--os-color-brand-700);
-  --os-color-mono-gray-deep: var(--os-color-ink-muted);
-  --os-color-mono-gray-mid: var(--os-color-ink-light);
-  --os-color-mono-gray-light: var(--os-color-cream-border);
-  --os-color-mono-bg: var(--os-color-cream-bg);
-  --os-color-mono-white: #ffffff;
-  --os-color-mono-disabled-text: #d1d5db;
-  --os-color-mono-disabled-border: #f3f4f6;
+  /* Legacy / VI aliases → v2.0 */
+  --os-color-cinnabar-600: var(--os-cinnabar);
+  --os-color-cinnabar-700: var(--os-cinnabar-deep);
+  --os-color-cinnabar-100: #f6e8e4;
+  --os-rgb-cinnabar-600: var(--os-rgb-cinnabar);
 
-  --os-rgb-mono-black: var(--os-rgb-ink-text);
-  --os-rgb-mono-black-hover: var(--os-rgb-brand-700);
-  --os-rgb-mono-gray-deep: var(--os-rgb-ink-muted);
-  --os-rgb-mono-gray-mid: var(--os-rgb-ink-light);
-  --os-rgb-mono-gray-light: var(--os-rgb-cream-border);
-  --os-rgb-mono-bg: var(--os-rgb-cream-bg);
+  /* Brand primitives: primary action = 焦墨；朱砂仅钤印 / 焦点 */
+  --os-color-brand-500: var(--os-cinnabar);
+  --os-color-brand-300: var(--os-cinnabar-light);
+  --os-color-brand-100: #f6e8e4;
+  --os-color-brand-700: var(--os-cinnabar-deep);
+  --os-rgb-brand-500: var(--os-rgb-cinnabar);
+  --os-rgb-brand-300: var(--os-rgb-cinnabar-light);
+  --os-rgb-brand-100: 246 232 228;
+  --os-rgb-brand-700: var(--os-rgb-cinnabar-deep);
+
+  /* Cream / ink aliases (former ochre keys → 宣纸 / 墨) */
+  --os-color-cream-bg: var(--os-paper-050);
+  --os-color-cream-card: var(--os-paper-100);
+  --os-color-cream-hover: var(--os-paper-100);
+  --os-color-cream-border: var(--os-ink-200);
+  --os-color-cream-border-light: var(--os-ink-100);
+  --os-rgb-cream-bg: var(--os-rgb-paper-050);
+  --os-rgb-cream-card: var(--os-rgb-paper-100);
+  --os-rgb-cream-hover: var(--os-rgb-paper-100);
+  --os-rgb-cream-border: var(--os-rgb-ink-200);
+  --os-rgb-cream-border-light: var(--os-rgb-ink-100);
+
+  --os-color-ink-text: var(--os-ink-900);
+  --os-color-ink-muted: var(--os-ink-500);
+  --os-color-ink-light: var(--os-ink-300);
+  --os-rgb-ink-text: var(--os-rgb-ink-900);
+  --os-rgb-ink-muted: var(--os-rgb-ink-500);
+  --os-rgb-ink-light: var(--os-rgb-ink-300);
+
+  /* Mono aliases → 墨 / 纸 */
+  --os-color-mono-black: var(--os-ink-900);
+  --os-color-mono-black-hover: var(--os-ink-800);
+  --os-color-mono-gray-deep: var(--os-ink-500);
+  --os-color-mono-gray-mid: var(--os-ink-300);
+  --os-color-mono-gray-light: var(--os-ink-200);
+  --os-color-mono-bg: var(--os-paper-050);
+  --os-color-mono-white: var(--os-paper-000);
+  --os-color-mono-disabled-text: var(--os-ink-300);
+  --os-color-mono-disabled-border: var(--os-ink-100);
+  --os-rgb-mono-black: var(--os-rgb-ink-900);
+  --os-rgb-mono-black-hover: var(--os-rgb-ink-800);
+  --os-rgb-mono-gray-deep: var(--os-rgb-ink-500);
+  --os-rgb-mono-gray-mid: var(--os-rgb-ink-300);
+  --os-rgb-mono-gray-light: var(--os-rgb-ink-200);
+  --os-rgb-mono-bg: var(--os-rgb-paper-050);
   --os-rgb-mono-white: 255 255 255;
 
-  /* Legacy primitives (kept for gradual migration) */
-  --os-color-ink-1000: #070908;
-  --os-color-ink-950: #0b0e0d;
-  --os-color-ink-900: #111615;
-  --os-color-ink-850: #161d1b;
-  --os-color-ink-800: #1d2623;
-  --os-color-ink-700: #2a3531;
-  --os-color-ink-600: #3a4742;
-  --os-color-ink-500: #59645f;
-  --os-color-ink-450: #626d68;
-  --os-color-ink-400: #7a837e;
-  --os-color-ink-300: #a3aaa5;
-  --os-color-ink-200: #c8cdc8;
-  --os-color-ink-100: #e3e6e2;
-  --os-color-ink-50: #f5f6f4;
+  /* Status (function only) */
+  --os-color-status-success: #16a34a;
+  --os-color-status-warning: #d97706;
+  --os-color-status-error: #dc2626;
+  --os-color-status-info: #2563eb;
+  --os-color-success-soft: var(--os-wuxing-wood);
+  --os-color-error-soft: var(--os-cinnabar);
+  --os-color-warn-soft: var(--os-color-status-warning);
+  --os-color-purple-soft: #6b655c;
+  --os-rgb-status-success: 22 163 74;
+  --os-rgb-status-warning: 217 119 6;
+  --os-rgb-status-error: 220 38 38;
+  --os-rgb-status-info: 37 99 235;
+  --os-rgb-success-soft: var(--os-rgb-wuxing-wood);
+  --os-rgb-error-soft: var(--os-rgb-cinnabar);
+  --os-rgb-warn-soft: var(--os-rgb-status-warning);
+  --os-rgb-purple-soft: 107 101 92;
 
-  --os-color-ivory-50: #f7f3ea;
-  --os-color-ivory-100: #efe8db;
-  --os-color-ivory-200: #ded4c3;
-  --os-color-ivory-300: #c8bdaa;
-  --os-color-ivory-400: #afa28d;
-  --os-color-ivory-500: #8e816d;
+  /* Element aliases → 五行 */
+  --os-color-element-wood: var(--os-wuxing-wood);
+  --os-color-element-fire: var(--os-wuxing-fire);
+  --os-color-element-earth: var(--os-wuxing-earth);
+  --os-color-element-metal: var(--os-wuxing-metal);
+  --os-color-element-water: var(--os-wuxing-water);
 
-  --os-color-brass-50: #f8f2e5;
-  --os-color-brass-100: #efe2c5;
-  --os-color-brass-200: #dfc997;
-  --os-color-brass-300: #a1a1aa;
-  --os-color-brass-400: #9ca3af;
-  --os-color-brass-500: #9ca3af;
-  --os-color-brass-600: #9ca3af;
-  --os-color-brass-700: #5d4825;
+  /* Legacy ink/ivory/jade/brass/violet ladders → map into 墨/纸 (gradual migration) */
+  --os-color-ink-1000: var(--os-xuan);
+  --os-color-ink-950: var(--os-xuan);
+  --os-color-ink-900: var(--os-ink-900);
+  --os-color-ink-850: var(--os-xuan-raised);
+  --os-color-ink-800: var(--os-ink-800);
+  --os-color-ink-700: var(--os-ink-700);
+  --os-color-ink-600: var(--os-ink-700);
+  --os-color-ink-500: var(--os-ink-500);
+  --os-color-ink-450: var(--os-ink-500);
+  --os-color-ink-400: var(--os-ink-300);
+  --os-color-ink-300: var(--os-ink-300);
+  --os-color-ink-200: var(--os-ink-200);
+  --os-color-ink-100: var(--os-ink-100);
+  --os-color-ink-50: var(--os-paper-050);
+
+  --os-color-ivory-50: var(--os-paper-050);
+  --os-color-ivory-100: var(--os-paper-100);
+  --os-color-ivory-200: var(--os-ink-200);
+  --os-color-ivory-300: var(--os-ink-300);
+  --os-color-ivory-400: var(--os-ink-500);
+  --os-color-ivory-500: var(--os-ink-700);
+
+  --os-color-brass-50: var(--os-paper-100);
+  --os-color-brass-100: var(--os-ink-100);
+  --os-color-brass-200: var(--os-ink-200);
+  --os-color-brass-300: var(--os-ink-300);
+  --os-color-brass-400: var(--os-ink-500);
+  --os-color-brass-500: var(--os-ink-500);
+  --os-color-brass-600: var(--os-ink-700);
+  --os-color-brass-700: var(--os-ink-800);
 
   --os-color-jade-50: #ecf3f0;
   --os-color-jade-100: #d1e1db;
   --os-color-jade-200: #a6c6ba;
   --os-color-jade-300: #79aa98;
-  --os-color-jade-400: #4b8c79;
-  --os-color-jade-500: #171717;
-  --os-color-jade-600: #6b7280;
+  --os-color-jade-400: var(--os-wuxing-wood);
+  --os-color-jade-500: var(--os-ink-900);
+  --os-color-jade-600: var(--os-ink-500);
   --os-color-jade-700: #1a3e35;
   --os-color-jade-800: #112b25;
   --os-color-jade-900: #0b1e1a;
 
-  --os-color-violet-200: #c7bce5;
-  --os-color-violet-300: #a795d4;
-  --os-color-violet-400: #8d77c5;
-  --os-color-violet-500: #a1a1aa;
-  --os-color-violet-550: #a1a1aa;
-  --os-color-violet-600: #9ca3af;
-  --os-color-violet-700: #413563;
-  --os-color-violet-800: #2d2545;
+  --os-color-violet-200: var(--os-ink-200);
+  --os-color-violet-300: var(--os-ink-300);
+  --os-color-violet-400: var(--os-ink-500);
+  --os-color-violet-500: var(--os-ink-500);
+  --os-color-violet-550: var(--os-ink-500);
+  --os-color-violet-600: var(--os-ink-700);
+  --os-color-violet-700: var(--os-ink-800);
+  --os-color-violet-800: var(--os-xuan);
 
-  --os-color-element-wood: #a1a1aa;
-  --os-color-element-fire: #9ca3af;
-  --os-color-element-earth: #d1d5db;
-  --os-color-element-metal: #b0b5b2;
-  --os-color-element-water: #9ca3af;
-
-  /* Cinnabar / brand seal — aligned with design-spec terracotta */
-  --os-color-cinnabar-600: var(--os-color-brand-500);
-  --os-color-cinnabar-700: var(--os-color-brand-700);
-  --os-color-cinnabar-100: var(--os-color-brand-100);
-  --os-rgb-cinnabar-600: var(--os-rgb-brand-500);
-
-  --os-color-status-success: var(--os-color-success-soft);
-  --os-color-status-warning: var(--os-color-warn-soft);
-  --os-color-status-error: var(--os-color-error-soft);
-  --os-color-status-info: #2563eb;
-
-  /* RGB primitives for Tailwind opacity modifiers */
-  --os-rgb-ink-950: 11 14 13;
-  --os-rgb-ink-900: 17 22 21;
-  --os-rgb-ink-850: 22 29 27;
-  --os-rgb-ink-800: 29 38 35;
-  --os-rgb-ink-600: 58 71 66;
-  --os-rgb-ink-500: 89 100 95;
-  --os-rgb-ink-450: 98 109 104;
-  --os-rgb-ink-300: 163 170 165;
-  --os-rgb-ivory-50: 247 243 234;
-  --os-rgb-ivory-100: 239 232 219;
-  --os-rgb-ivory-200: 222 212 195;
-  --os-rgb-ivory-300: 200 189 170;
-  --os-rgb-ivory-400: 175 162 141;
-  --os-rgb-brass-300: 208 180 122;
-  --os-rgb-brass-400: 190 158 96;
-  --os-rgb-brass-600: 128 100 49;
-  --os-rgb-jade-400: 75 140 121;
-  --os-rgb-jade-500: 47 107 92;
+  --os-rgb-ink-950: var(--os-rgb-xuan);
+  --os-rgb-ink-850: var(--os-rgb-xuan-raised);
+  --os-rgb-ink-600: var(--os-rgb-ink-700);
+  --os-rgb-ink-450: var(--os-rgb-ink-500);
+  --os-rgb-ivory-50: var(--os-rgb-paper-050);
+  --os-rgb-ivory-100: var(--os-rgb-paper-100);
+  --os-rgb-ivory-200: var(--os-rgb-ink-200);
+  --os-rgb-ivory-300: var(--os-rgb-ink-300);
+  --os-rgb-ivory-400: var(--os-rgb-ink-500);
+  --os-rgb-brass-300: var(--os-rgb-ink-300);
+  --os-rgb-brass-400: var(--os-rgb-ink-500);
+  --os-rgb-brass-600: var(--os-rgb-ink-700);
+  --os-rgb-jade-400: var(--os-rgb-wuxing-wood);
+  --os-rgb-jade-500: var(--os-rgb-wuxing-wood);
   --os-rgb-jade-600: 37 84 72;
-  --os-rgb-violet-500: 111 90 168;
-  --os-rgb-violet-600: 88 71 134;
-  --os-rgb-violet-700: 65 53 99;
-  --os-rgb-status-success: var(--os-rgb-success-soft);
-  --os-rgb-status-warning: var(--os-rgb-warn-soft);
-  --os-rgb-status-error: var(--os-rgb-error-soft);
-  --os-rgb-status-info: 37 99 235;
-  --brand-primary: var(--os-rgb-brand-500);
-  --brand-gold: var(--os-rgb-brand-500);
-  --brand-purple: var(--os-rgb-purple-soft);
+  --os-rgb-violet-500: var(--os-rgb-ink-500);
+  --os-rgb-violet-600: var(--os-rgb-ink-700);
+  --os-rgb-violet-700: var(--os-rgb-ink-800);
 
-  /* Typography — design-spec stacks */
-  --os-font-display: "Newsreader", "Noto Serif SC", Georgia, ui-serif, serif;
-  --os-font-serif-zh: "Lora", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
-  --os-font-serif-latin: "Newsreader", "Lora", Georgia, ui-serif, serif;
-  --os-font-sans: "Poppins", "Noto Sans SC", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --os-font-mono: "Roboto Mono", "Geist Mono", ui-monospace, monospace;
-  --os-font-numeric: "Poppins", "Noto Sans SC", sans-serif;
+  --brand-primary: var(--os-rgb-ink-900);
+  --brand-gold: var(--os-rgb-cinnabar);
+  --brand-purple: var(--os-rgb-ink-500);
+
+  /* Typography — DS v2.0 */
+  --os-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, ui-serif, serif;
+  --os-font-serif-zh: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --os-font-serif-latin: "Source Serif 4", "Noto Serif SC", Georgia, ui-serif, serif;
+  --os-font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --os-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --os-font-numeric: "Inter", "Noto Sans SC", sans-serif;
 
   --os-font-weight-regular: 400;
   --os-font-weight-medium: 500;
   --os-font-weight-semibold: 600;
   --os-font-weight-bold: 700;
 
-  --os-font-display-1: clamp(2.75rem, 5vw, 4.5rem);
-  --os-font-display-2: clamp(2.375rem, 4vw, 3.5rem);
+  --os-font-display-1: clamp(2.75rem, 5vw, 3.5rem);
+  --os-font-display-2: clamp(2.375rem, 4vw, 3rem);
   --os-font-heading-1: 2.5rem;
   --os-font-heading-2: 2rem;
   --os-font-heading-3: 1.5rem;
@@ -203,8 +245,8 @@
   --os-line-heading-1: 1.2;
   --os-line-heading-2: 1.3;
   --os-line-heading-3: 1.4;
-  --os-line-heading-4: 1.35;
-  --os-line-body: 1.6;
+  --os-line-heading-4: 1.5;
+  --os-line-body: 1.75;
   --os-line-label: 1.5;
 
   --os-letter-tight: -0.02em;
@@ -213,7 +255,7 @@
   --os-letter-eyebrow: 0.05em;
   --os-letter-caption: 0.05em;
 
-  /* Spacing and layout */
+  /* Spacing */
   --os-space-0: 0;
   --os-space-1: 0.25rem;
   --os-space-2: 0.5rem;
@@ -230,55 +272,66 @@
   --os-space-30: 7.5rem;
   --os-space-36: 9rem;
   --os-space-40: 10rem;
-  --os-page-inline: max(2rem, calc((100vw - 80rem) / 2));
+  --os-page-inline: max(2rem, calc((100vw - 70rem) / 2));
   --os-section-block: clamp(4.5rem, 10vh, 9rem);
   --os-section-compact: clamp(3.5rem, 7vh, 5rem);
   --os-card-padding: clamp(1.5rem, 3vw, 2rem);
   --os-card-gap: clamp(1rem, 2vw, 1.5rem);
   --os-content-max-line: 68ch;
-  --os-container-max: 80rem;
-  --os-container-content: 75rem;
-  --os-container-reading: 47.5rem;
+  --os-container-max: 70rem;
+  --os-container-content: 70rem;
+  --os-container-reading: 45rem;
   --os-container-report: 60rem;
 
-  /* Radius, border, shadow, motion */
+  /* Radius — DS v2.0 */
   --os-radius-none: 0;
-  --os-radius-xs: 0.25rem;
-  --os-radius-sm: 0.5rem;
-  --os-radius-md: 0.75rem;
-  --os-radius-lg: 1rem;
-  --os-radius-xl: 1.5rem;
-  --os-radius-btn: 999px;
-  --os-radius-card: 1rem;
+  --os-radius-seal: 2px;
+  --os-radius-xs: 2px;
+  --os-radius-sm: 4px;
+  --os-radius-md: 8px;
+  --os-radius-lg: 12px;
+  --os-radius-xl: 12px;
+  --os-radius-btn: 8px;
+  --os-radius-card: 12px;
   --os-radius-pill: 999px;
+  --os-radius-full: 999px;
 
   --os-border-hairline: 1px;
   --os-border-control: 1px;
   --os-border-focus: 2px;
-  --os-border-emphasis: 2px;
+  --os-border-emphasis: 1px;
 
+  /* 以线代影：默认无阴影；浮层专用 */
   --os-shadow-none: none;
-  --os-shadow-surface-1: 0 1px 3px rgb(0 0 0 / 0.06);
-  --os-shadow-surface-2: 0 2px 8px rgb(0 0 0 / 0.08);
-  --os-shadow-surface-3: 0 12px 32px rgb(0 0 0 / 0.08);
-  --os-shadow-brand: 0 4px 12px rgb(201 100 66 / 0.3);
+  --os-shadow-surface-1: none;
+  --os-shadow-surface-2: none;
+  --os-shadow-surface-3: none;
+  --os-shadow-brand: none;
   --os-shadow-focus: none;
-  --os-shadow-image: 0 12px 32px rgb(0 0 0 / 0.08);
+  --os-shadow-image: none;
+  --os-shadow-float: 0 1px 0 rgba(18, 16, 13, 0.04), 0 12px 32px -20px rgba(18, 16, 13, 0.28);
 
+  /* Motion — DS v2.0 */
+  --os-dur-1: 120ms;
+  --os-dur-2: 240ms;
+  --os-dur-3: 420ms;
+  --os-dur-4: 800ms;
+  --os-ease-ink: cubic-bezier(0.16, 1, 0.3, 1);
+  --os-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --os-ease-seal: cubic-bezier(0.34, 1.4, 0.64, 1);
   --os-motion-instant: 80ms;
-  --os-motion-fast: 200ms;
-  --os-motion-normal: 220ms;
-  --os-motion-slow: 360ms;
-  --os-motion-scene: 600ms;
-  --os-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --os-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --os-motion-fast: var(--os-dur-1);
+  --os-motion-normal: var(--os-dur-2);
+  --os-motion-slow: var(--os-dur-3);
+  --os-motion-scene: var(--os-dur-4);
+  --os-ease-enter: var(--os-ease-ink);
   --os-ease-exit: cubic-bezier(0.3, 0, 1, 1);
-  --os-ease-emphasis: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --os-ease-emphasis: var(--os-ease-seal);
 
   --os-opacity-disabled: 0.48;
   --os-opacity-muted: 0.68;
   --os-opacity-decorative: 0.18;
-  --os-opacity-texture: 0.035;
+  --os-opacity-texture: 0.025;
 
   --os-size-target-minimum: 24px;
   --os-size-target-preferred: 44px;
@@ -290,178 +343,194 @@
   --os-size-icon-md: 20px;
   --os-size-icon-lg: 24px;
 
-  /* Semantic tokens: design-spec warm ochre */
-  --background: var(--os-rgb-cream-bg);
-  --foreground: var(--os-rgb-ink-text);
-  --card: 255 255 255;
-  --card-foreground: var(--os-rgb-ink-text);
-  --popover: 255 255 255;
-  --popover-foreground: var(--os-rgb-ink-text);
-  --primary: var(--os-rgb-brand-500);
+  /* Line tokens */
+  --os-line-hair: 1px solid var(--os-ink-100);
+  --os-line-color: var(--os-ink-200);
+  --os-line: 1px solid var(--os-ink-200);
+  --os-line-strong: 1px solid var(--os-ink-700);
+  --os-focus: 2px solid var(--os-cinnabar);
+
+  /* Semantic RGB (Tailwind / shadcn) — 主按钮 = 焦墨；焦点 = 朱砂 */
+  --background: var(--os-rgb-paper-050);
+  --foreground: var(--os-rgb-ink-900);
+  --card: var(--os-rgb-paper-000);
+  --card-foreground: var(--os-rgb-ink-900);
+  --popover: var(--os-rgb-paper-000);
+  --popover-foreground: var(--os-rgb-ink-900);
+  --primary: var(--os-rgb-ink-900);
   --primary-foreground: 255 255 255;
-  --secondary: var(--os-rgb-cream-card);
-  --secondary-foreground: var(--os-rgb-ink-text);
-  --muted: var(--os-rgb-cream-card);
-  --muted-foreground: var(--os-rgb-ink-muted);
-  --accent: var(--os-rgb-brand-100);
-  --accent-foreground: var(--os-rgb-brand-700);
+  --secondary: var(--os-rgb-paper-000);
+  --secondary-foreground: var(--os-rgb-ink-900);
+  --muted: var(--os-rgb-paper-100);
+  --muted-foreground: var(--os-rgb-ink-500);
+  --accent: var(--os-rgb-paper-100);
+  --accent-foreground: var(--os-rgb-ink-900);
   --destructive: var(--os-rgb-status-error);
   --destructive-foreground: 255 255 255;
-  --border: var(--os-rgb-cream-border);
-  --input: 255 255 255;
-  --ring: var(--os-rgb-brand-500);
-  --placeholder: var(--os-rgb-ink-light);
+  --border: var(--os-rgb-ink-200);
+  --input: var(--os-rgb-paper-000);
+  --ring: var(--os-rgb-cinnabar);
+  --placeholder: var(--os-rgb-ink-500);
   --radius: var(--os-radius-btn);
   --radius-sm: var(--os-radius-sm);
   --radius-md: var(--os-radius-md);
   --radius-lg: var(--os-radius-card);
-  --radius-xl: var(--os-radius-xl);
+  --radius-xl: var(--os-radius-lg);
 
   /* OraSage semantic aliases */
-  --orasage-brand-primary: var(--os-color-brand-500);
-  --orasage-brand-primary-hover: var(--os-color-brand-700);
-  --orasage-brand-primary-active: var(--os-color-brand-700);
-  --orasage-brand-gold: var(--os-color-brand-500);
-  --orasage-brand-purple: var(--os-color-purple-soft);
-  --orasage-surface-1: #ffffff;
-  --orasage-surface-2: var(--os-color-cream-bg);
-  --orasage-surface-3: var(--os-color-cream-card);
-  --orasage-text-primary: var(--os-color-ink-text);
-  --orasage-text-secondary: var(--os-color-ink-muted);
-  --orasage-text-muted: var(--os-color-ink-light);
-  --orasage-focus-ring: var(--os-color-brand-500);
-  --orasage-selection: rgb(var(--os-rgb-brand-500) / 0.12);
-  --orasage-overlay-scrim: rgb(var(--os-rgb-ink-text) / 0.45);
+  --orasage-brand-primary: var(--os-ink-900);
+  --orasage-brand-primary-hover: var(--os-ink-800);
+  --orasage-brand-primary-active: var(--os-ink-800);
+  --orasage-brand-gold: var(--os-cinnabar);
+  --orasage-brand-purple: var(--os-ink-500);
+  --orasage-surface-1: var(--os-paper-000);
+  --orasage-surface-2: var(--os-paper-050);
+  --orasage-surface-3: var(--os-paper-100);
+  --orasage-text-primary: var(--os-ink-900);
+  --orasage-text-secondary: var(--os-ink-500);
+  --orasage-text-muted: var(--os-ink-300);
+  --orasage-focus-ring: var(--os-cinnabar);
+  --orasage-selection: rgb(var(--os-rgb-cinnabar) / 0.12);
+  --orasage-overlay-scrim: rgb(var(--os-rgb-ink-900) / 0.45);
 
-  /* Deprecated legacy aliases kept for current pages */
   --orasage-background: rgb(var(--background));
   --orasage-surface: rgb(var(--card));
-  --orasage-primary: var(--os-color-ink-text);
-  --orasage-secondary: var(--os-color-ink-muted);
+  --orasage-primary: var(--os-ink-900);
+  --orasage-secondary: var(--os-ink-500);
   --orasage-muted: rgb(var(--muted-foreground));
   --orasage-border: rgb(var(--border));
-  --orasage-border-subtle: var(--os-color-cream-border-light);
+  --orasage-border-subtle: var(--os-ink-100);
   --orasage-gold: var(--orasage-brand-gold);
-  --orasage-gold-light: var(--os-color-brand-300);
-  --orasage-gold-pale: var(--os-color-brand-100);
-  --orasage-gold-border: var(--os-color-cream-border);
+  --orasage-gold-light: var(--os-cinnabar-light);
+  --orasage-gold-pale: #f6e8e4;
+  --orasage-gold-border: var(--os-ink-200);
   --orasage-purple: var(--orasage-brand-purple);
   --orasage-font-sans: var(--os-font-sans);
   --orasage-font-serif: var(--os-font-display);
   --orasage-font-serif-body: var(--os-font-serif-zh);
   --orasage-letter-tight: var(--os-letter-tight);
   --orasage-letter-wide: var(--os-letter-wide);
-  --orasage-ease-organic: var(--os-ease-standard);
+  --orasage-ease-organic: var(--os-ease-ink);
   --orasage-radius-sm: var(--os-radius-sm);
   --orasage-radius-md: var(--os-radius-md);
   --orasage-radius-lg: var(--os-radius-lg);
   --orasage-control-h-sm: var(--os-size-button-sm);
   --orasage-control-h-md: var(--os-size-button-md);
   --orasage-control-h-lg: var(--os-size-button-lg);
-  --orasage-shell-top-h: 52px;
+  --orasage-shell-top-h: 56px;
   --orasage-shell-bottom-h: 56px;
 }
 
+/* 玄色深区（页脚 / 封面）——非默认主题；禁止纯黑配纯白 */
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: var(--os-rgb-ink-950);
-  --foreground: var(--os-rgb-ivory-50);
-  --card: var(--os-rgb-ink-900);
-  --card-foreground: var(--os-rgb-ivory-50);
-  --popover: var(--os-rgb-ink-850);
-  --popover-foreground: var(--os-rgb-ivory-50);
-  --primary: var(--os-rgb-brand-500);
-  --primary-foreground: 255 255 255;
-  --secondary: var(--os-rgb-ink-800);
-  --secondary-foreground: var(--os-rgb-ivory-50);
-  --muted: var(--os-rgb-ink-800);
-  --muted-foreground: var(--os-rgb-ivory-300);
-  --accent: var(--os-rgb-brand-700);
-  --accent-foreground: var(--os-rgb-ivory-50);
+  --background: var(--os-rgb-xuan);
+  --foreground: var(--os-rgb-paper-050);
+  --card: var(--os-rgb-xuan-raised);
+  --card-foreground: var(--os-rgb-paper-050);
+  --popover: var(--os-rgb-xuan-raised);
+  --popover-foreground: var(--os-rgb-paper-050);
+  --primary: var(--os-rgb-paper-050);
+  --primary-foreground: var(--os-rgb-ink-900);
+  --secondary: var(--os-rgb-xuan-raised);
+  --secondary-foreground: var(--os-rgb-paper-050);
+  --muted: var(--os-rgb-xuan-raised);
+  --muted-foreground: var(--os-rgb-ink-300);
+  --accent: var(--os-rgb-xuan-raised);
+  --accent-foreground: var(--os-rgb-paper-050);
   --destructive: var(--os-rgb-status-error);
   --destructive-foreground: 255 255 255;
-  --border: var(--os-rgb-ink-500);
-  --input: var(--os-rgb-ink-450);
-  --ring: var(--os-rgb-brand-300);
-  --brand-primary: var(--os-rgb-brand-500);
-  --brand-gold: var(--os-rgb-brand-300);
-  --brand-purple: var(--os-rgb-purple-soft);
+  --border: 74 68 60;
+  --input: var(--os-rgb-xuan-raised);
+  --ring: var(--os-rgb-cinnabar);
+  --brand-primary: var(--os-rgb-paper-050);
+  --brand-gold: var(--os-rgb-cinnabar);
+  --brand-purple: var(--os-rgb-ink-300);
 
-  --orasage-brand-primary: var(--os-color-brand-500);
-  --orasage-brand-primary-hover: var(--os-color-brand-300);
-  --orasage-brand-primary-active: var(--os-color-brand-700);
-  --orasage-brand-gold: var(--os-color-brand-300);
-  --orasage-surface-1: var(--os-color-ink-900);
-  --orasage-surface-2: var(--os-color-ink-850);
-  --orasage-surface-3: var(--os-color-ink-800);
-  --orasage-text-primary: var(--os-color-ivory-50);
-  --orasage-text-secondary: var(--os-color-ivory-200);
-  --orasage-text-muted: var(--os-color-ivory-400);
-  --orasage-focus-ring: var(--os-color-brand-300);
-  --orasage-selection: rgb(var(--os-rgb-brand-500) / 0.28);
-  --orasage-overlay-scrim: rgb(var(--os-rgb-ink-950) / 0.72);
+  --orasage-brand-primary: var(--os-paper-050);
+  --orasage-brand-primary-hover: var(--os-paper-000);
+  --orasage-brand-primary-active: var(--os-paper-100);
+  --orasage-brand-gold: var(--os-cinnabar);
+  --orasage-surface-1: var(--os-xuan-raised);
+  --orasage-surface-2: var(--os-xuan);
+  --orasage-surface-3: #2a2723;
+  --orasage-text-primary: var(--os-paper-050);
+  --orasage-text-secondary: var(--os-ink-200);
+  --orasage-text-muted: var(--os-ink-300);
+  --orasage-focus-ring: var(--os-cinnabar);
+  --orasage-selection: rgb(var(--os-rgb-cinnabar) / 0.28);
+  --orasage-overlay-scrim: rgb(var(--os-rgb-xuan) / 0.72);
 
   --orasage-background: rgb(var(--background));
   --orasage-surface: rgb(var(--card));
   --orasage-primary: rgb(var(--foreground));
-  --orasage-secondary: rgb(var(--os-rgb-ivory-200));
+  --orasage-secondary: var(--os-ink-200);
   --orasage-muted: rgb(var(--muted-foreground));
   --orasage-border: rgb(var(--border));
-  --orasage-border-subtle: rgb(var(--os-rgb-ink-600));
+  --orasage-border-subtle: rgb(var(--os-rgb-ink-700));
 }
 
 [data-theme="paper"] {
-  /* Alias of light cream theme (design-spec) */
   color-scheme: light;
-  --background: var(--os-rgb-cream-bg);
-  --foreground: var(--os-rgb-ink-text);
-  --card: 255 255 255;
-  --card-foreground: var(--os-rgb-ink-text);
-  --popover: 255 255 255;
-  --popover-foreground: var(--os-rgb-ink-text);
-  --primary: var(--os-rgb-brand-500);
+  --background: var(--os-rgb-paper-050);
+  --foreground: var(--os-rgb-ink-900);
+  --card: var(--os-rgb-paper-000);
+  --card-foreground: var(--os-rgb-ink-900);
+  --popover: var(--os-rgb-paper-000);
+  --popover-foreground: var(--os-rgb-ink-900);
+  --primary: var(--os-rgb-ink-900);
   --primary-foreground: 255 255 255;
-  --secondary: var(--os-rgb-cream-card);
-  --secondary-foreground: var(--os-rgb-ink-text);
-  --muted: var(--os-rgb-cream-card);
-  --muted-foreground: var(--os-rgb-ink-muted);
-  --accent: var(--os-rgb-brand-100);
-  --accent-foreground: var(--os-rgb-brand-700);
-  --border: var(--os-rgb-cream-border);
-  --input: 255 255 255;
-  --ring: var(--os-rgb-brand-500);
+  --secondary: var(--os-rgb-paper-000);
+  --secondary-foreground: var(--os-rgb-ink-900);
+  --muted: var(--os-rgb-paper-100);
+  --muted-foreground: var(--os-rgb-ink-500);
+  --accent: var(--os-rgb-paper-100);
+  --accent-foreground: var(--os-rgb-ink-900);
+  --border: var(--os-rgb-ink-200);
+  --input: var(--os-rgb-paper-000);
+  --ring: var(--os-rgb-cinnabar);
 }
 
-/* Subtle paper texture utility retained for legacy surfaces. */
+/* 宣纸纹：桌面且未省流时可用；默认极低透明 */
 .orasage-grain::before {
   content: "";
   pointer-events: none;
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 0;
   opacity: var(--os-opacity-texture);
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+@media (max-width: 1023px), (prefers-reduced-data: reduce) {
+  .orasage-grain::before {
+    display: none;
+  }
+}
+
 .orasage-fade-in {
-  animation: orasage-fade-in 450ms var(--os-ease-standard) both;
+  animation: orasage-fade-in var(--os-dur-3) var(--os-ease-ink) both;
 }
 
 @keyframes orasage-fade-in {
   from {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .orasage-fade-in {
-    animation-duration: 1ms;
+    animation-duration: 120ms;
     transform: none;
   }
 }

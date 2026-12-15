@@ -50,7 +50,7 @@ VPS：`34.75.40.67`（GCP，`ubuntu`），代码目录 `/opt/orasage`。
 
 **共享层**
 
-- `shared/design-tokens/orasage-tokens.css` — 浅色 `#FAFAF8`，金色 `#B8943F`
+- `shared/design-tokens/orasage-tokens.css` — DS v2.0「玄墨」：宣白 `#FBF8F1`，焦墨 `#12100D`，朱砂 `#9E2B25`
 - `shared/app-shell/` — 子页「返回」、底部导航、标签文案；已 vendor 到 bazi/ziwei/tarot
 
 **Ziwei**

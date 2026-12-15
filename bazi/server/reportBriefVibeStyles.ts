@@ -4,41 +4,42 @@
  */
 
 /** Marker embedded in CSS so serve-time refresh can skip already-current pages. */
-export const BRIEF_VIBE_CSS_VERSION = "v7-parchment-align";
+export const BRIEF_VIBE_CSS_VERSION = "v8-xuanmo";
 
 export const BRIEF_VIBE_CSS = `
 /* brief-vibe-css:${BRIEF_VIBE_CSS_VERSION} */
 :root{
-  --paper:#F3EBDA;--paper-2:#FAF4E8;--paper-3:#EDE3CF;
-  --ink:#2A261F;--ink-soft:#5A5348;--ink-mute:#8A8173;
-  --line:#C9B99A;--line-soft:#DCCFB5;
-  --zhu:#A8433A;--zhu-deep:#8C3229;--zhu-soft:#E8D0C8;--zhu-wash:rgba(168,67,58,.08);
-  --seal:#B93C32;
-  --wx-wood:#4A7A5C;--wx-fire:#A85A3C;--wx-earth:#8A6D45;--wx-metal:#6E6E7E;--wx-water:#3E6B8A;
+  /* DS v2.0「玄墨」 */
+  --paper:#FBF8F1;--paper-2:#FFFFFF;--paper-3:#F4EEE0;
+  --ink:#12100D;--ink-soft:#4A443C;--ink-mute:#6B655C;
+  --line:#CFC8BB;--line-soft:#E7E0D3;
+  --zhu:#9E2B25;--zhu-deep:#7C1F1A;--zhu-soft:#F6E8E4;--zhu-wash:rgba(158,43,37,.08);
+  --seal:#9E2B25;
+  --wx-wood:#3F6B54;--wx-fire:#9E2B25;--wx-earth:#8C6A3F;--wx-metal:#8A8172;--wx-water:#2B3A44;
   --background:var(--paper);--muted:var(--paper-3);--card:var(--paper-2);--popover:var(--paper-2);
   --foreground:var(--ink);--muted-foreground:var(--ink-mute);--card-foreground:var(--ink);
-  --primary:var(--zhu);--primary-foreground:#FAF4E8;
+  --primary:var(--ink);--primary-foreground:#FFFFFF;
   --accent:var(--zhu-wash);--input:var(--line);--border:var(--line);--secondary:var(--ink);--ring:var(--zhu);
   --brand-500:var(--zhu);--brand-600:var(--zhu);--brand-700:var(--zhu-deep);
   --brand-light:var(--zhu-soft);--brand-faded:var(--zhu-wash);
   --chart-1:var(--wx-metal);--chart-2:var(--wx-fire);--chart-3:var(--wx-earth);--chart-4:var(--wx-water);--chart-5:var(--wx-wood);
-  --radius:10px;--radius-sm:8px;--radius-md:10px;
-  --shadow:0 1px 0 rgba(42,38,31,.04);--shadow-md:0 8px 24px rgba(42,38,31,.08);
-  --font-display:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
+  --radius:8px;--radius-sm:4px;--radius-md:8px;--radius-lg:12px;
+  --shadow:none;--shadow-md:0 1px 0 rgba(18,16,13,.04),0 12px 32px -20px rgba(18,16,13,.28);
+  --font-display:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
   --font-serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
-  --font-sans:"Noto Sans SC","PingFang SC","HarmonyOS Sans SC",ui-sans-serif,system-ui,sans-serif;
-  --font-mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  --frame:1px solid var(--line);
+  --font-sans:"Inter","Noto Sans SC","PingFang SC","HarmonyOS Sans SC",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --frame:1px solid var(--line-soft);
   --frame-double:1px solid var(--line);
 }
 *{box-sizing:border-box}
 html.brief-vibe,html.brief-vibe body{
-  margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-serif);font-size:15px;line-height:1.65;
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.75;
   -webkit-font-smoothing:antialiased;
   background-image:
-    radial-gradient(ellipse at 12% 8%, rgba(168,67,58,.05), transparent 42%),
-    radial-gradient(ellipse at 88% 92%, rgba(62,107,138,.05), transparent 46%),
-    linear-gradient(180deg, rgba(250,244,232,.55), transparent 28%);
+    radial-gradient(ellipse at 12% 8%, rgba(158,43,37,.04), transparent 42%),
+    radial-gradient(ellipse at 88% 92%, rgba(43,58,68,.04), transparent 46%),
+    linear-gradient(180deg, rgba(255,255,255,.35), transparent 28%);
 }
 .bv-main{
   margin:0 auto;max-width:480px;padding:20px 14px 44px;
@@ -47,8 +48,8 @@ html.brief-vibe,html.brief-vibe body{
 .bv-main::before{
   /* Chrome 83 / 旧 WebView 无 inset 简写：须写 top/right/bottom/left */
   content:"";position:fixed;top:10px;right:10px;bottom:10px;left:10px;pointer-events:none;z-index:0;
-  border:1px solid rgba(168,67,58,.28);
-  box-shadow:inset 0 0 0 4px rgba(243,235,218,.92), inset 0 0 0 5px rgba(168,67,58,.18);
+  border:1px solid rgba(158,43,37,.28);
+  box-shadow:inset 0 0 0 4px rgba(251,248,241,.92), inset 0 0 0 5px rgba(158,43,37,.18);
 }
 .bv-header,.bv-card,.bv-cta,.bv-footer,.fab-share{position:relative;z-index:1}
 .bv-header{margin-bottom:12px}
@@ -78,11 +79,8 @@ html.brief-vibe,html.brief-vibe body{
 .bv-hero-body{grid-column:2;grid-row:1;min-width:0;overflow:hidden}
 .bv-pillars-wrap{grid-column:1 / -1;grid-row:2;min-width:0}
 .bv-card{
-  margin-top:14px;border:var(--frame);background:rgba(250,244,232,.72);
-  border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
-  background-image:
-    linear-gradient(180deg, rgba(255,252,245,.35), transparent 40%),
-    radial-gradient(ellipse at 80% 120%, rgba(62,107,138,.04), transparent 55%);
+  margin-top:14px;border:var(--frame);background:var(--paper-2);
+  border-radius:var(--radius-lg);padding:16px;box-shadow:none;
 }
 .bv-card:first-of-type{margin-top:0}
 .bv-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -102,7 +100,7 @@ html.brief-vibe,html.brief-vibe body{
 }
 .bv-day-tag{
   position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
-  border-radius:2px;background:var(--seal);color:#FAF4E8;
+  border-radius:2px;background:var(--seal);color:#FFFFFF;
   padding:2px 8px;font-size:10px;font-weight:500;font-family:var(--font-sans);letter-spacing:.08em;
   white-space:nowrap;z-index:2;
 }
@@ -116,9 +114,9 @@ html.brief-vibe,html.brief-vibe body{
   display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;
   font-size:11px;font-family:var(--font-sans);border:1px solid var(--line);background:rgba(250,244,232,.9);
 }
-.bv-chip.primary{background:var(--zhu);color:var(--primary-foreground);border-color:var(--zhu);font-weight:500;font-size:12px}
+.bv-chip.primary{background:var(--ink);color:#FFFFFF;border-color:var(--ink);font-weight:500;font-size:12px}
 .bv-chip.fav{border-color:rgba(74,122,92,.35);background:rgba(74,122,92,.1);color:#3A6048}
-.bv-chip.unfav{border-color:rgba(168,67,58,.35);background:rgba(168,67,58,.08);color:var(--zhu-deep)}
+.bv-chip.unfav{border-color:rgba(158,43,37,.35);background:rgba(158,43,37,.08);color:var(--zhu-deep)}
 .bv-chip.insight{background:transparent;color:var(--ink-soft);border-color:var(--line)}
 .bv-h2{
   margin:0;font-family:var(--font-display);font-size:22px;line-height:1.3;font-weight:600;letter-spacing:.02em;
@@ -135,8 +133,8 @@ html.brief-vibe,html.brief-vibe body{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4);min-width:0;overflow:hidden;box-sizing:border-box;
 }
 .bv-pillar.is-day,.bv-pillars .mp-pillar.is-day-master{
-  border-color:var(--zhu-deep);background:linear-gradient(180deg,#B34A40,#8C3229);color:#FAF4E8;
-  box-shadow:0 2px 8px rgba(140,50,41,.25);
+  border-color:var(--zhu);background:var(--zhu);color:#FFFFFF;
+  box-shadow:none;
 }
 .bv-pillar-label,.bv-pillars .mp-label{
   margin:0 0 4px;font-size:10px;line-height:1.2;color:var(--ink-mute);font-family:var(--font-sans);letter-spacing:.04em;
@@ -146,7 +144,7 @@ html.brief-vibe,html.brief-vibe body{
   margin:0!important;font-size:22px!important;font-weight:600;line-height:1.1!important;font-family:var(--font-display);
 }
 .bv-pillar.is-day .bv-pillar-gan,.bv-pillar.is-day .bv-pillar-zhi,
-.bv-pillars .mp-pillar.is-day-master .mp-gan,.bv-pillars .mp-pillar.is-day-master .mp-zhi{color:#FAF4E8}
+.bv-pillars .mp-pillar.is-day-master .mp-gan,.bv-pillars .mp-pillar.is-day-master .mp-zhi{color:#FFFFFF}
 .bv-pillar-zhi,.bv-pillars .mp-zhi{
   margin:0!important;font-size:16px!important;line-height:1.1!important;color:var(--ink-soft);font-family:var(--font-display);
 }
@@ -168,7 +166,7 @@ html.brief-vibe,html.brief-vibe body{
 .bv-bar-track{margin-top:4px;height:9px;width:100%;overflow:hidden;border-radius:2px;background:rgba(42,38,31,.06)}
 .bv-bar-fill{height:100%;border-radius:2px;opacity:.92}
 .bv-wx-note{
-  margin-top:14px;border:1px dashed rgba(168,67,58,.28);background:rgba(168,67,58,.05);
+  margin-top:14px;border:1px dashed rgba(158,43,37,.28);background:rgba(158,43,37,.05);
   border-radius:6px;padding:12px;position:relative;z-index:1;clear:both;
 }
 .bv-wx-note p{margin:0;font-size:13px;overflow-wrap:anywhere}
@@ -189,21 +187,20 @@ html.brief-vibe,html.brief-vibe body{
 .bv-gauge-lbl{font-size:11px;color:var(--zhu);margin-top:2px;font-family:var(--font-sans)}
 .bv-energy p,.bv-insight p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
 .bv-card[data-dom-id="simple-insight"]{
-  background-image:
-    linear-gradient(180deg, rgba(250,244,232,.7), rgba(250,244,232,.55)),
-    radial-gradient(ellipse at 70% 100%, rgba(62,107,138,.07), transparent 55%);
+  background:var(--paper-2);
 }
 .bv-cta{
-  margin-top:16px;border:1px solid var(--zhu);background:linear-gradient(145deg,var(--zhu),var(--zhu-deep));
-  color:var(--primary-foreground);border-radius:var(--radius);padding:18px;text-align:center;
-  box-shadow:0 6px 18px rgba(140,50,41,.28);
+  /* Primary 焦墨；朱砂仅用于焦点 / Seal 配额，不作大面积填充 */
+  margin-top:16px;border:1px solid var(--ink);background:var(--ink);
+  color:#FFFFFF;border-radius:var(--radius-lg);padding:18px;text-align:center;
+  box-shadow:none;
 }
 .bv-cta-lock{margin:0 auto;display:flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:999px;background:rgba(255,255,255,.18)}
 .bv-cta-lock svg{width:18px;height:18px}
 .bv-cta h3{margin:10px 0 0;font-size:18px;font-weight:600;font-family:var(--font-display)}
 .bv-cta .sub{margin:4px 0 0;font-size:13px;opacity:.9;font-family:var(--font-sans)}
 .bv-cta .paywall-cta{
-  display:inline-block;margin-top:14px;border-radius:999px;background:var(--paper-2);color:var(--zhu-deep);
+  display:inline-block;margin-top:14px;border-radius:var(--radius-md);background:var(--paper-2);color:var(--ink);
   padding:10px 22px;font-size:14px;font-weight:600;text-decoration:none;font-family:var(--font-sans);
 }
 .bv-cta .paywall-cta:hover{opacity:.92}
@@ -220,9 +217,9 @@ html.brief-vibe,html.brief-vibe body{
 }
 .fab-share{
   position:fixed;right:16px;bottom:20px;z-index:90;display:inline-flex;align-items:center;gap:8px;
-  padding:12px 18px;background:var(--zhu);color:var(--primary-foreground);font-family:var(--font-sans);
-  font-size:13px;font-weight:600;border-radius:999px;border:none;cursor:pointer;
-  box-shadow:0 8px 24px rgba(140,50,41,.35);
+  padding:12px 18px;background:var(--ink);color:#FFFFFF;font-family:var(--font-sans);
+  font-size:13px;font-weight:600;border-radius:var(--radius-md);border:none;cursor:pointer;
+  box-shadow:var(--shadow-md);
 }
 .share-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:rgba(42,38,31,.45);display:none;align-items:flex-end;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .share-overlay.open{display:flex}
