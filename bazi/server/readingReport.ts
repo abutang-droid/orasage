@@ -237,13 +237,12 @@ export function maybeRewriteServedReportHtml(fileName: string, html: string, loc
   const head = html.slice(0, 1600);
   if (/data-report-tier=["']paid["']/.test(head)) return html;
   let out = briefifyStaleFreeReportHtml(html);
-  const needsUnlockRewrite =
-    out.includes("paywall-cta")
-    && (
-      !/shop\.orasage\.com\/checkout/.test(out)
-      || !/(?:[?&]|&amp;)(?:locale|lang)=/.test(out)
-    );
-  if (needsUnlockRewrite) {
+  const paywallHref = (out.match(/<a class="paywall-cta" href="([^"]*)"/) || [])[1] || "";
+  const paywallNeedsShop = Boolean(paywallHref) && !/^https:\/\/shop\.orasage\.com\/checkout/.test(paywallHref);
+  const paywallNeedsLocale = Boolean(paywallHref)
+    && /^https:\/\/shop\.orasage\.com\/checkout/.test(paywallHref)
+    && !/(?:[?&]|&amp;)(?:locale|lang)=/.test(paywallHref);
+  if (paywallNeedsShop || paywallNeedsLocale) {
     const stem = fileName.replace(/^reading_/, "").replace(/\.html$/i, "");
     if (stem) out = rewriteStalePaywallHref(out, stem, locale);
   }
@@ -262,7 +261,11 @@ export function writeReadingReportHtml(opts: WriteReadingReportOpts) {
     const staleDetailedFree =
       existingHtml.includes("你的命局解读") || existingHtml.includes('class="weekly-timeline"');
     if (!staleDetailedFree) {
-      if (!/shop\.orasage\.com\/checkout/.test(existingHtml) && existingHtml.includes("paywall-cta")) {
+      // Topbar「详细」tab may still point at shop while an old paywall CTA points home.
+      const stalePaywallCta = /<a class="paywall-cta" href="(?!https:\/\/shop\.orasage\.com\/checkout)[^"]*"/.test(
+        existingHtml,
+      );
+      if (stalePaywallCta) {
         fs.writeFileSync(
           paths.absolutePath,
           rewriteStalePaywallHref(existingHtml, opts.readingId, opts.locale || "zh-CN"),

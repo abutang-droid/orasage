@@ -65,12 +65,11 @@ describe("staticFreeReport", () => {
     expect(a.fileName).toMatch(/^reading_/);
     expect(readReportTier(a.absolutePath)).toBe("free");
     const html = fs.readFileSync(a.absolutePath, "utf-8");
-    expect(html).toContain("mingpan-board");
-    expect(html).toContain("wx-radar");
+    expect(html).toContain('class="luopan"');
+    expect(html).toContain('class="radar"');
     expect(html).not.toContain('class="elements-donut"');
-    expect(html).toContain('class="bv-donut"');
-    expect(html).toContain("核心洞察");
-    expect(html).toContain("你的结构速览");
+    expect(html).toContain("命理速览");
+    expect(html).toContain("八字解析");
     expect(html).not.toContain("你的命局解读");
     expect(html).not.toContain('class="weekly-timeline"');
     expect(html).toContain("shop.orasage.com/checkout");
@@ -137,7 +136,8 @@ describe("staticFreeReport", () => {
     const second = ensureStaticFreeReport(sample, "zh-CN", { readingId: "force-1", force: true });
     expect(second.reused).toBe(false);
     expect(fs.readFileSync(second.absolutePath, "utf-8")).not.toContain("<!--stale-->");
-    expect(fs.readFileSync(second.absolutePath, "utf-8")).toContain("report-longform");
+    expect(fs.readFileSync(second.absolutePath, "utf-8")).toContain("brief-vibe");
+    expect(fs.readFileSync(second.absolutePath, "utf-8")).toContain('data-brief-layout="v9"');
   });
 
   it("rewrites an old luopan-home paywall CTA on re-materialize", () => {
@@ -161,7 +161,7 @@ describe("staticFreeReport", () => {
     const second = ensureStaticFreeReport(sample, "zh-CN", { readingId: "stale-detail-1" });
     expect(second.reused).toBe(false);
     const html = fs.readFileSync(second.absolutePath, "utf-8");
-    expect(html).toContain("你的结构速览");
+    expect(html).toContain("八字解析");
     expect(html).not.toContain("你的命局解读");
     expect(html).not.toContain('class="weekly-timeline"');
     expect(html).toContain("shop.orasage.com/checkout");
@@ -175,7 +175,7 @@ describe("staticFreeReport", () => {
     });
     const html = fs.readFileSync(written.absolutePath, "utf-8");
     expect(html).toContain(marker);
-    expect(html).toContain("你的结构速览");
+    expect(html).toContain("八字解析");
     expect(html).toContain("sku=report-bazi-basic");
     expect(html).not.toContain("2026：机会变多");
   });
@@ -197,9 +197,9 @@ describe("staticFreeReport", () => {
     expect(html).toContain("甲");
     expect(html).toContain("戊");
     expect(html).toContain("校准后的简单说明");
-    expect(html).toContain("mingpan-board is-single-row");
-    expect(html).toContain('class="wx-radar"');
-    expect(html).toContain('class="bv-donut"');
+    expect(html).toContain("四柱排盘");
+    expect(html).toContain('class="luopan"');
+    expect(html).toContain('class="radar"');
     expect(html).not.toContain('class="elements-donut"');
   });
 });

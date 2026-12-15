@@ -1,6 +1,6 @@
 /**
- * 免费简版静态页 — 对齐 Vibe Camp 卡片稿（日主 / 四柱 / 五行环+条+雷达 / 能量 / 洞察 / CTA）。
- * 不加载 Tailwind、lucide CDN；详版杂志页不走这里。
+ * 免费简版静态页 — 对齐 docs/design-system/OraSage-Bazi-Demo.html「玄墨」简版。
+ * 不加载 Tailwind、lucide CDN；详版走 buildReportPageHtml 玄墨壳。
  */
 
 import { extractSectionKeywords } from "../shared/section-keywords.ts";
@@ -12,10 +12,23 @@ import {
   siteDisplayName,
   siteSignature,
 } from "../shared/site-brand.ts";
-import { strengthKind, strengthShort } from "../shared/vernacular.ts";
+import { strengthShort } from "../shared/vernacular.ts";
 import { BRIEF_VIBE_CSS, BRIEF_VIBE_CSS_VERSION } from "./reportBriefVibeStyles.ts";
 import type { ReportChartMeta, ReportPageOptions } from "./reportHtml.ts";
-
+import {
+  escapeAttr,
+  escapeHtml,
+  renderBgLayer,
+  renderFrameClose,
+  renderFrameOpen,
+  renderHero,
+  renderPanSection,
+  renderTopbar,
+  renderWxTriptych,
+  renderXijiCards,
+  revealScript,
+  wxSlices,
+} from "./reportXuanmoParts.ts";
 const BRIEF_COPY_MAX = 200;
 
 function condenseBriefCopy(source: string, max = BRIEF_COPY_MAX): string {
@@ -68,45 +81,11 @@ function parseReportSections(markdown: string): Array<{ title: string; content: 
   return sections;
 }
 
-const WX_BAR_ORDER = ["金", "火", "土", "水", "木"] as const;
-type WxName = (typeof WX_BAR_ORDER)[number];
-const WX_CHART_VAR: Record<WxName, string> = {
-  金: "var(--wx-metal)",
-  火: "var(--wx-fire)",
-  土: "var(--wx-earth)",
-  水: "var(--wx-water)",
-  木: "var(--wx-wood)",
-};
+const DEFAULT_UPGRADE = "https://shop.orasage.com/checkout?sku=report-bazi-basic&appSource=bazi&planType=basic";
 const GAN_WX: Record<string, string> = {
   甲: "木", 乙: "木", 丙: "火", 丁: "火", 戊: "土", 己: "土",
   庚: "金", 辛: "金", 壬: "水", 癸: "水",
 };
-const DEFAULT_UPGRADE = "https://shop.orasage.com/checkout?sku=report-bazi-basic&appSource=bazi&planType=basic";
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escapeAttr(text: string): string {
-  return escapeHtml(text).replace(/'/g, "&#39;");
-}
-
-function icon(name: "calendar" | "sparkles" | "grid" | "bars" | "zap" | "lock"): string {
-  const common = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-  const paths: Record<typeof name, string> = {
-    calendar: `<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
-    sparkles: `<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M20 14l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>`,
-    grid: `<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>`,
-    bars: `<path d="M4 19V9M12 19V5M20 19v-7"/>`,
-    zap: `<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`,
-    lock: `<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`,
-  };
-  return `<svg viewBox="0 0 24 24" ${common} aria-hidden="true">${paths[name]}</svg>`;
-}
 
 function genderLabel(raw: string | undefined, zh: boolean): string {
   const g = (raw || "").trim().toLowerCase();
@@ -115,137 +94,12 @@ function genderLabel(raw: string | undefined, zh: boolean): string {
   return "";
 }
 
-function strengthPct(strength: string): number {
-  const k = strengthKind(strength);
-  if (k === "身强") return 84;
-  if (k === "身弱") return 42;
-  return 62;
-}
-
-function roundPercents(values: number[]): number[] {
-  const total = values.reduce((a, b) => a + b, 0);
-  if (total <= 0) return values.map(() => 0);
-  const raw = values.map((v) => (v / total) * 100);
-  const floors = raw.map((v) => Math.floor(v + 1e-9));
-  let remain = 100 - floors.reduce((a, b) => a + b, 0);
-  const order = raw
-    .map((v, i) => ({ i, frac: v - Math.floor(v + 1e-9) }))
-    .sort((a, b) => b.frac - a.frac || a.i - b.i);
-  const out = [...floors];
-  for (let k = 0; k < remain; k++) out[order[k].i] += 1;
-  return out;
-}
-
-type WxSlice = { name: WxName; value: number; percent: number; barPct: number };
-
-function wxSlices(wuXing: Record<string, number>): WxSlice[] {
-  const values = WX_BAR_ORDER.map((k) => {
-    const n = Number(wuXing[k] ?? 0);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  });
-  const percents = roundPercents(values);
-  const max = Math.max(...values, 0.001);
-  return WX_BAR_ORDER.map((name, i) => ({
-    name,
-    value: values[i],
-    percent: percents[i],
-    barPct: Math.round((values[i] / max) * 100),
-  }));
-}
-
-function classifyWx(slices: WxSlice[]): { wang: WxName[]; ruo: WxName[]; balanced: boolean } {
-  const wang: WxName[] = [];
-  const ruo: WxName[] = [];
-  for (const s of slices) {
-    if (s.percent >= 22) wang.push(s.name);
-    else if (s.percent < 10) ruo.push(s.name);
-  }
-  wang.sort((a, b) => (slices.find((s) => s.name === b)?.percent || 0) - (slices.find((s) => s.name === a)?.percent || 0));
-  const allMid = slices.every((s) => s.percent >= 10 && s.percent < 22);
-  return { wang: allMid ? [] : wang, ruo: allMid ? [] : ruo, balanced: allMid };
-}
-
 function briefCopyFromOptions(options: ReportPageOptions): string {
   const branded = sanitizeReportBrandText(options.reportContent || "");
   const sections = parseReportSections(branded);
   const fromSections = sections.map((s) => s.content).filter(Boolean).join(" ");
   const body = fromSections || branded;
   return condenseBriefCopy(body);
-}
-
-function pillarCells(chart: ReportChartMeta, zh: boolean): string {
-  const cols = [
-    { key: "year" as const, zh: "年柱", en: "Year", p: chart.year, day: false },
-    { key: "month" as const, zh: "月柱", en: "Month", p: chart.month, day: false },
-    { key: "day" as const, zh: "日柱 · 日主", en: "Day master", p: chart.day, day: true },
-    { key: "hour" as const, zh: "时柱", en: "Hour", p: chart.hour, day: false },
-  ];
-  const present = cols.filter((c) => c.p?.gan && c.p?.zhi);
-  if (present.length === 0) return "";
-  const cells = present.map((c) => `
-<div class="bv-pillar${c.day ? " is-day" : ""} mp-pillar${c.day ? " is-day-master" : ""}">
-  <p class="bv-pillar-label mp-label">${zh ? c.zh : c.en}</p>
-  <p class="bv-pillar-gan mp-gan">${escapeHtml(c.p!.gan)}</p>
-  <p class="bv-pillar-zhi mp-zhi">${escapeHtml(c.p!.zhi)}</p>
-</div>`).join("");
-  return `<div class="mingpan-board is-single-row bv-pillars" role="img" aria-label="${zh ? "四柱命盘" : "Four Pillars"}">${cells}</div>`;
-}
-
-function donutSvg(slices: WxSlice[]): string {
-  const r = 42;
-  const C = 2 * Math.PI * r;
-  let offset = 0;
-  const circles = slices.filter((s) => s.percent > 0).map((s) => {
-    const len = (s.percent / 100) * C;
-    const dash = `${Math.max(len - 1.5, 0).toFixed(2)} ${(C - Math.max(len - 1.5, 0)).toFixed(2)}`;
-    const el = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${WX_CHART_VAR[s.name]}" stroke-width="10" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset).toFixed(2)}" stroke-linecap="round"/>`;
-    offset += len;
-    return el;
-  }).join("");
-  return `<svg class="bv-donut" viewBox="0 0 100 100" aria-hidden="true">${circles}</svg>`;
-}
-
-function radarSvg(slices: WxSlice[], zh: boolean): string {
-  const CX = 130;
-  const CY = 110;
-  const R = 75;
-  const maxVal = Math.max(...slices.map((s) => s.value), 1);
-  const byName = new Map(slices.map((s) => [s.name, s.value]));
-  const angles = WX_BAR_ORDER.map((_, i) => ((i * 72 - 90) * Math.PI) / 180);
-  const point = (idx: number, ratio: number) => ({
-    x: CX + R * ratio * Math.cos(angles[idx]),
-    y: CY + R * ratio * Math.sin(angles[idx]),
-  });
-  const grid = [1, 0.8, 0.6, 0.4, 0.2].map((ratio) => {
-    const pts = WX_BAR_ORDER.map((_, i) => {
-      const p = point(i, ratio);
-      return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
-    }).join(" ");
-    return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
-  }).join("");
-  const axes = angles.map((a, i) =>
-    `<line x1="${CX}" y1="${CY}" x2="${(CX + R * Math.cos(a)).toFixed(2)}" y2="${(CY + R * Math.sin(a)).toFixed(2)}" stroke="var(--border)" stroke-width="1"/>`
-  ).join("");
-  const dataPts = WX_BAR_ORDER.map((name, i) => {
-    const p = point(i, (byName.get(name) ?? 0) / maxVal);
-    return `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
-  }).join(" ");
-  const labels = WX_BAR_ORDER.map((name, i) => {
-    const p = point(i, 1.28);
-    const val = byName.get(name) ?? 0;
-    // 0=金(上) 1=木(右上) 2=水(右下) 3=火(左下) 4=土(左上)
-    const anchor = i === 1 || i === 2 ? "start" : i === 3 || i === 4 ? "end" : "middle";
-    const dy = i === 0 ? -2 : i === 2 || i === 3 ? 4 : 0;
-    return `<text x="${p.x.toFixed(2)}" y="${(p.y + dy).toFixed(2)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" font-weight="500" fill="var(--foreground)">${name} ${val.toFixed(1)}</text>`;
-  }).join("");
-  return `
-<div class="bv-radar wx-radar-wrap">
-  <svg class="wx-radar" viewBox="-8 -4 276 232" role="img" aria-label="${zh ? "五行雷达图" : "Five-element radar"}">
-    ${grid}${axes}
-    <polygon points="${dataPts}" fill="var(--primary)" fill-opacity="0.18" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/>
-    ${labels}
-  </svg>
-</div>`;
 }
 
 function renderShareScript(payload: { shareUrl: string; shareText: string; shareTitle: string }): string {
@@ -361,11 +215,7 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
   const hourP = chart.hour?.gan && chart.hour?.zhi ? `${chart.hour.gan}${chart.hour.zhi}` : "";
   const pillarsLine = [yearP, monthP, dayP, hourP].filter(Boolean).join(" ");
   const riZhu = (chart.riZhu || chart.day?.gan || "").trim();
-  const riWx = GAN_WX[riZhu] || "";
   const strengthLabel = chart.strength ? strengthShort(chart.strength, zh ? "zh" : "en") : "";
-  const pct = strengthPct(chart.strength || "");
-  const circumference = 2 * Math.PI * 40;
-  const energyDash = `${((pct / 100) * circumference).toFixed(1)} ${circumference.toFixed(1)}`;
   const dayMasterLine = chart.dayMasterLine
     || (riZhu
       ? (zh
@@ -374,25 +224,12 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
       : "");
   const briefCopy = briefCopyFromOptions(options);
   const keywords = extractSectionKeywords(briefCopy).slice(0, 4);
-  const chips = (keywords.length >= 2
-    ? keywords
-    : [strengthLabel, riWx, ...(chart.favorable || []).slice(0, 2)].filter(Boolean)
-  ).slice(0, 4);
   const gender = genderLabel(chart.gender, zh);
-  const metaBits = [gender, chart.birthStr, chart.birthplace].filter(Boolean).join(" · ");
-  const heroBadge = zh
-    ? `${riZhu}${riWx ? riWx : ""}${riZhu ? "日主" : "命盘"}${strengthLabel ? ` · ${strengthLabel}` : ""}`
-    : `${riZhu}${riWx ? ` ${riWx}` : ""} day master${strengthLabel ? ` · ${strengthLabel}` : ""}`;
-  const heroTitle = zh ? `${name}的命运速读` : `${name}'s destiny brief`;
-  const heroHeadline = zh ? "你的结构速览" : "Your chart brief";
-  const heroLead = zh
-    ? "命盘结构 · 五行能量 · 关键建议"
-    : "Pillars · five elements · key notes";
   const upgradeUrl = options.upgradeUrl || DEFAULT_UPGRADE;
   const shareUrl = options.shareUrl || "https://bazi.orasage.com";
   const share = buildShareCopy({
     name,
-    dayMaster: dayMasterLine || heroHeadline,
+    dayMaster: dayMasterLine || (zh ? "你的结构速览" : "Your chart brief"),
     planLabel: options.planLabel,
     url: shareUrl,
     locale,
@@ -401,35 +238,61 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
   const ogImage = "https://bazi.orasage.com/brand/og.png";
   const issue = yearP ? `ISSUE · ${yearP}` : "ISSUE";
 
-  const pillarsHtml = pillarCells(chart, zh);
   const wuXing = chart.wuXing && Object.keys(chart.wuXing).length > 0 ? chart.wuXing : null;
   const slices = wuXing ? wxSlices(wuXing) : [];
   const top = slices.slice().sort((a, b) => b.percent - a.percent)[0];
-  const balance = slices.length ? classifyWx(slices) : null;
-  const bars = slices.map((s) => `
-<div>
-  <div class="bv-bar-head"><span>${s.name}</span><span class="bv-bar-val">${s.value.toFixed(1)}</span></div>
-  <div class="bv-bar-track"><div class="bv-bar-fill" style="width:${s.barPct}%;background-color:${WX_CHART_VAR[s.name]}"></div></div>
-</div>`).join("");
+  const panLead = dayMasterLine
+    || (zh
+      ? `${riZhu || "日主"}${strengthLabel ? ` · ${strengthLabel}` : ""}`
+      : `${riZhu || "Day master"}${strengthLabel ? ` · ${strengthLabel}` : ""}`);
+  const wxNote = top
+    ? (zh
+      ? `本局以<span class="hl">${escapeHtml(top.name)}</span>最旺（${top.percent}%）。日主${escapeHtml(riZhu || "—")}${strengthLabel ? `偏${escapeHtml(strengthLabel)}` : ""}，宜顺着旺气走。`
+      : `Peak element <span class="hl">${escapeHtml(top.name)}</span> (${top.percent}%). Day master ${escapeHtml(riZhu || "—")}${strengthLabel ? ` · ${escapeHtml(strengthLabel)}` : ""}.`)
+    : "";
 
-  const wangNames = (balance?.wang.length ? balance.wang : slices.slice(0, 2).map((s) => s.name)).join("、");
-  const wangLine = balance?.balanced
-    ? (zh ? "五行大致均衡" : "Elements are roughly even")
-    : (zh
-      ? `<span class="bv-wx-hot">${wangNames}</span>${balance?.ruo.length ? ` · ${balance.ruo.join("、")}弱` : ""}`
-      : `Strongest: ${(balance?.wang.length ? balance.wang : slices.slice(0, 2).map((s) => s.name)).join(", ")}${balance?.ruo.length ? ` · weak ${balance.ruo.join(", ")}` : ""}`);
+  const insightChips = keywords.map((c) => `<span class="bv-chip insight" style="display:inline-block;margin:4px 6px 0 0;padding:4px 10px;border:1px solid var(--ink-200);border-radius:2px;font-size:12px;color:var(--ink-700)">${escapeHtml(c)}</span>`).join("");
 
-  const energyText = (chart.dayMasterLine || chart.gridCaption || briefCopy.split(/[。！？]/)[0] || "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const panHtml = renderPanSection({ zh, chart, lead: panLead, n: "一" });
+  const wxHtml = slices.length
+    ? renderWxTriptych({ zh, slices, note: wxNote, n: "二" }) + renderXijiCards({
+      zh,
+      favorable: chart.favorable,
+      unfavorable: chart.unfavorable,
+    })
+    : (options.radarFallbackHtml
+      ? `<section class="sec" data-reveal data-dom-id="simple-elements"><div class="sec-h"><span class="sec-n">二</span><h2>${zh ? "五行分布" : "Five Elements"}</h2><span class="en">FIVE ELEMENTS</span></div>${options.radarFallbackHtml}</section>`
+      : "");
 
-  const insightChips = chips.map((c) => `<span class="bv-chip insight">${escapeHtml(c)}</span>`).join("");
+  const insightHtml = `
+<section class="sec hide-detailed" data-reveal data-dom-id="simple-insight">
+  <div class="sec-h">
+    <span class="sec-n">三</span>
+    <h2>${zh ? "命理速览" : "Brief insight"}</h2>
+    <span class="en">INSIGHT</span>
+  </div>
+  <p class="analysis">${escapeHtml(briefCopy || (zh ? "这套四柱给出了你眼下的结构轮廓。" : "These four pillars sketch the structure of this chart."))}</p>
+  ${insightChips ? `<div style="margin-top:14px">${insightChips}</div>` : ""}
+  ${chart.luckyLine && !briefCopy.includes(chart.luckyLine)
+    ? `<p class="analysis" style="margin-top:12px">${escapeHtml(chart.luckyLine)}</p>`
+    : ""}
+</section>`;
+
+  const ctaHtml = `
+<section class="xm-cta" data-dom-id="simple-cta" data-reveal>
+  <h3>${zh ? "查看完整命理报告" : "Unlock the full reading"}</h3>
+  <p class="sub">${zh ? "七大章节 · 旺衰格局 · 大运流年 · 分项建议" : "Seven chapters · strength · decade luck · guidance"}</p>
+  <a class="paywall-cta" href="${escapeAttr(upgradeUrl)}">${zh ? "付费解锁详细解读" : "Unlock the full reading"}</a>
+  <p class="hint">${zh ? "安全支付 · 永久保存" : "Secure checkout · kept with this chart"}</p>
+  <button type="button" class="share-link" data-share-open>${zh ? "分享给朋友" : "Share with a friend"}</button>
+</section>`;
 
   return `<!doctype html>
-<html lang="${escapeAttr(locale)}" class="report-longform brief-vibe" data-report-tier="free" data-brief-layout="v5" data-brief-skin="parchment">
+<html lang="${escapeAttr(locale)}" class="brief-vibe" data-report-tier="free" data-brief-layout="v9" data-brief-skin="xuanmo">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F1">
 <script>(function(){try{var h=document.documentElement;if(h.hasAttribute("data-orasage-tablet-shell")||h.classList.contains("orasage-native-shell"))return;var m=document.querySelector('meta[name="viewport"]');if(m&&m.getAttribute("data-orasage-pc-viewport")){m.removeAttribute("data-orasage-pc-viewport");var c=m.getAttribute("content")||"";if(/width\\s*=\\s*1024/i.test(c))m.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover")}var sw=Math.min(screen.width||0,screen.height||0),lw=Math.max(screen.width||0,screen.height||0),iw=window.innerWidth||0,ih=window.innerHeight||0,short=Math.min(iw,ih),long=Math.max(iw,ih);var tablet=(sw>=600&&lw>=900)||(short>=600&&long>=900)||iw>=768;try{tablet=tablet||window.matchMedia("(min-width:600px) and (min-height:600px)").matches||window.matchMedia("(min-width:768px)").matches}catch(e){}if(!tablet)return;h.setAttribute("data-orasage-pc-nav","1")}catch(e){}})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -444,134 +307,32 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
 <meta property="og:url" content="${escapeAttr(shareUrl)}">
 <meta property="og:image" content="${escapeAttr(ogImage)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${escapeAttr(share.title)}">
-<meta name="twitter:description" content="${escapeAttr(share.description)}">
-<meta name="twitter:image" content="${escapeAttr(ogImage)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>${BRIEF_VIBE_CSS}</style>
 </head>
-<body>
-<main class="bv-main">
-  <header class="bv-header" data-dom-id="simple-header">
-    <div class="bv-header-row">
-      <div class="bv-brand">
-        <span class="bv-mark">${icon("calendar")}</span>
-        <div class="bv-brand-text">
-          <span class="bv-eyebrow">${escapeHtml(heroHeadline)}</span>
-          <span class="bv-lead-inline">${escapeHtml(heroLead)}</span>
-        </div>
-      </div>
-      <div class="bv-header-actions">
-        <button type="button" class="bv-share-btn" data-share-open>${zh ? "分享" : "Share"}</button>
-        <span class="bv-badge">${zh ? "简版" : "Brief"}</span>
-      </div>
-    </div>
-  </header>
-
-  <article class="bv-card bv-top" data-dom-id="simple-top">
-    <div class="bv-top-grid" data-dom-id="simple-hero">
-      <div class="bv-day-seal">
-        <span class="bv-day-char">${escapeHtml(riZhu || name.slice(0, 1))}</span>
-        <span class="bv-day-tag">${zh ? "日主" : "DM"}</span>
-      </div>
-      <div class="bv-hero-body">
-        <h2 class="bv-h2">${escapeHtml(heroTitle)}</h2>
-        ${metaBits ? `<p class="bv-meta">${escapeHtml(metaBits)}</p>` : ""}
-        <div class="bv-chip-row">
-          ${heroBadge.trim()
-            ? `<span class="bv-chip primary">${escapeHtml(heroBadge.trim())}</span>`
-            : ""}
-          ${(chart.favorable && chart.favorable.length)
-            ? `<span class="bv-chip fav">${zh ? "喜用：" : "Useful: "}${escapeHtml(chart.favorable.join(zh ? "、" : ", "))}</span>`
-            : ""}
-          ${(chart.unfavorable && chart.unfavorable.length)
-            ? `<span class="bv-chip unfav">${zh ? "忌神：" : "Watch: "}${escapeHtml(chart.unfavorable.join(zh ? "、" : ", "))}</span>`
-            : ""}
-        </div>
-      </div>
-      ${pillarsHtml ? `<div class="bv-pillars-wrap" data-dom-id="simple-pillars">${pillarsHtml}</div>` : ""}
-    </div>
-  </article>
-
-  ${slices.length || options.radarFallbackHtml ? `<article class="bv-card" data-dom-id="simple-elements">
-    <div class="bv-card-head">
-      <p class="bv-eyebrow">${zh ? "五行分析" : "Five Elements"}</p>
-      <span class="bv-icon">${icon("bars")}</span>
-    </div>
-    ${slices.length ? `<div class="bv-wx-row">
-      <div class="bv-donut-wrap">
-        ${donutSvg(slices)}
-        <div class="bv-donut-center">
-          <span class="bv-donut-kicker">${zh ? "最旺" : "Peak"}</span>
-          <span class="bv-donut-name">${top ? escapeHtml(top.name) : "—"}</span>
-          <span class="bv-donut-pct">${top ? `${top.percent}%` : ""}</span>
-        </div>
-      </div>
-      <div class="bv-bars">${bars}</div>
-    </div>
-    <div class="bv-wx-note">
-      <p><span class="bv-wx-strong">${zh ? "五行旺相：" : "Balance: "}</span>${wangLine}</p>
-      ${chart.luckyLine ? `<p class="sub">${escapeHtml(chart.luckyLine)}</p>` : ""}
-    </div>
-    ${radarSvg(slices, zh)}` : options.radarFallbackHtml || ""}
-  </article>` : ""}
-
-  <article class="bv-card" data-dom-id="simple-energy">
-    <div class="bv-card-head left">
-      <span class="bv-icon accent">${icon("zap")}</span>
-      <p class="bv-eyebrow">${zh ? "日主能量层" : "Day-master energy"}</p>
-    </div>
-    <div class="bv-energy">
-      <div class="bv-gauge">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(42,38,31,.12)" stroke-width="7"/>
-          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--zhu)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${energyDash}" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
-          <g transform="translate(50 68)">
-            <circle cx="0" cy="0" r="11" fill="var(--ink)"/>
-            <path d="M0 -11 A11 11 0 0 1 0 11 A5.5 5.5 0 0 1 0 -11 Z" fill="#FAF4E8"/>
-            <circle cx="0" cy="-5.5" r="2.2" fill="var(--ink)"/>
-            <circle cx="0" cy="5.5" r="2.2" fill="#FAF4E8"/>
-          </g>
-        </svg>
-        <div class="bv-gauge-center">
-          <span class="bv-gauge-pct">${pct}%</span>
-          <span class="bv-gauge-lbl">${escapeHtml(strengthLabel || (zh ? "均衡" : "Balanced"))}</span>
-        </div>
-      </div>
-      <p>${escapeHtml(energyText || (zh ? "日主能量由四柱结构给出轮廓。" : "Day-master energy follows the pillar structure."))}</p>
-    </div>
-  </article>
-
-  <article class="bv-card" data-dom-id="simple-insight">
-    <div class="bv-card-head left">
-      <span class="bv-icon accent">${icon("sparkles")}</span>
-      <p class="bv-eyebrow">${zh ? "核心洞察" : "Core insight"}</p>
-    </div>
-    <p>${escapeHtml(briefCopy || (zh ? "这套四柱给出了你眼下的结构轮廓。" : "These four pillars sketch the structure of this chart."))}</p>
-    ${insightChips ? `<div class="bv-chip-row">${insightChips}</div>` : ""}
-  </article>
-
-  <article class="bv-cta" data-dom-id="simple-cta">
-    <div class="bv-cta-lock">${icon("lock")}</div>
-    <h3>${zh ? "查看完整命理报告" : "Unlock the full reading"}</h3>
-    <p class="sub">${zh ? "七大章节 · 深度解读 · 大运流年推演" : "Seven chapters · timing · decade luck"}</p>
-    <a class="paywall-cta" href="${escapeAttr(upgradeUrl)}">${zh ? "付费解锁详细解读" : "Unlock the full reading"}</a>
-    <p class="hint">${zh ? "安全支付 · 永久保存" : "Secure checkout · kept with this chart"}</p>
-    <button type="button" class="share-link" data-share-open>${zh ? "分享给朋友" : "Share with a friend"}</button>
-  </article>
-
-  <footer class="bv-footer" data-dom-id="simple-footer">
-    <p>${brandLockup}</p>
-    <p class="tiny">${escapeHtml(copyrightLine(locale, date.getFullYear()))}</p>
-    <p class="tiny">${zh
-      ? `本报告由 ${brandSignature} 生成，仅作文化娱乐参考，不作为人生决策依据。`
-      : `Generated by ${brandSignature} for cultural exploration only.`}</p>
-    <p class="tiny"><a href="${zh ? "https://orasage.com/zh-CN" : "https://orasage.com/en"}">orasage.com</a>
-      · <a href="${zh ? "https://bazi.orasage.com/?lang=zh-CN" : "https://bazi.orasage.com/?lang=en"}">${zh ? "八字排盘" : "Bazi"}</a></p>
-  </footer>
-</main>
+<body data-mode="simple">
+${renderBgLayer()}
+${renderTopbar({ zh, brand: brandPrimary, mode: "simple", upgradeUrl })}
+${renderFrameOpen()}
+${renderHero({ zh, name, chart, gender, briefLead: chart.luckyLine || strengthLabel })}
+${panHtml}
+${wxHtml}
+${insightHtml}
+${ctaHtml}
+${renderFrameClose()}
+<footer class="xm-footer" data-dom-id="simple-footer">
+  <div class="brand">${brandLockup}</div>
+  <div class="meta">
+    ${escapeHtml(copyrightLine(locale, date.getFullYear()))}<br>
+    ${zh
+      ? `本报告由 ${escapeHtml(brandSignature)} 生成，仅作文化娱乐参考，不作为人生决策依据。`
+      : `Generated by ${escapeHtml(brandSignature)} for cultural exploration only.`}<br>
+    <a href="${zh ? "https://orasage.com/zh-CN" : "https://orasage.com/en"}">orasage.com</a>
+    · <a href="${zh ? "https://bazi.orasage.com/?lang=zh-CN" : "https://bazi.orasage.com/?lang=en"}">${zh ? "八字排盘" : "Bazi"}</a>
+  </div>
+</footer>
 
 <button type="button" class="fab-share" data-share-open aria-label="Share">${zh ? "分享" : "Share"}</button>
 <div class="share-overlay" id="shareOverlay" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
@@ -579,15 +340,13 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
     <div class="share-sheet-head">
       <div>
         <h2 class="share-sheet-title" id="shareSheetTitle">${zh ? "分享我的八字速览" : "Share this reading"}</h2>
-        <p class="share-sheet-sub">${zh ? "按设计规范生成的分享卡与文案" : "Designed share card & caption"}</p>
       </div>
       <button type="button" class="share-close" data-share-close aria-label="Close">×</button>
     </div>
     <div class="share-card">
       <div class="share-card-brand">${brandLockup}</div>
-      <div class="share-card-issue">${escapeHtml(issue)}</div>
       <div class="share-card-headline">${escapeHtml(name)}</div>
-      <p class="share-card-line">${escapeHtml(dayMasterLine || heroHeadline)}</p>
+      <p class="share-card-line">${escapeHtml(dayMasterLine || pillarsLine)}</p>
       <p class="share-card-meta">${escapeHtml(options.planLabel)}${pillarsLine ? ` · ${escapeHtml(pillarsLine)}` : ""}</p>
     </div>
     <div class="share-copy-box" id="shareCopyPreview">${escapeHtml(share.text)}</div>
@@ -609,6 +368,7 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
 </div>
 <div class="share-toast" id="shareToast" role="status"></div>
 ${renderShareScript({ shareUrl, shareText: share.text, shareTitle: share.title })}
+${revealScript()}
 </body>
 </html>`;
 }
@@ -627,13 +387,19 @@ function extractLeftoverCopy(mainHtml: string): string {
   const leftover = mainHtml
     .replace(/<section class="section section-mingpan"[\s\S]*?<\/section>/g, " ")
     .replace(/<section class="section section-elements[^"]*"[\s\S]*?<\/section>/g, " ")
+    .replace(/<section class="sec"[^>]*id="pan"[\s\S]*?<\/section>/g, " ")
+    .replace(/<section class="sec"[^>]*data-dom-id="simple-elements"[\s\S]*?<\/section>/g, " ")
+    .replace(/<section class="sec"[^>]*data-dom-id="simple-pillars"[\s\S]*?<\/section>/g, " ")
     .replace(/<article class="bv-card" data-dom-id="simple-pillars"[\s\S]*?<\/article>/g, " ")
     .replace(/<article class="bv-card" data-dom-id="simple-elements"[\s\S]*?<\/article>/g, " ")
     .replace(/<article class="bv-cta"[\s\S]*?<\/article>/g, " ")
+    .replace(/<section class="xm-cta"[\s\S]*?<\/section>/g, " ")
     .replace(/<section class="product-rec"[\s\S]*?<\/section>/g, " ")
     .replace(/<section class="paywall-section"[\s\S]*?<\/section>/g, " ");
-  const insight = leftover.match(/data-dom-id="simple-insight"[\s\S]*?<p>([\s\S]*?)<\/p>/);
+  const insight = leftover.match(/data-dom-id="simple-insight"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/);
   if (insight?.[1]) return condenseBriefCopy(decodeEntities(insight[1].replace(/<[^>]+>/g, " ")));
+  const analysis = leftover.match(/<p class="analysis">([\s\S]*?)<\/p>/);
+  if (analysis?.[1]) return condenseBriefCopy(decodeEntities(analysis[1].replace(/<[^>]+>/g, " ")));
   const note = leftover.match(/section-brief-note[\s\S]*?<p>([\s\S]*?)<\/p>/);
   if (note?.[1]) return condenseBriefCopy(decodeEntities(note[1].replace(/<[^>]+>/g, " ")));
   const bodies = [...leftover.matchAll(/<div class="section-body">([\s\S]*?)<\/div>/g)]
@@ -698,31 +464,36 @@ export function refreshBriefVibeEmbeddedCss(html: string): string {
   const head = html.slice(0, 2000);
   if (!/data-report-tier=["']free["']/.test(head)) return html;
   if (!/brief-vibe/.test(html.slice(0, 4000))) return html;
-  const marker = `brief-vibe-css:${BRIEF_VIBE_CSS_VERSION}`;
-  if (html.includes(marker)) return html;
-  if (!/\.bv-main\{/.test(html)) return html;
+  const marker = `xuanmo-css:${BRIEF_VIBE_CSS_VERSION}`;
+  const legacyMarker = `brief-vibe-css:${BRIEF_VIBE_CSS_VERSION}`;
+  if (html.includes(marker) || html.includes(legacyMarker)) return html;
+  if (!/\.bv-main\{|\.frame\{|--ink-900:/.test(html)) return html;
   const next = html.replace(
     /<style>([\s\S]*?)<\/style>/,
-    (full, body: string) => (/\.bv-main\{/.test(body) ? `<style>${BRIEF_VIBE_CSS}</style>` : full),
+    (full, body: string) => (
+      /\.bv-main\{|\.frame\{|--ink-900:/.test(body) ? `<style>${BRIEF_VIBE_CSS}</style>` : full
+    ),
   );
   return next === html ? html : next;
 }
 
 /**
- * 从旧免费杂志 / v2–v4 页抽出数据，重排成 v5 宣纸「命运速读」简版。
- * 已是 v5 + parchment：只刷新内联 CSS。
+ * 从旧免费杂志 / v2–v8 页抽出数据，重排成 v9 玄墨 Demo 简版。
+ * 已是 v9 + xuanmo：只刷新内联 CSS。
  */
 export function relayoutFreeBriefToVibe(html: string): string {
   const head = html.slice(0, 1800);
   if (!/data-report-tier=["']free["']/.test(head)) return html;
   if (
-    /data-brief-layout=["']v5["']/.test(head)
-    && /data-brief-skin=["']parchment["']/.test(head)
+    /data-brief-layout=["']v9["']/.test(head)
+    && /data-brief-skin=["']xuanmo["']/.test(head)
     && /brief-vibe/.test(html.slice(0, 4000))
   ) {
     return refreshBriefVibeEmbeddedCss(html);
   }
-  if (!/<main[\s\S]*<\/main>/i.test(html) && !/<section class="section/.test(html)) return html;
+  if (!/<main[\s\S]*<\/main>/i.test(html) && !/<section class="section/.test(html) && !/class="frame"/.test(html)) {
+    return html;
+  }
 
   const locale = (html.match(/<html[^>]*\slang="([^"]+)"/) || [])[1] || "zh-CN";
   const shareUrl = (html.match(/property="og:url"\s+content="([^"]+)"/) || [])[1]
@@ -731,7 +502,8 @@ export function relayoutFreeBriefToVibe(html: string): string {
   const upgradeUrl = (html.match(/class="paywall-cta" href="([^"]+)"/) || [])[1]
     || DEFAULT_UPGRADE;
   const name = decodeEntities(
-    (html.match(/class="hero-person-name"[^>]*>([^<]+)/) || [])[1]
+    (html.match(/class="hanzi"[^>]*>([^<]+)/) || [])[1]
+    || (html.match(/class="hero-person-name"[^>]*>([^<]+)/) || [])[1]
     || (html.match(/class="bv-h2"[^>]*>([^<]+)的命运速读/) || [])[1]
     || (html.match(/class="bv-h2"[^>]*>([^<]+)的命盘速读/) || [])[1]
     || (html.match(/class="share-card-headline"[^>]*>([^<]+)/) || [])[1]

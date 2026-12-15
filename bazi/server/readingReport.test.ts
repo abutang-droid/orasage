@@ -51,17 +51,18 @@ describe("readingReport", () => {
 <h1 class="hero-headline">你的命局解读</h1>
 <a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic">付费解锁详细解读</a>`;
     const out = maybeRewriteServedReportHtml("reading_x.html", stale);
-    expect(out).toContain("你的结构速览");
+    expect(out).toContain("八字解析");
     expect(out).not.toContain("你的命局解读");
     expect(out).not.toContain('class="weekly-timeline"');
     expect(out).not.toContain("2026：机会变多");
-    expect(out).toContain("核心洞察");
+    expect(out).toContain("命理速览");
     expect(out).toContain("简版该留");
-    expect(out).toContain('data-brief-layout="v5"');
-    expect(out).toContain('data-brief-skin="parchment"');
+    expect(out).toContain('data-brief-layout="v9"');
+    expect(out).toContain('data-brief-skin="xuanmo"');
     expect(out).toContain("#9E2B25");
     expect(out).toContain("shop.orasage.com/checkout");
-    expect(briefifyStaleFreeReportHtml(stale)).toContain("你的结构速览");
+    expect(briefifyStaleFreeReportHtml(stale)).not.toContain('class="weekly-timeline"');
+    expect(briefifyStaleFreeReportHtml(stale)).not.toContain("你的命局解读");
   });
 
   it("unlock checkout URL carries locale for Chinese reports", () => {
@@ -80,7 +81,7 @@ describe("readingReport", () => {
     expect(out).toContain("lang=zh-CN");
   });
 
-  it("relayouts v4 ochre into v5 parchment and refreshes current parchment CSS", () => {
+  it("relayouts v4 ochre into v9 xuanmo and refreshes current xuanmo CSS", () => {
     const staleCss = `<!doctype html><html lang="zh-CN" class="report-longform brief-vibe" data-report-tier="free" data-brief-layout="v4" data-brief-skin="ochre">
 <head><style>.bv-main{margin:0 auto;max-width:480px;padding:24px 16px 40px}</style></head>
 <body><main class="bv-main"><header class="bv-header"><h1 class="bv-h1">你的结构速览</h1></header>
@@ -88,12 +89,12 @@ describe("readingReport", () => {
 <article class="bv-cta" data-dom-id="simple-cta"><a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic&amp;locale=zh-CN&amp;lang=zh-CN">unlock</a></article>
 </main></body></html>`;
     const out = maybeRewriteServedReportHtml("reading_x.html", staleCss);
-    expect(out).toContain('data-brief-layout="v5"');
-    expect(out).toContain('data-brief-skin="parchment"');
-    expect(out).toContain("brief-vibe-css:v8-xuanmo");
-    expect(out).toContain("命运速读");
+    expect(out).toContain('data-brief-layout="v9"');
+    expect(out).toContain('data-brief-skin="xuanmo"');
+    expect(out).toContain("xuanmo-css:v9-xuanmo-demo");
+    expect(out).toContain("简版");
     expect(out).toContain("#9E2B25");
-    // already current parchment → CSS refresh no-op
+    // already current xuanmo → CSS refresh no-op
     expect(maybeRewriteServedReportHtml("reading_x.html", out)).toBe(out);
   });
 
