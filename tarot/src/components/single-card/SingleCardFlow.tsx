@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@orasage/ui/button';
-import { GuestLoginWall } from '@/components/auth/GuestLoginWall';
 import { MantoThinking } from '@/components/MantoThinking';
 import { DestinySliceDeck } from '@/components/single-card/DestinySliceDeck';
 import { DestinySliceFocusResult } from '@/components/single-card/DestinySliceFocusResult';
@@ -11,8 +10,6 @@ import { SingleCardReveal } from '@/components/single-card/SingleCardReveal';
 import { useSingleCardCopy } from '@/lib/i18n/reading-copy';
 import { useTarotLocale } from '@/lib/i18n/context';
 import { Disclaimer, ResultExitLinks } from '@/lib/orasage-app-shell';
-import { startAppCheckout, redirectAfterCheckout } from '@/lib/shop-checkout';
-import type { TarotBillingProduct } from '@/lib/tarot-billing-config';
 import type {
   DestinySliceFocusPayload,
   SingleCardBriefPayload,
@@ -29,10 +26,6 @@ type SessionPayload = {
   isLoggedIn: boolean;
   nickname: string | null;
   unlocked: boolean;
-  billing: {
-    destinySliceUnlock: TarotBillingProduct | null;
-    skus: { destinySliceUnlockSku: string };
-  };
   record: SingleCardRecordDto | null;
 };
 
@@ -87,61 +80,6 @@ function normalizeFocus(
   return null;
 }
 
-function PaywallPanel({
-  copy,
-  session,
-  unlockProduct,
-  checkoutSku,
-  onCheckout,
-  returnPath,
-}: {
-  copy: ReturnType<typeof useSingleCardCopy>;
-  session: SessionPayload | null;
-  unlockProduct: TarotBillingProduct | null;
-  checkoutSku: string | null;
-  onCheckout: () => void;
-  returnPath: string;
-}) {
-  if (!session?.isLoggedIn) {
-    return (
-      <div className="paywall-actions">
-        <GuestLoginWall
-          title={copy.paywallTitle}
-          message={copy.paywallMessage}
-          hint={copy.paywallHint}
-          ctaLabel={copy.paywallCta}
-          returnPath={returnPath}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <div className="paywall-actions">
-      <h2 className="daily-fortune-section-title">{copy.paywallTitle}</h2>
-      <p className="daily-fortune-paywall-desc">{copy.paywallDesc}</p>
-      {unlockProduct ? (
-        <>
-          <p className="three-card-tier-name">{unlockProduct.name}</p>
-          <p className="three-card-tier-desc">{unlockProduct.desc}</p>
-          <p className="three-card-tier-price">{unlockProduct.priceDisplay}</p>
-        </>
-      ) : (
-        <p className="three-card-tier-desc">{copy.paywallFallback}</p>
-      )}
-      <Button
-        type="button"
-        className="w-full mt-3"
-        disabled={checkoutSku !== null}
-        onClick={onCheckout}
-      >
-        {checkoutSku ? copy.redirecting : copy.buyUnlock}
-      </Button>
-      <p className="destiny-slice-unlock-note">{copy.unlockForever}</p>
-    </div>
-  );
-}
-
 export function SingleCardFlow() {
   const copy = useSingleCardCopy();
   const { locale } = useTarotLocale();
@@ -155,7 +93,6 @@ export function SingleCardFlow() {
   const [error, setError] = useState('');
   const [guidanceLoading, setGuidanceLoading] = useState(false);
   const [drawLoading, setDrawLoading] = useState(false);
-  const [checkoutSku, setCheckoutSku] = useState<string | null>(null);
 
   const loadGuidance = useCallback(async (id: string) => {
     setGuidanceLoading(true);
@@ -168,31 +105,21 @@ export function SingleCardFlow() {
         body: JSON.stringify({ readingId: id, ...langBody(copy.lang) }),
       });
       const data = await res.json();
-      if (res.status === 402) {
-        setFocus(null);
-        setStep('result');
-        return;
-      }
       if (!res.ok) throw new Error(data.error || copy.guidanceFailed);
       setFocus(normalizeFocus(data.brief as SingleCardBriefPayload));
       setStep('result');
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.guidanceFailed);
+      setStep('result');
     } finally {
       setGuidanceLoading(false);
     }
   }, [copy]);
 
-  const hydrateRecord = useCallback((rec: SingleCardRecordDto, unlocked: boolean) => {
+  const hydrateRecord = useCallback((rec: SingleCardRecordDto) => {
     setReadingId(rec.id);
     setCard(rec.card);
     setRevealed(true);
-
-    if (!unlocked) {
-      setFocus(null);
-      setStep('result');
-      return;
-    }
 
     const f = normalizeFocus(rec.briefText);
     if (f) {
@@ -206,20 +133,16 @@ export function SingleCardFlow() {
 
   const loadSession = useCallback(async () => {
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-    const orderParam = params?.get('order');
     const readingParam = params?.get('readingId');
 
-    const qs = new URLSearchParams();
-    if (readingParam) qs.set('readingId', readingParam);
-    if (orderParam) qs.set('order', orderParam);
-    const query = qs.toString() ? `?${qs.toString()}` : '';
+    const qs = readingParam ? `?readingId=${encodeURIComponent(readingParam)}` : '';
 
-    const res = await fetch(`/api/single-card/session${query}`, { credentials: 'include', cache: 'no-store' });
+    const res = await fetch(`/api/single-card/session${qs}`, { credentials: 'include', cache: 'no-store' });
     const data = (await res.json()) as SessionPayload;
     setSession(data);
 
     if (data.record) {
-      hydrateRecord(data.record, data.unlocked);
+      hydrateRecord(data.record);
       return;
     }
 
@@ -255,12 +178,7 @@ export function SingleCardFlow() {
       setDrawLoading(false);
       setTimeout(() => setRevealed(true), 600);
 
-      const unlocked = session?.unlocked ?? false;
-      if (unlocked) {
-        setTimeout(() => void loadGuidance(data.readingId), 1300);
-      } else {
-        setTimeout(() => setStep('result'), 1300);
-      }
+      setTimeout(() => void loadGuidance(data.readingId), 1300);
     } catch (err) {
       setDrawLoading(false);
       setError(err instanceof Error ? err.message : copy.drawFailed);
@@ -268,46 +186,7 @@ export function SingleCardFlow() {
     }
   };
 
-  const handleUnlockCheckout = async () => {
-    if (!session?.isLoggedIn) {
-      setError(copy.loginBeforeBuy);
-      return;
-    }
-    if (!readingId) {
-      setError(copy.checkoutFailed);
-      return;
-    }
-    const sku =
-      session.billing.destinySliceUnlock?.sku
-      ?? session.billing.skus.destinySliceUnlockSku
-      ?? 'tarot-destiny-slice';
-    setCheckoutSku(sku);
-    setError('');
-    try {
-      const successQs = new URLSearchParams();
-      if (readingId) successQs.set('readingId', readingId);
-      successQs.set('unlocked', '1');
-      const successUrl = `${window.location.origin}/single-card?${successQs.toString()}`;
-      const cancelQs = readingId ? `?readingId=${encodeURIComponent(readingId)}` : '';
-      const result = await startAppCheckout({
-        sku,
-        readingId: readingId ?? undefined,
-        successUrl,
-        cancelUrl: `${window.location.origin}/single-card${cancelQs}`,
-      });
-      redirectAfterCheckout(result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : copy.checkoutFailed);
-    } finally {
-      setCheckoutSku(null);
-    }
-  };
-
-  const unlockProduct = session?.billing.destinySliceUnlock;
-  const returnPath = readingId
-    ? `/single-card?readingId=${encodeURIComponent(readingId)}`
-    : '/single-card';
-  const showFocus = Boolean(focus && session?.unlocked);
+  const showFocus = Boolean(focus);
 
   if (step === 'loading') {
     return (
@@ -420,24 +299,14 @@ export function SingleCardFlow() {
             </>
           ) : (
             <div className="card destiny-slice-locked">
-              <p className="destiny-slice-locked-hint">{copy.resultLockedHint}</p>
+              <p className="destiny-slice-locked-hint">{guidanceLoading ? copy.writingGuidance : copy.guidanceFailed}</p>
               {error ? <p className="paywall-error">{error}</p> : null}
-              <div className="destiny-slice-locked-preview" aria-hidden>
-                <p className="destiny-slice-focus-heading">{copy.sectionTendency}</p>
-                <p className="destiny-slice-locked-blur">······</p>
-                <p className="destiny-slice-focus-heading" style={{ marginTop: 12 }}>{copy.sectionDeconstruction}</p>
-                <p className="destiny-slice-locked-blur">······ ······</p>
-                <p className="destiny-slice-focus-heading" style={{ marginTop: 12 }}>{copy.sectionThreshold}</p>
-                <p className="destiny-slice-locked-blur">······ ······</p>
-              </div>
-              <PaywallPanel
-                copy={copy}
-                session={session}
-                unlockProduct={unlockProduct ?? null}
-                checkoutSku={checkoutSku}
-                onCheckout={() => void handleUnlockCheckout()}
-                returnPath={returnPath}
-              />
+              {guidanceLoading ? <div className="spinner" /> : null}
+              {!guidanceLoading && readingId ? (
+                <Button type="button" className="w-full mt-3" onClick={() => void loadGuidance(readingId)}>
+                  {copy.drawAgain}
+                </Button>
+              ) : null}
             </div>
           )}
         </div>

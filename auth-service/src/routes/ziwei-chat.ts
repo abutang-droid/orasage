@@ -44,7 +44,7 @@ ziweiChatRouter.post("/consume", async (req, res) => {
     const body = readingIdSchema.parse(req.body);
     const result = await consumeZiweiChatQuestion(user.id, body.readingId);
     if (!result.ok) {
-      res.status(402).json({ error: "quota_exhausted", quota: result.quota });
+      res.status(500).json({ error: "额度校验失败", quota: result.quota });
       return;
     }
     res.json({ success: true, source: result.source, quota: result.quota });

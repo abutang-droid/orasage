@@ -15,7 +15,7 @@ export async function GET() {
   const loggedIn = await isOrasageLoggedIn(user?.email);
   const records = (await listTodayDailyFortuneRecords(ensured.userId, quota.dateKey)).map((r) => ({
     ...r,
-    fullReport: loggedIn ? r.fullReport : null,
+    fullReport: r.fullReport,
   }));
 
   const res = NextResponse.json({

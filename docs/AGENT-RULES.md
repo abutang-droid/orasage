@@ -81,6 +81,8 @@
 
 ## 反复回归坑：付费后仍停在解锁页 / 完整报告又没了
 
+解读正文已取消付费墙。下列回跳契约仅覆盖历史 `paid=1` 链接。
+
 **症状**：mock/真付 `report-bazi-basic` 成功后回到 `/classic?paid=1`，看到的还是「付费解锁」简版页；或「完整报告」反复消失。
 
 **根因（已多次复现，含 2026-10-05、2026-10-10）**：
@@ -107,9 +109,9 @@
 产品全文见 [`docs/BAZI-REPORT-PRODUCT.md`](BAZI-REPORT-PRODUCT.md)。改排盘 / 报告 / overlay `bazi/dist` 时必守：
 
 1. `/` 经典模式与 `/classic` 计算器模式共用 `calcSingleBazi`，禁止两套算法。
-2. 用户第一步看到的正文必须走 `generateBaziReportContent(..., 'brief')`（网络 AI）。禁止把本地 `composeFreeReport` 当作用户可见简版。四柱与雷达先本地 `calcSingleBazi`，再由同一网络 AI 校准，页面以校准结果为准。
-3. 先简版，再付费解锁详版；SKU `report-bazi-basic`，同一 `reading_*.html`。
-4. 排过即 upsert `user_readings` 并落静态 HTML。身份 = 输入指纹 + 账号或 `orasage:device-id`。已有文件禁止重生成。
+2. 排盘后用户看到的是网络 AI 详版：先 `generateBaziReportContent(..., 'brief')` 校准四柱与雷达，再 `generateBaziReportContent(..., 'full')` 写全文。禁止把本地 `composeFreeReport` 当作用户可见正文。页面以校准后的四柱/雷达为准。
+3. 排盘后直接生成完整详版；同一 `reading_*.html`。商城实体商品仍可售，解读正文不再设付费墙。
+4. 排过即 upsert `user_readings` 并落静态 HTML。身份 = 输入指纹 + 账号或 `orasage:device-id`。已有 paid 文件禁止重生成；旧 free 简版再次物化时升级为全文。
 5. 付费回跳、语言、分享契约不变。
 
 ## 生产环境与 SSH（Cloudflare Tunnel）

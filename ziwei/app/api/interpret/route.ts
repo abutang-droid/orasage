@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     if (!consumeRes.ok) {
       return NextResponse.json(
         {
-          error: consumeData.error === 'quota_exhausted' ? '问答次数已用完，请购买加量包或年卡' : '额度校验失败',
+          error: consumeData.error === 'quota_exhausted' ? '问答暂时不可用，请稍后再试' : '额度校验失败',
           code: consumeData.error ?? 'quota_error',
           quota: consumeData.quota,
         },

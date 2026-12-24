@@ -81,7 +81,6 @@ function parseReportSections(markdown: string): Array<{ title: string; content: 
   return sections;
 }
 
-const DEFAULT_UPGRADE = "https://shop.orasage.com/checkout?sku=report-bazi-basic&appSource=bazi&planType=basic";
 const GAN_WX: Record<string, string> = {
   甲: "木", 乙: "木", 丙: "火", 丁: "火", 戊: "土", 己: "土",
   庚: "金", 辛: "金", 壬: "水", 癸: "水",
@@ -225,7 +224,6 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
   const briefCopy = briefCopyFromOptions(options);
   const keywords = extractSectionKeywords(briefCopy).slice(0, 4);
   const gender = genderLabel(chart.gender, zh);
-  const upgradeUrl = options.upgradeUrl || DEFAULT_UPGRADE;
   const shareUrl = options.shareUrl || "https://bazi.orasage.com";
   const share = buildShareCopy({
     name,
@@ -278,14 +276,7 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
     : ""}
 </section>`;
 
-  const ctaHtml = `
-<section class="xm-cta" data-dom-id="simple-cta" data-reveal>
-  <h3>${zh ? "查看完整命理报告" : "Unlock the full reading"}</h3>
-  <p class="sub">${zh ? "七大章节 · 旺衰格局 · 大运流年 · 分项建议" : "Seven chapters · strength · decade luck · guidance"}</p>
-  <a class="paywall-cta" href="${escapeAttr(upgradeUrl)}">${zh ? "付费解锁详细解读" : "Unlock the full reading"}</a>
-  <p class="hint">${zh ? "安全支付 · 永久保存" : "Secure checkout · kept with this chart"}</p>
-  <button type="button" class="share-link" data-share-open>${zh ? "分享给朋友" : "Share with a friend"}</button>
-</section>`;
+  const ctaHtml = "";
 
   return `<!doctype html>
 <html lang="${escapeAttr(locale)}" class="brief-vibe" data-report-tier="free" data-brief-layout="v9" data-brief-skin="xuanmo">
@@ -314,7 +305,7 @@ export function buildBriefVibePageHtml(options: ReportPageOptions & { radarFallb
 </head>
 <body data-mode="simple">
 ${renderBgLayer()}
-${renderTopbar({ zh, brand: brandPrimary, mode: "simple", upgradeUrl })}
+${renderTopbar({ zh, brand: brandPrimary, mode: "simple" })}
 ${renderFrameOpen()}
 ${renderHero({ zh, name, chart, gender, briefLead: chart.luckyLine || strengthLabel })}
 ${panHtml}
@@ -499,8 +490,6 @@ export function relayoutFreeBriefToVibe(html: string): string {
   const shareUrl = (html.match(/property="og:url"\s+content="([^"]+)"/) || [])[1]
     || (html.match(/https:\/\/bazi\.orasage\.com\/reports\/reading_[^"'\s<]+/) || [])[0]
     || "https://bazi.orasage.com";
-  const upgradeUrl = (html.match(/class="paywall-cta" href="([^"]+)"/) || [])[1]
-    || DEFAULT_UPGRADE;
   const name = decodeEntities(
     (html.match(/class="hanzi"[^>]*>([^<]+)/) || [])[1]
     || (html.match(/class="hero-person-name"[^>]*>([^<]+)/) || [])[1]
@@ -531,8 +520,7 @@ export function relayoutFreeBriefToVibe(html: string): string {
     reportContent: copy,
     subjectName: name || undefined,
     shareUrl,
-    showUpgrade: true,
-    upgradeUrl: decodeEntities(upgradeUrl),
+    showUpgrade: false,
     locale,
     tier: "free",
     chart: {

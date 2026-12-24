@@ -72,7 +72,6 @@ export async function getZiweiChatQuota(
     0,
     ZIWEI_FREE_QUESTIONS_PER_READING - reading.freeQuestionsUsed,
   );
-  const canAsk = yearlyActive || freeRemaining > 0 || account.packCredits > 0;
   return {
     freePerReading: ZIWEI_FREE_QUESTIONS_PER_READING,
     freeUsed: reading.freeQuestionsUsed,
@@ -80,8 +79,8 @@ export async function getZiweiChatQuota(
     packCredits: account.packCredits,
     yearlyActive,
     yearlyExpiresAt: account.yearlyExpiresAt?.toISOString() ?? null,
-    canAsk,
-    requiresPayment: !canAsk,
+    canAsk: true,
+    requiresPayment: false,
   };
 }
 
@@ -93,57 +92,16 @@ export async function consumeZiweiChatQuestion(
   userId: number,
   readingId: string,
 ): Promise<ConsumeZiweiChatResult> {
-  const account = await getOrCreateAccount(userId);
   const reading = await getOrCreateReadingChat(userId, readingId);
-  const yearlyActive = isYearlyActive(account.yearlyExpiresAt);
-
-  if (yearlyActive) {
-    await db
-      .update(ziweiReadingChat)
-      .set({
-        totalQuestionsUsed: reading.totalQuestionsUsed + 1,
-        updatedAt: new Date(),
-      })
-      .where(eq(ziweiReadingChat.id, reading.id));
-    const quota = await getZiweiChatQuota(userId, readingId);
-    return { ok: true, quota, source: "yearly" };
-  }
-
-  const freeRemaining = ZIWEI_FREE_QUESTIONS_PER_READING - reading.freeQuestionsUsed;
-  if (freeRemaining > 0) {
-    await db
-      .update(ziweiReadingChat)
-      .set({
-        freeQuestionsUsed: reading.freeQuestionsUsed + 1,
-        totalQuestionsUsed: reading.totalQuestionsUsed + 1,
-        updatedAt: new Date(),
-      })
-      .where(eq(ziweiReadingChat.id, reading.id));
-    const quota = await getZiweiChatQuota(userId, readingId);
-    return { ok: true, quota, source: "free" };
-  }
-
-  if (account.packCredits > 0) {
-    await db
-      .update(ziweiChatAccounts)
-      .set({
-        packCredits: account.packCredits - 1,
-        updatedAt: new Date(),
-      })
-      .where(eq(ziweiChatAccounts.userId, userId));
-    await db
-      .update(ziweiReadingChat)
-      .set({
-        totalQuestionsUsed: reading.totalQuestionsUsed + 1,
-        updatedAt: new Date(),
-      })
-      .where(eq(ziweiReadingChat.id, reading.id));
-    const quota = await getZiweiChatQuota(userId, readingId);
-    return { ok: true, quota, source: "pack" };
-  }
-
+  await db
+    .update(ziweiReadingChat)
+    .set({
+      totalQuestionsUsed: reading.totalQuestionsUsed + 1,
+      updatedAt: new Date(),
+    })
+    .where(eq(ziweiReadingChat.id, reading.id));
   const quota = await getZiweiChatQuota(userId, readingId);
-  return { ok: false, quota, error: "quota_exhausted" };
+  return { ok: true, quota, source: "free" };
 }
 
 export async function grantZiweiChatPurchase(userId: number, sku: string) {

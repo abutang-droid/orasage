@@ -21,16 +21,6 @@ export async function POST(req: NextRequest) {
 
     const auth = await getAuthUser()
     const access = await resolveReadingAccess(auth?.userId ?? null, orderNo)
-    if (!access.ok) {
-      return NextResponse.json(
-        {
-          error: "paywall",
-          freeReadingsRemaining: 0,
-          sku: access.sku,
-        },
-        { status: 402 },
-      )
-    }
 
     const spreadKey = spreadType === "single" ? "single" : "three"
     const questionNorm = normalizeQuestion(question) || "今日整体运势"

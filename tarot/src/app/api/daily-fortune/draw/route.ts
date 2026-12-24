@@ -83,7 +83,7 @@ async function respondWithRecord(
     ok: true,
     record: syncedRecord,
     brief: record.briefText,
-    fullReport: loggedIn ? record.fullReport : null,
+    fullReport: record.fullReport,
     isLoggedIn: loggedIn,
     card: cardMeta
       ? cardPayload(cardMeta, (record.orientation as '正位' | '逆位') ?? '正位')
@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       record: syncedRecord,
       brief: report.brief,
-      fullReport: loggedIn ? report.full : null,
+      fullReport: report.full,
       isLoggedIn: loggedIn,
       llm: report.llm,
       card: cardPayload(card, orientation),
