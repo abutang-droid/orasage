@@ -36,8 +36,8 @@ async function main() {
   });
   const eligData = await eligibility.json();
   console.log('Eligibility:', eligData);
-  if (eligData.freeReadingsRemaining !== 1) {
-    throw new Error(`expected initial 1 free reading, got ${eligData.freeReadingsRemaining}`);
+  if (eligData.requiresAuth !== true) {
+    throw new Error(`expected logged-in eligibility payload, got ${JSON.stringify(eligData)}`);
   }
 
   const first = await fetch(`${BASE.tarot}/api/reading`, {
@@ -54,11 +54,11 @@ async function main() {
     headers: { 'Content-Type': 'application/json', cookie: cookieHeader(user.token) },
     body: JSON.stringify({ spreadType: 'three' }),
   });
-  if (second.status !== 402) {
+  if (!second.ok) {
     const body = await second.text();
-    throw new Error(`expected 402 paywall, got ${second.status}: ${body}`);
+    throw new Error(`expected second reading to succeed without paywall, got ${second.status}: ${body}`);
   }
-  console.log('Second reading: 402 paywall ✅');
+  console.log('Second reading: unlocked ✅');
 
   const board = await fetch(`${BASE.tarot}/api/merit/leaderboard?limit=5`);
   const boardData = await board.json();

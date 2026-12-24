@@ -979,28 +979,6 @@ export function buildReportPageHtml(options: ReportPageOptions): string {
     ? renderProductRecommendBlock(options.productRecommend)
     : "";
 
-  const upgradeUrl = options.upgradeUrl || "https://shop.orasage.com/checkout?sku=report-bazi-basic&appSource=bazi&planType=basic";
-  const paywallHtml = options.showUpgrade
-    ? `
-<section class="paywall-section">
-  <div class="paywall-pattern"></div>
-  <div class="paywall-content">
-    <div class="paywall-label">Premium Edition</div>
-    <h2 class="paywall-headline">${zh ? "解锁完整命局报告" : "Unlock the full reading"}</h2>
-    <p class="paywall-subhead">${zh ? "深入探索你的人生轨迹，获取专属指导与建议" : "Go deeper into timing, career, and relationship guidance."}</p>
-    <ul class="paywall-features">
-      <li>${zh ? "十年大运详细解读" : "Decade luck cycles"}</li>
-      <li>${zh ? "流年运势逐月分析" : "Year-by-year outlook"}</li>
-      <li>${zh ? "事业财运深度报告" : "Career & wealth depth"}</li>
-      <li>${zh ? "感情婚姻匹配指南" : "Relationship guidance"}</li>
-      <li>${zh ? "方位颜色数字提示" : "Timing & direction cues"}</li>
-    </ul>
-    <a class="paywall-cta" href="${escapeAttr(upgradeUrl)}">${zh ? "付费解锁详细解读" : "Unlock the full reading"} <span>→</span></a>
-    <a class="paywall-secondary" href="#" data-share-open>${zh ? "分享给朋友" : "Share with a friend"}</a>
-  </div>
-</section>`
-    : "";
-
   const personBits = [
     `<span class="hero-person-name">${escapeHtml(name)}</span>`,
     chart.birthStr ? `<span class="diamond-divider"></span><span>${escapeHtml(chart.birthStr)}</span>` : "",

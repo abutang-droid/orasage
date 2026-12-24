@@ -4,11 +4,8 @@ import { prisma } from '@/lib/prisma';
 const UNLOCK_REASON = 'destiny_slice_unlock';
 
 export async function isDestinySliceUnlocked(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { destinySliceUnlockedAt: true },
-  });
-  return user?.destinySliceUnlockedAt != null;
+  void userId;
+  return true;
 }
 
 async function isUnlockOrderConsumed(orderNo: string): Promise<boolean> {

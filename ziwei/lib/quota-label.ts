@@ -1,7 +1,7 @@
 import type { ZiweiChatQuota } from '@/lib/ziwei-chat-client';
 
 export function formatZiweiQuotaLabel(quota: ZiweiChatQuota | null, loggedIn: boolean): string {
-  if (!loggedIn) return '登录后赠送 5 次免费对话';
+  if (!loggedIn) return '登录后即可对话';
   if (!quota) return '加载额度…';
   if (quota.yearlyActive) return '年卡有效 · 无限问答';
 
