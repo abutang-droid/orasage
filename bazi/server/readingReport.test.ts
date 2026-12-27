@@ -21,15 +21,13 @@ describe("readingReport", () => {
     expect(out).not.toContain('href="https://bazi.orasage.com/"');
   });
 
-  it("maybeRewriteServedReportHtml leaves paid pages alone and upgrades shop CTAs missing locale", () => {
+  it("maybeRewriteServedReportHtml leaves paid pages alone and strips free paywall CTAs", () => {
     const paid = `<html data-report-tier="paid"><a class="paywall-cta" href="https://bazi.orasage.com/"></a>`;
     expect(maybeRewriteServedReportHtml("reading_x.html", paid)).toBe(paid);
     const missingLocale = `<html data-report-tier="free"><a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic"></a>`;
-    const upgraded = maybeRewriteServedReportHtml("reading_x.html", missingLocale);
-    expect(upgraded).toContain("locale=zh-CN");
-    expect(upgraded).toContain("lang=zh-CN");
-    const withLocale = `<html data-report-tier="free"><a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic&amp;locale=zh-CN&amp;lang=zh-CN"></a>`;
-    expect(maybeRewriteServedReportHtml("reading_x.html", withLocale)).toBe(withLocale);
+    const stripped = maybeRewriteServedReportHtml("reading_x.html", missingLocale);
+    expect(stripped).not.toContain("paywall-cta");
+    expect(stripped).not.toContain("shop.orasage.com/checkout");
   });
 
   it("briefifies stale detailed free html even when the CTA already points at shop", () => {
@@ -60,7 +58,8 @@ describe("readingReport", () => {
     expect(out).toContain('data-brief-layout="v9"');
     expect(out).toContain('data-brief-skin="xuanmo"');
     expect(out).toContain("#9E2B25");
-    expect(out).toContain("shop.orasage.com/checkout");
+    expect(out).not.toContain("shop.orasage.com/checkout");
+    expect(out).not.toContain('class="paywall-cta"');
     expect(briefifyStaleFreeReportHtml(stale)).not.toContain('class="weekly-timeline"');
     expect(briefifyStaleFreeReportHtml(stale)).not.toContain("你的命局解读");
   });
@@ -74,11 +73,11 @@ describe("readingReport", () => {
     expect(url).toContain("sku=report-bazi-basic");
   });
 
-  it("maybeRewriteServedReportHtml injects locale into shop CTAs that lack it", () => {
+  it("maybeRewriteServedReportHtml strips leftover shop CTAs on free pages", () => {
     const stale = `<html data-report-tier="free"><a class="paywall-cta" href="https://shop.orasage.com/checkout?sku=report-bazi-basic&amp;appSource=bazi">付费解锁</a>`;
     const out = maybeRewriteServedReportHtml("reading_bazi_abc.html", stale, "zh-CN");
-    expect(out).toContain("locale=zh-CN");
-    expect(out).toContain("lang=zh-CN");
+    expect(out).not.toContain("paywall-cta");
+    expect(out).not.toContain("shop.orasage.com/checkout");
   });
 
   it("relayouts v4 ochre into v9 xuanmo and refreshes current xuanmo CSS", () => {
@@ -94,6 +93,8 @@ describe("readingReport", () => {
     expect(out).toContain("xuanmo-css:v9-xuanmo-demo");
     expect(out).toContain("简版");
     expect(out).toContain("#9E2B25");
+    expect(out).not.toContain('class="paywall-cta"');
+    expect(out).not.toContain('data-dom-id="simple-cta"');
     // already current xuanmo → CSS refresh no-op
     expect(maybeRewriteServedReportHtml("reading_x.html", out)).toBe(out);
   });

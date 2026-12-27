@@ -29,59 +29,14 @@ export async function markSingleCardOrderUsed(orderNo: string, userId: string, t
   });
 }
 
-export type SingleCardReportAccess =
-  | { ok: true; tier: SingleCardPaidTier; orderNo: string }
-  | { ok: false; reason: 'paywall'; skus: { report: string; bundle: string }; templeFreeAvailable: boolean };
+export type SingleCardReportAccess = { ok: true; tier: SingleCardPaidTier; orderNo: string };
 
 export async function resolveSingleCardReportAccess(
   userId: string,
   orderNo?: string | null,
   opts?: { useTempleFree?: boolean },
 ): Promise<SingleCardReportAccess> {
-  const { fetchTarotBillingSkus } = await import('@/lib/tarot-billing-config');
-  const skus = await fetchTarotBillingSkus();
-  const paywallFallback = {
-    ok: false as const,
-    reason: 'paywall' as const,
-    skus: { report: skus.threeCardReportSku, bundle: skus.threeCardBundleSku },
-    templeFreeAvailable: false,
-  };
-
-  if (opts?.useTempleFree) {
-    const consumed = await consumeTempleFreeReport(userId);
-    if (consumed.ok) {
-      const key = `temple-free:${userId}:${consumed.dateKey}`;
-      await markSingleCardOrderUsed(key, userId, 'temple_free');
-      return { ok: true, tier: 'temple_free', orderNo: key };
-    }
-  }
-
-  if (!orderNo) {
-    const { getSingleCardQuota } = await import('@/lib/single-card-quota');
-    const quota = await getSingleCardQuota(userId);
-    return { ...paywallFallback, templeFreeAvailable: quota.templeFreeReportAvailable };
-  }
-
-  const used = await isSingleCardOrderUsed(orderNo);
-  if (used) {
-    const { getSingleCardQuota } = await import('@/lib/single-card-quota');
-    const quota = await getSingleCardQuota(userId);
-    return { ...paywallFallback, templeFreeAvailable: quota.templeFreeReportAvailable };
-  }
-
-  const bundleOk = await verifyPaidTarotOrder(orderNo, userId, skus.threeCardBundleSku);
-  if (bundleOk) {
-    await markSingleCardOrderUsed(orderNo, userId, 'bundle');
-    return { ok: true, tier: 'bundle', orderNo };
-  }
-
-  const reportOk = await verifyPaidTarotOrder(orderNo, userId, skus.threeCardReportSku);
-  if (reportOk) {
-    await markSingleCardOrderUsed(orderNo, userId, 'report');
-    return { ok: true, tier: 'report', orderNo };
-  }
-
-  const { getSingleCardQuota } = await import('@/lib/single-card-quota');
-  const quota = await getSingleCardQuota(userId);
-  return { ...paywallFallback, templeFreeAvailable: quota.templeFreeReportAvailable };
+  void userId;
+  void opts;
+  return { ok: true, tier: 'report', orderNo: orderNo?.trim() || 'free' };
 }

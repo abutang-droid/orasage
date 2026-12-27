@@ -2,17 +2,13 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Button, buttonVariants } from '@orasage/ui/button';
-import { cn } from '@orasage/ui';
-import { GuestLoginWall } from '@/components/auth/GuestLoginWall';
+import { Button } from '@orasage/ui/button';
 import { MantoThinking } from '@/components/MantoThinking';
 import { TarotFlipCard } from '@/components/TarotFlipCard';
-import { buildLoginUrl } from '@/lib/login-url';
 import { profileUrlFromLang } from '@/lib/orasage-locale';
 import { useCardName } from '@/lib/i18n/context';
 import { POSITION_KEYS, useThreeCardCopy } from '@/lib/i18n/reading-copy';
 import { getCardById } from '@/lib/tarot/cards';
-import { startAppCheckout, redirectAfterCheckout } from '@/lib/shop-checkout';
 import type { TarotBillingProduct } from '@/lib/tarot-billing-config';
 import { ThreeCardTrilogyResult } from '@/components/three-card/ThreeCardTrilogyResult';
 import type {
@@ -36,7 +32,7 @@ type SessionPayload = {
   record: ThreeCardRecordDto | null;
 };
 
-type Step = 'loading' | 'intro' | 'revealing' | 'brief' | 'paywall' | 'full_report';
+type Step = 'loading' | 'intro' | 'revealing' | 'brief' | 'full_report';
 
 const POSITION_ORDER = [...POSITION_KEYS];
 
@@ -52,9 +48,6 @@ export function ThreeCardFlow() {
   const [brief, setBrief] = useState<ThreeCardBriefPayload | null>(null);
   const [fullReport, setFullReport] = useState<ThreeCardFullReport | null>(null);
   const [paidTier, setPaidTier] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [pendingOrderNo, setPendingOrderNo] = useState<string | null>(null);
-  const [checkoutSku, setCheckoutSku] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [briefLoading, setBriefLoading] = useState(false);
   const [drawLoading, setDrawLoading] = useState(false);
@@ -65,21 +58,6 @@ export function ThreeCardFlow() {
       POSITION_ORDER.indexOf(b.positionLabel as (typeof POSITION_ORDER)[number]),
   );
 
-  const hydrateRecord = useCallback((rec: ThreeCardRecordDto, loggedIn: boolean) => {
-    setReadingId(rec.id);
-    setQuestion(rec.question);
-    setCards(rec.cards);
-    setBrief(rec.briefText);
-    setFullReport(rec.fullReport);
-    setPaidTier(rec.paidTier);
-    setRevealedCount(rec.cards.length);
-    if (rec.fullReport && rec.paidTier) {
-      setStep('full_report');
-    } else if (rec.briefText) {
-      setStep(loggedIn ? 'paywall' : 'brief');
-    }
-  }, []);
-
   const fetchFullReport = useCallback(async (id: string, orderNo?: string | null) => {
     const res = await fetch('/api/three-card/full-report', {
       method: 'POST',
@@ -88,45 +66,50 @@ export function ThreeCardFlow() {
       body: JSON.stringify({ readingId: id, orderNo: orderNo ?? undefined }),
     });
     const data = await res.json();
-    if (res.status === 401) {
-      setIsLoggedIn(false);
-      setStep('paywall');
-      return;
-    }
-    if (res.status === 402) {
-      setStep('paywall');
-      return;
-    }
     if (!res.ok) throw new Error(data.error || copy.fullFailed);
     setFullReport(data.fullReport);
     setPaidTier(data.tier);
     setStep('full_report');
-    setPendingOrderNo(null);
-  }, []);
+  }, [copy.fullFailed]);
+
+  const hydrateRecord = useCallback((rec: ThreeCardRecordDto) => {
+    setReadingId(rec.id);
+    setQuestion(rec.question);
+    setCards(rec.cards);
+    setBrief(rec.briefText);
+    setFullReport(rec.fullReport);
+    setPaidTier(rec.paidTier);
+    setRevealedCount(rec.cards.length);
+    if (rec.fullReport) {
+      setStep('full_report');
+    } else if (rec.briefText) {
+      setStep('brief');
+      void fetchFullReport(rec.id).catch((err) => {
+        setError(err instanceof Error ? err.message : copy.fullFailed);
+      });
+    }
+  }, [copy.fullFailed, fetchFullReport]);
 
   const loadSession = useCallback(async () => {
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-    const orderParam = params?.get('order');
     const readingParam = params?.get('readingId');
-    if (orderParam) setPendingOrderNo(orderParam);
 
     const qs = readingParam ? `?readingId=${encodeURIComponent(readingParam)}` : '';
     const res = await fetch(`/api/three-card/session${qs}`, { credentials: 'include', cache: 'no-store' });
     const data = (await res.json()) as SessionPayload;
     setSession(data);
-    setIsLoggedIn(data.isLoggedIn);
 
     if (data.record) {
-      hydrateRecord(data.record, data.isLoggedIn);
-      if (orderParam && data.record.id && !data.record.fullReport) {
-        await fetchFullReport(data.record.id, orderParam);
+      hydrateRecord(data.record);
+      if (data.record.id && !data.record.fullReport) {
+        await fetchFullReport(data.record.id);
       }
       return;
     }
 
-    if (orderParam && readingParam) {
+    if (readingParam) {
       setReadingId(readingParam);
-      await fetchFullReport(readingParam, orderParam);
+      await fetchFullReport(readingParam);
       return;
     }
 
@@ -193,6 +176,7 @@ export function ThreeCardFlow() {
       if (!res.ok) throw new Error(data.error || copy.briefFailed);
       setBrief(data.brief);
       setStep('brief');
+      await fetchFullReport(readingId);
     } catch (err) {
       setError(err instanceof Error ? err.message : copy.briefFailed);
     } finally {
@@ -200,43 +184,7 @@ export function ThreeCardFlow() {
     }
   };
 
-  const goToPaywall = () => {
-    setStep('paywall');
-  };
-
-  const handleCheckout = async (sku: string) => {
-    if (!isLoggedIn) {
-      setError(copy.loginBeforeBuy);
-      return;
-    }
-    if (!readingId) {
-      setError(copy.checkoutFailed);
-      return;
-    }
-    setCheckoutSku(sku);
-    setError('');
-    try {
-      const successUrl = `${window.location.origin}/reading?readingId=${encodeURIComponent(readingId)}&paid=1`;
-      const result = await startAppCheckout({
-        sku,
-        readingId,
-        successUrl,
-        cancelUrl: `${window.location.origin}/reading?readingId=${encodeURIComponent(readingId)}`,
-      });
-      redirectAfterCheckout(result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : copy.checkoutFailed);
-    } finally {
-      setCheckoutSku(null);
-    }
-  };
-
-  const reportProduct = session?.billing.threeCardReport;
   const bundleProduct = session?.billing.threeCardBundle;
-  const readingReturnPath = readingId
-    ? `/reading?readingId=${encodeURIComponent(readingId)}`
-    : '/reading';
-  const loginHref = buildLoginUrl(readingReturnPath);
 
   if (step === 'loading') {
     return (
@@ -372,109 +320,9 @@ export function ThreeCardFlow() {
           </div>
 
           <div className="card three-card-unlock-cta">
-            <p>{copy.unlockLead}</p>
-            {!isLoggedIn ? (
-              <a
-                href={loginHref}
-                className={cn(buttonVariants(), 'w-full block text-center no-underline')}
-              >
-                {copy.loginUnlock}
-              </a>
-            ) : (
-              <Button type="button" className="w-full" onClick={goToPaywall}>
-                {copy.viewPlans}
-              </Button>
-            )}
+            <p>正在生成完整解读…</p>
+            <div className="spinner" />
           </div>
-        </div>
-      )}
-
-      {step === 'paywall' && (
-        <div className="three-card-paywall animate-fade-in-up">
-          {error ? <p className="paywall-error">{error}</p> : null}
-          {!isLoggedIn ? (
-            <GuestLoginWall
-              title={copy.paywallTitle}
-              message={copy.paywallMessage}
-              hint={copy.paywallHint}
-              ctaLabel={copy.paywallCta}
-              returnPath={readingReturnPath}
-            />
-          ) : (
-            <>
-              <div className="card three-card-tier">
-                <h2 className="daily-fortune-section-title">{copy.tier1Title}</h2>
-                {reportProduct ? (
-                  <>
-                    <p className="three-card-tier-name">{reportProduct.name}</p>
-                    <p className="three-card-tier-desc">{reportProduct.desc}</p>
-                    <p className="three-card-tier-price">{reportProduct.priceDisplay}</p>
-                  </>
-                ) : (
-                  <p className="three-card-tier-desc">{copy.tier1Fallback}</p>
-                )}
-                <Button
-                  type="button"
-                  className="w-full mt-3"
-                  disabled={checkoutSku !== null}
-                  onClick={() =>
-                    void handleCheckout(
-                      reportProduct?.sku ?? session?.billing.skus.threeCardReportSku ?? 'report-tarot',
-                    )
-                  }
-                >
-                  {checkoutSku === (reportProduct?.sku ?? session?.billing.skus.threeCardReportSku)
-                    ? copy.redirecting
-                    : copy.buyReport}
-                </Button>
-              </div>
-
-              <div className="card three-card-tier three-card-tier--bundle">
-                <h2 className="daily-fortune-section-title">{copy.tier2Title}</h2>
-                {bundleProduct ? (
-                  <>
-                    <p className="three-card-tier-name">{bundleProduct.name}</p>
-                    <p className="three-card-tier-desc">{bundleProduct.desc}</p>
-                    <p className="three-card-tier-price">{bundleProduct.priceDisplay}</p>
-                  </>
-                ) : (
-                  <p className="three-card-tier-desc">{copy.tier2Fallback}</p>
-                )}
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full mt-3"
-                  disabled={checkoutSku !== null}
-                  onClick={() =>
-                    void handleCheckout(
-                      bundleProduct?.sku ?? session?.billing.skus.threeCardBundleSku ?? 'report-tarot-bundle',
-                    )
-                  }
-                >
-                  {checkoutSku === (bundleProduct?.sku ?? session?.billing.skus.threeCardBundleSku)
-                    ? copy.redirecting
-                    : copy.buyBundle}
-                </Button>
-              </div>
-
-              {pendingOrderNo && readingId && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full mt-3"
-                  onClick={() => void fetchFullReport(readingId, pendingOrderNo)}
-                >
-                  {copy.paidView}
-                </Button>
-              )}
-            </>
-          )}
-
-          {brief && (
-            <Button type="button" variant="ghost" className="w-full mt-3" onClick={() => setStep('brief')}>
-              {copy.backBrief}
-            </Button>
-          )}
         </div>
       )}
 
@@ -598,7 +446,7 @@ export function ThreeCardFlow() {
         </div>
       )}
 
-      {error && step !== 'paywall' ? (
+      {error ? (
         <p style={{ textAlign: 'center', color: '#b91c1c', fontSize: 13, marginTop: 16 }}>{error}</p>
       ) : null}
 

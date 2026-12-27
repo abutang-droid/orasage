@@ -8,7 +8,7 @@ import {
   writePaidReadingReport,
 } from "./staticFreeReport.ts";
 import { composeFreeReport } from "../shared/free-report.ts";
-import { readingReportFileId, readReportTier, buildUnlockCheckoutUrl } from "./readingReport.ts";
+import { readingReportFileId, readReportTier, buildUnlockCheckoutUrl, maybeRewriteServedReportHtml } from "./readingReport.ts";
 
 const sample = {
   name: "测试",
@@ -72,10 +72,10 @@ describe("staticFreeReport", () => {
     expect(html).toContain("八字解析");
     expect(html).not.toContain("你的命局解读");
     expect(html).not.toContain('class="weekly-timeline"');
-    expect(html).toContain("shop.orasage.com/checkout");
-    expect(html).toContain("sku=report-bazi-basic");
-    expect(html).toContain("付费解锁详细解读");
-    expect(html).not.toMatch(/paywall-cta"[^>]*href="https:\/\/bazi\.orasage\.com\/?"/);
+    expect(html).not.toContain("shop.orasage.com/checkout");
+    expect(html).not.toContain("sku=report-bazi-basic");
+    expect(html).not.toContain("付费解锁详细解读");
+    expect(html).not.toContain('class="paywall-cta"');
     expect(html).not.toContain("2026：机会变多");
   });
 
@@ -140,16 +140,13 @@ describe("staticFreeReport", () => {
     expect(fs.readFileSync(second.absolutePath, "utf-8")).toContain('data-brief-layout="v9"');
   });
 
-  it("rewrites an old luopan-home paywall CTA on re-materialize", () => {
+  it("strips leftover paywall CTA from served free HTML", () => {
     const first = ensureStaticFreeReport(sample, "zh-CN", { readingId: "stale-cta-1" });
-    const stale = fs.readFileSync(first.absolutePath, "utf-8")
-      .replace(/class="paywall-cta" href="[^"]*"/, 'class="paywall-cta" href="https://bazi.orasage.com/"');
-    fs.writeFileSync(first.absolutePath, stale, "utf-8");
-    const second = ensureStaticFreeReport(sample, "zh-CN", { readingId: "stale-cta-1" });
-    expect(second.reused).toBe(false);
-    const html = fs.readFileSync(second.absolutePath, "utf-8");
-    expect(html).toContain("shop.orasage.com/checkout");
-    expect(html).not.toMatch(/paywall-cta" href="https:\/\/bazi\.orasage\.com\/"/);
+    const stale = `${fs.readFileSync(first.absolutePath, "utf-8")}
+<a class="paywall-cta" href="https://bazi.orasage.com/">付费解锁</a>`;
+    const html = maybeRewriteServedReportHtml("reading_stale-cta-1.html", stale);
+    expect(html).not.toContain('class="paywall-cta"');
+    expect(html).not.toContain("付费解锁");
   });
 
   it("regenerates old detailed free html into a brief preview", () => {
@@ -164,7 +161,8 @@ describe("staticFreeReport", () => {
     expect(html).toContain("八字解析");
     expect(html).not.toContain("你的命局解读");
     expect(html).not.toContain('class="weekly-timeline"');
-    expect(html).toContain("shop.orasage.com/checkout");
+    expect(html).not.toContain("shop.orasage.com/checkout");
+    expect(html).not.toContain('class="paywall-cta"');
   });
 
   it("uses injected AI reportContent instead of the local template body", () => {
@@ -176,7 +174,7 @@ describe("staticFreeReport", () => {
     const html = fs.readFileSync(written.absolutePath, "utf-8");
     expect(html).toContain(marker);
     expect(html).toContain("八字解析");
-    expect(html).toContain("sku=report-bazi-basic");
+    expect(html).not.toContain("sku=report-bazi-basic");
     expect(html).not.toContain("2026：机会变多");
   });
 

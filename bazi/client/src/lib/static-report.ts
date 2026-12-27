@@ -146,7 +146,9 @@ export async function probeReportTier(href?: string | null): Promise<{ path: str
 
 export async function probeFixedReport(href?: string | null): Promise<string | null> {
   const hit = await probeReportTier(href);
-  return hit?.path ?? null;
+  // 旧简版 free 页不再当作最终结果，排盘入口会重新物化全文。
+  if (hit?.tier === "paid") return hit.path;
+  return null;
 }
 
 /** 支付回跳：等到同一文件变成 paid 再打开。禁止把仍带付费墙的 free 页当成交结果。 */

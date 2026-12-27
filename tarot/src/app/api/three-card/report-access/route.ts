@@ -8,12 +8,7 @@ export async function POST(req: NextRequest) {
   const orderNo = typeof body.orderNo === 'string' ? body.orderNo.trim() : null;
 
   const access = await resolveThreeCardReportAccess(ensured.userId, orderNo);
-  const res = NextResponse.json(
-    access.ok
-      ? { ok: true, tier: access.tier, orderNo: access.orderNo }
-      : { ok: false, error: 'paywall', skus: access.skus },
-    { status: access.ok ? 200 : 402 },
-  );
+  const res = NextResponse.json({ ok: true, tier: access.tier, orderNo: access.orderNo });
   if (ensured.newToken) res.cookies.set(setAuthCookie(ensured.newToken));
   return res;
 }

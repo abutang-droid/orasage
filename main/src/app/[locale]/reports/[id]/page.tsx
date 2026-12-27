@@ -15,13 +15,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     pathname: `/reports/${id}`,
     title: isZh ? `数字报告 · ${id} | OraSage` : `Digital report · ${id} | OraSage`,
     description: isZh
-      ? '站内 HTML 数字报告骨架（$0.99）。娱乐与自我探索用途。'
-      : 'In-site HTML digital report skeleton ($0.99). Entertainment and self-exploration only.',
+      ? '站内 HTML 数字报告。娱乐与自我探索用途。'
+      : 'In-site HTML digital report. Entertainment and self-exploration only.',
     noindex: true,
   });
 }
 
-/** In-site HTML report stub ($0.99). Wired to live jobs later. */
+/** In-site HTML report stub. Wired to live jobs later. */
 export default async function DigitalReportSkeletonPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
@@ -31,13 +31,13 @@ export default async function DigitalReportSkeletonPage({ params }: Props) {
   return (
     <PageShell className="max-w-3xl">
       <p className="text-xs tracking-wide text-muted-foreground">
-        {t('Digital report · $0.99', '数字报告 · $0.99')} · ID {id}
+        {t('Digital report', '数字报告')} · ID {id}
       </p>
       <PageTitle>{t('Your structural reading', '你的结构解读')}</PageTitle>
       <PageLead>
         {t(
-          'This is an in-site HTML report. Paid generation will render Day Master, element balance, and reflective notes here — not predictions.',
-          '这是站内 HTML 报告骨架。付费生成后将在此呈现日主、五行分布与内省笔记——不是预测。',
+          'This is an in-site HTML report. Day Master, element balance, and reflective notes appear here — not predictions.',
+          '这是站内 HTML 报告。此处呈现日主、五行分布与内省笔记——不是预测。',
         )}
       </PageLead>
 
@@ -47,7 +47,7 @@ export default async function DigitalReportSkeletonPage({ params }: Props) {
         <section className="rounded-[var(--os-radius-card)] border border-dashed border-border p-5">
           <h2 className="font-serif text-lg font-medium">{t('Chart summary', '命盘摘要')}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {t('Day Master / pillars will appear after purchase unlock.', '占位 — 购买解锁后显示日主与四柱。')}
+            {t('Day Master and pillars appear with the chart reading.', '日主与四柱随排盘报告一并呈现。')}
           </p>
         </section>
         <section className="rounded-[var(--os-radius-card)] border border-dashed border-border p-5">

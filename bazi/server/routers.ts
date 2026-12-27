@@ -19,13 +19,13 @@ import { sanitizeInsightJson, sanitizeVernacularText } from "../shared/vernacula
 import { composeFreeReport } from "../shared/free-report.ts";
 import { getPriceMap, DEFAULT_PRICE_MAP } from "./priceFetcher";
 import {
-  ensureStaticFreeReport,
   upsertReadingWithReport,
   writePaidReadingReport,
 } from "./staticFreeReport";
 import { generateBaziReportContent } from "./reportGenerator";
-import { readReportTier, resolveReadingReportPaths } from "./readingReport";
+import { readReportTier, resolveReadingReportPaths, writeReadingPayloadSidecar } from "./readingReport";
 import { runReportJob } from "./reportJob";
+import { applyCalibratedChart } from "./chartCalibrate";
 import {
   chartInputFingerprint,
   chartKindFromResult,
@@ -255,8 +255,9 @@ export const appRouter = router({
       }),
 
     /**
-     * 排盘完成后：网络 AI 生成简版，落成固定静态 HTML，并写入 readings。
-     * 同一账号（或设备）+ 同一输入 → 同一 readingId，已有文件则不再调模型。
+     * 排盘完成后：网络 AI 校准简版 + 生成全文，落成固定静态 HTML，并写入 readings。
+     * 同一账号（或设备）+ 同一输入 → 同一 readingId。已有 paid 文件则不再调模型；
+     * 旧 free 简版会升级为全文，不再出付费墙。
      */
     materializeReport: publicProcedure
       .use(llmRateLimit)
@@ -291,7 +292,7 @@ export const appRouter = router({
 
         let result;
         let calibratedChart: Awaited<ReturnType<typeof generateBaziReportContent>>["chart"] | undefined;
-        if (existingTier) {
+        if (existingTier === "paid") {
           result = {
             ...paths,
             reused: true as const,
@@ -306,11 +307,47 @@ export const appRouter = router({
             "brief",
           );
           calibratedChart = generated.chart;
-          result = ensureStaticFreeReport(input.resultData, input.lang, {
+          const calibratedData = applyCalibratedChart(input.resultData, generated.chart);
+          let reportContent = generated.report;
+          try {
+            const full = await generateBaziReportContent(
+              kind,
+              calibratedData,
+              input.lang,
+              "full",
+            );
+            reportContent = full.report;
+          } catch (err) {
+            console.warn("[materializeReport] full report failed, writing unlocked brief", err);
+          }
+          const planLabel = input.lang.startsWith("zh") ? "深度解读" : "Full reading";
+          const written = writePaidReadingReport({
             readingId,
-            reportContent: generated.report,
+            reportContent,
+            planLabel,
+            subjectName: kind === "couple"
+              ? `${String((input.resultData.person1 as { name?: string } | undefined)?.name ?? "甲")} & ${String((input.resultData.person2 as { name?: string } | undefined)?.name ?? "乙")}`
+              : (String(input.resultData.name ?? "").trim() || undefined),
+            locale: input.lang,
+            resultData: calibratedData,
             chartOverride: generated.chart,
           });
+          try {
+            writeReadingPayloadSidecar(readingId, {
+              type: kind,
+              lang: input.lang,
+              resultData: input.resultData,
+            });
+          } catch (err) {
+            console.warn("[materializeReport] payload sidecar write failed", err);
+          }
+          result = {
+            ...written,
+            reused: false as const,
+            skipped: false as const,
+            readingId,
+            tier: "paid" as const,
+          };
         }
 
         const name = kind === "couple"

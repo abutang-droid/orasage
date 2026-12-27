@@ -59,7 +59,7 @@ describe("renderMarkdown", () => {
     expect(out).toContain("<li>优势二</li>");
   });
 
-  it("free magazine page is a brief preview with shop unlock, not luopan home", () => {
+  it("free magazine page is a brief preview without a paywall CTA", () => {
     const html = buildReportPageHtml({
       planLabel: "结构速览",
       reportContent: `### 命盘总览
@@ -120,10 +120,9 @@ describe("renderMarkdown", () => {
     expect(main.indexOf('data-dom-id="simple-elements"')).toBeLessThan(main.indexOf('data-dom-id="simple-insight"'));
     const note = (main.match(/simple-insight[\s\S]*?<p class="analysis">([\s\S]*?)<\/p>/) || [])[1] || "";
     expect([...note.replace(/<[^>]+>/g, "")].length).toBeLessThanOrEqual(200);
-    expect(html).toContain("查看完整命理报告");
-    expect(html).toContain("付费解锁详细解读");
-    expect(html).toContain("shop.orasage.com/checkout");
-    expect(html).toContain("sku=report-bazi-basic");
+    expect(html).not.toContain("付费解锁详细解读");
+    expect(html).not.toContain('class="paywall-cta"');
+    expect(html).not.toContain("shop.orasage.com/checkout");
     expect(html).toContain("喜用神");
     expect(html).toContain("忌神");
   });

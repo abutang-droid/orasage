@@ -5,31 +5,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
-  Archive,
   ArrowLeft,
   BarChart3,
   Brain,
   Briefcase,
-  Check,
   ExternalLink,
   Grid2x2,
   Heart,
-  ShieldCheck,
   Target,
   TrendingUp,
-  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import type { SingleBaziResult } from "@/lib/bazi";
 import { recommendBracelet } from "@/lib/bazi";
 import { useT } from "@/lib/i18n";
-import { saveLastReadingId, usePaymentFlow } from "@/_core/hooks/usePaymentFlow";
-import type { PlanType } from "@shared/types";
+import { saveLastReadingId } from "@/_core/hooks/usePaymentFlow";
 import { composeFreeReport } from "@shared/free-report";
 import { STEM_WX, strengthKind, strengthShort } from "@shared/vernacular";
-import { fetchBaziPlanProducts, type PlanProductInfo } from "@/lib/plan-products";
-import { PlanSelectionModal } from "@/components/PlanSelectionModal";
 import { BaziConfiguredProductRecommend } from "@/components/BaziConfiguredProductRecommend";
 import {
   buildWxPieModel,
@@ -37,7 +30,6 @@ import {
   type WxPolarName,
 } from "@/lib/wuxingPolar";
 import {
-  ensureReadingId,
   getStaticReportHref,
   materializeStaticReport,
   openFixedReportPage,
@@ -198,121 +190,6 @@ function RadarChart({
   );
 }
 
-function VibePaywall({
-  selectedPlan,
-  onSelectPlan,
-  onPay,
-  payLoading,
-}: {
-  selectedPlan: PlanType | null;
-  onSelectPlan: (plan: PlanType) => void;
-  onPay: (plan?: PlanType) => void;
-  payLoading: boolean;
-}) {
-  const { t } = useT();
-  const [plans, setPlans] = useState<PlanProductInfo[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchBaziPlanProducts("single").then((list) => {
-      if (!cancelled) {
-        setPlans(list);
-        setLoading(false);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const selected = plans.find((p) => p.type === selectedPlan) ?? plans.find((p) => p.highlight) ?? plans[0];
-
-  return (
-    <article className="vr-paywall" data-testid="bazi-paywall" data-dom-id="paywall-card">
-      <div className="vr-paywall-glow" aria-hidden />
-      <div className="vr-paywall-body">
-        <div className="vr-diamond mb-3">
-          <span className="vr-diamond-dot" />
-        </div>
-        <p className="vr-eyebrow mb-2">Unlock Full Report</p>
-        <h3 className="vr-display text-2xl font-medium" style={{ color: "var(--vibe-foreground)" }}>
-          解锁完整八字报告
-        </h3>
-        <p className="vr-serif mt-2 text-xs italic" style={{ color: "var(--vibe-muted-foreground)" }}>
-          七大章节深度解析 · 终身运程详细推演
-        </p>
-
-        <div className="mt-4 grid grid-cols-2 gap-2 text-left text-xs" style={{ color: "var(--vibe-foreground)" }}>
-          {["命盘总览", "性格天赋", "事业财富", "感情关系", "健康管理", "大运流年", "开运建议"].map((label) => (
-            <span key={label} className="vr-sans flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5" style={{ color: "var(--vibe-brand)" }} />
-              {label}
-            </span>
-          ))}
-        </div>
-
-        <div className="mt-4 space-y-2" role="radiogroup" aria-label={t("paywall.choose_tier", "选择报告方案")}>
-          {plans.map((plan) => {
-            const active = (selectedPlan ?? selected?.type) === plan.type;
-            const label = t(`plan.${plan.type}.name`, plan.name || plan.type);
-            return (
-              <button
-                key={plan.type}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                data-plan={plan.type}
-                onClick={() => onSelectPlan(plan.type)}
-                className="vr-sans flex w-full items-center justify-between rounded-full border px-4 py-2.5 text-left text-sm transition-colors"
-                style={{
-                  borderColor: active ? "var(--vibe-brand)" : "var(--vibe-border)",
-                  background: active ? "var(--vibe-brand-faded)" : "var(--vibe-surface)",
-                  color: active ? "var(--vibe-brand-deep)" : "var(--vibe-foreground)",
-                }}
-              >
-                <span className="font-medium">{label}</span>
-                <span className="font-semibold" style={{ color: "var(--vibe-brand)" }}>
-                  {loading ? "…" : plan.priceDisplay}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-5 flex items-end justify-center gap-3">
-          <div className="vr-price">
-            {loading ? "…" : selected?.priceDisplay ?? "—"}
-          </div>
-        </div>
-        <p className="vr-sans mt-1 text-[11px]" style={{ color: "var(--vibe-text-light)" }}>
-          / 完整报告
-        </p>
-
-        <button
-          type="button"
-          className="vr-btn-primary mt-4"
-          data-testid="bazi-paywall-unlock"
-          disabled={!selected || payLoading}
-          onClick={() => {
-            if (!selected) return;
-            onSelectPlan(selected.type);
-            onPay(selected.type);
-          }}
-        >
-          {payLoading ? t("paywall.unlocking", "正在解锁…") : "立即解锁 →"}
-        </button>
-
-        <div className="vr-sans mt-4 flex flex-wrap items-center justify-center gap-3 text-[11px]" style={{ color: "var(--vibe-muted-foreground)" }}>
-          <span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" />安全支付</span>
-          <span className="flex items-center gap-1"><Archive className="h-3 w-3" />永久保存</span>
-          <span className="flex items-center gap-1"><Users className="h-3 w-3" />3万+用户</span>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 /** 付费解锁后后台生成 LLM 全文，写入同一 reading 固定页（详情 iframe 与外链共用） */
 function PaidReportWriter({
   result,
@@ -364,13 +241,11 @@ export function VibeBaziReport({
   onStartDouble?: () => void;
 }) {
   const { t, term, locale } = useT();
-  const payment = usePaymentFlow();
   const materializeReport = trpc.bazi.materializeReport.useMutation();
   // 默认进「详细报告」（magazine 静态页）；免费预览仅为交互速览，不再当作另一套报告
   const [tab, setTab] = useState<"preview" | "detailed">(() =>
     getStaticReportHref() ? "detailed" : "preview",
   );
-  const [showPlans, setShowPlans] = useState(false);
   const [staticReportUrl, setStaticReportUrl] = useState<string | null>(() => getStaticReportHref());
   const [openingLongform, setOpeningLongform] = useState(true);
   const [paidGenStatus, setPaidGenStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -495,22 +370,8 @@ export function VibeBaziReport({
     Icon: TEASER_ICONS[i % TEASER_ICONS.length],
   }));
 
-  useEffect(() => {
-    if (payment.unlocked) setTab("detailed");
-  }, [payment.unlocked]);
-
-  const handleReportReady = (reportContent: string, _sections: Array<{ title: string; content: string }>) => {
-    if (!payment.purchasedPlan) return;
-    if (!payment.shopOrderNo && !payment.wooOrderId) return;
-    payment.pushReportToWordPress({
-      planType: payment.purchasedPlan,
-      wooOrderId: payment.wooOrderId || undefined,
-      shopOrderNo: payment.shopOrderNo || undefined,
-      readingId: ensureReadingId(),
-      reportContent,
-      name: result.name,
-      inputSummary: result as unknown as Record<string, unknown>,
-    });
+  const handleReportReady = (_reportContent: string, _sections: Array<{ title: string; content: string }>) => {
+    /* 全文已写入固定报告页 */
   };
 
   const birthMeta = [
@@ -865,36 +726,23 @@ export function VibeBaziReport({
             ))}
           </section>
 
-          {!payment.unlocked ? (
-            <VibePaywall
-              selectedPlan={payment.selectedPlan}
-              onSelectPlan={payment.setSelectedPlan}
-              onPay={(plan) => payment.handlePaySelected(plan)}
-              payLoading={payment.payLoading}
-            />
-          ) : (
-            <button type="button" className="vr-btn-primary w-full" onClick={() => setTab("detailed")}>
-              查看详细报告
-            </button>
-          )}
+          <button type="button" className="vr-btn-primary w-full" onClick={() => setTab("detailed")}>
+            查看详细报告
+          </button>
         </section>
       ) : (
         <section className="space-y-4" data-dom-id="section-detailed" ref={captureRef}>
           <p className="vr-serif text-sm" style={{ color: "var(--vibe-muted-foreground)" }}>
-            {payment.unlocked
-              ? "以下内容与「打开固定报告页」为同一份个人报告；付费全文写入后会自动刷新。"
-              : "以下为排盘后的结构速览（与固定报告页相同）。付费解锁后同一页将更新为完整解读。"}
+            以下内容与「打开固定报告页」为同一份个人报告。
           </p>
 
-          {payment.unlocked ? (
-            <PaidReportWriter
-              result={result}
-              onReportReady={handleReportReady}
-              onStatus={(s) => setPaidGenStatus(s)}
-            />
-          ) : null}
+          <PaidReportWriter
+            result={result}
+            onReportReady={handleReportReady}
+            onStatus={(s) => setPaidGenStatus(s)}
+          />
 
-          {payment.unlocked && paidGenStatus === "loading" ? (
+          {paidGenStatus === "loading" ? (
             <div className="vr-card flex flex-col items-center gap-3 py-8">
               <div
                 className="h-10 w-10 animate-spin rounded-full border-2 border-t-transparent"
@@ -924,16 +772,8 @@ export function VibeBaziReport({
             </div>
           )}
 
-          {!payment.unlocked ? (
-            <VibePaywall
-              selectedPlan={payment.selectedPlan}
-              onSelectPlan={payment.setSelectedPlan}
-              onPay={(plan) => payment.handlePaySelected(plan)}
-              payLoading={payment.payLoading}
-            />
-          ) : (
-            <>
-              {payment.purchasedPlan === "basic" && braceletRec?.deficiencyWx ? (
+          <>
+              {braceletRec?.deficiencyWx ? (
                 <BaziConfiguredProductRecommend
                   chart={{
                     birthStr: result.birthStr,
@@ -952,7 +792,6 @@ export function VibeBaziReport({
                 {t("result.back", "返回")}
               </button>
             </>
-          )}
         </section>
       )}
 
@@ -968,19 +807,6 @@ export function VibeBaziReport({
         </p>
       </footer>
 
-      {showPlans ? (
-        <PlanSelectionModal
-          open={showPlans}
-          onClose={() => setShowPlans(false)}
-          mode="single"
-          onSelectPlan={(plan, orderId) => {
-            payment.setUnlocked(true);
-            payment.setPurchasedPlan(plan);
-            if (orderId) payment.setWooOrderId(orderId);
-            setShowPlans(false);
-          }}
-        />
-      ) : null}
     </div>
   );
 }

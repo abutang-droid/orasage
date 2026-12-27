@@ -21,7 +21,7 @@ function ruleBasedPreview(chart: ZiweiChart, minorMode: boolean): string {
 
 这是一份面向青少年的基础命格简读。从命盘可见性格底色与学习习惯方面的特点，健康上宜保持规律作息与适度运动。学业可发挥命宫主星优势，循序渐进。未来方向宜从兴趣与特长出发探索，家长可陪伴引导。
 
-登录后可向 Orasage 提问（每份排盘赠送 5 次免费对话），内容将限定在健康、学业与未来方向。`;
+登录后可向 Orasage 提问，内容将限定在健康、学业与未来方向。`;
   }
 
   const dx = chart.daXians[chart.currentDaXianIndex];
@@ -31,7 +31,7 @@ function ruleBasedPreview(chart: ZiweiChart, minorMode: boolean): string {
 
 命盘以命宫为核心，三方四正联动财帛、官禄、迁移诸宫，勾勒性格底色与人生节奏。当前大限${dx ? `在${chart.palaces.find((p) => p.branch === dx.palaceBranch)?.name ?? '—'}，${dx.startAge}–${dx.endAge}岁` : '待起'}，宜先认清自身能量模式，再顺势而为。
 
-登录后可向 Orasage 提问，获取针对你命盘的具体解读（每份排盘赠送 5 次免费对话）。`;
+登录后可向 Orasage 提问，获取针对你命盘的具体解读。`;
 }
 
 async function llmPreview(chart: ZiweiChart, minorMode: boolean, locale: AiLocale): Promise<string | null> {

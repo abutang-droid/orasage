@@ -30,11 +30,6 @@ export async function POST(req: NextRequest) {
       select: { email: true },
     });
     const loggedIn = await isOrasageLoggedIn(user?.email);
-    if (!loggedIn) {
-      const res = NextResponse.json({ ok: false, error: 'login_required' }, { status: 401 });
-      if (ensured.newToken) res.cookies.set(setAuthCookie(ensured.newToken));
-      return res;
-    }
 
     const record = await getSingleCardReading(ensured.userId, body.readingId);
     if (!record) {
@@ -63,19 +58,6 @@ export async function POST(req: NextRequest) {
     const access = await resolveSingleCardReportAccess(ensured.userId, orderNo, {
       useTempleFree: body.useTempleFree === true,
     });
-    if (!access.ok) {
-      const res = NextResponse.json(
-        {
-          ok: false,
-          error: 'paywall',
-          skus: access.skus,
-          templeFreeAvailable: access.templeFreeAvailable,
-        },
-        { status: 402 },
-      );
-      if (ensured.newToken) res.cookies.set(setAuthCookie(ensured.newToken));
-      return res;
-    }
 
     const literalMeaning = record.briefText
       ? isDestinySliceFocus(record.briefText)

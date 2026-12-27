@@ -26,11 +26,6 @@ export async function POST(req: NextRequest) {
       select: { email: true },
     });
     const loggedIn = await isOrasageLoggedIn(user?.email);
-    if (!loggedIn) {
-      const res = NextResponse.json({ ok: false, error: 'login_required' }, { status: 401 });
-      if (ensured.newToken) res.cookies.set(setAuthCookie(ensured.newToken));
-      return res;
-    }
 
     const record = await getThreeCardReading(ensured.userId, body.readingId);
     if (!record) {
@@ -57,14 +52,6 @@ export async function POST(req: NextRequest) {
 
     const orderNo = body.orderNo?.trim() || record.orderNo || null;
     const access = await resolveThreeCardReportAccess(ensured.userId, orderNo);
-    if (!access.ok) {
-      const res = NextResponse.json(
-        { ok: false, error: 'paywall', skus: access.skus },
-        { status: 402 },
-      );
-      if (ensured.newToken) res.cookies.set(setAuthCookie(ensured.newToken));
-      return res;
-    }
 
     const fullReport = await generateThreeCardFullReport({
       question: record.question,

@@ -1,6 +1,6 @@
 /**
  * 每条占卜记录（readingId）对应一份固定报告 HTML —— 全站唯一静态报告文件名约定。
- * 免费排盘写入 free 层；付费解锁后在同一文件上覆盖为 paid 全文。
+ * 排盘后直接写入 paid 全文；旧 free 简版打开时去掉付费墙并裁成简版。
  * 详情页 / iframe / 用户中心 / 分享链接 全部指向这一份（reading_*.html）。
  * 不再生成 report_* 或 chart_*。
  */
@@ -16,10 +16,10 @@ import { appendChannelQuery, normalizeChannelCode } from "../../shared/sales-cha
 
 const BAZI_PUBLIC_URL = (process.env.BAZI_PUBLIC_URL ?? "https://bazi.orasage.com").replace(/\/$/, "");
 const SHOP_PUBLIC_URL = (process.env.SHOP_PUBLIC_URL ?? "https://shop.orasage.com").replace(/\/$/, "");
-/** 静态简版 CTA：只解锁详细解读（数字报告），不绑水晶发货。 */
+/** 旧简版 CTA 曾指向详细解读 SKU；新报告不再写入该结账链接。 */
 const BAZI_UNLOCK_SKU = "report-bazi-basic";
 
-/** 简版报告「付费解锁」→ shop 结账，支付成功回 classic 生成详版，禁止链回罗盘首页。 */
+/** 旧简版「付费解锁」结账 URL；仅用于识别/改写历史 HTML，新报告不再生成。 */
 export function buildUnlockCheckoutUrl(
   readingId: string,
   locale = "zh-CN",
@@ -232,21 +232,22 @@ export function briefifyStaleFreeReportHtml(html: string): string {
   return out;
 }
 
-/** 旧免费页：详版正文裁成简版；CTA 曾指向罗盘首页时改写到 shop checkout。 */
+function stripPaywallUi(html: string): string {
+  return html
+    .replace(/<section class="xm-cta"[\s\S]*?<\/section>/g, "")
+    .replace(/<section class="paywall-section"[\s\S]*?<\/section>/g, "")
+    .replace(/<article class="bv-cta"[\s\S]*?<\/article>/g, "")
+    .replace(/<a class="paywall-cta"[^>]*>[\s\S]*?<\/a>/g, "");
+}
+
+/** 旧免费页：详版正文裁成简版，并去掉付费墙；打开时不再导向结账。 */
 export function maybeRewriteServedReportHtml(fileName: string, html: string, locale = "zh-CN"): string {
+  void fileName;
+  void locale;
   const head = html.slice(0, 1600);
   if (/data-report-tier=["']paid["']/.test(head)) return html;
-  let out = briefifyStaleFreeReportHtml(html);
-  const paywallHref = (out.match(/<a class="paywall-cta" href="([^"]*)"/) || [])[1] || "";
-  const paywallNeedsShop = Boolean(paywallHref) && !/^https:\/\/shop\.orasage\.com\/checkout/.test(paywallHref);
-  const paywallNeedsLocale = Boolean(paywallHref)
-    && /^https:\/\/shop\.orasage\.com\/checkout/.test(paywallHref)
-    && !/(?:[?&]|&amp;)(?:locale|lang)=/.test(paywallHref);
-  if (paywallNeedsShop || paywallNeedsLocale) {
-    const stem = fileName.replace(/^reading_/, "").replace(/\.html$/i, "");
-    if (stem) out = rewriteStalePaywallHref(out, stem, locale);
-  }
-  return relayoutFreeBriefHtml(out);
+  const out = relayoutFreeBriefHtml(briefifyStaleFreeReportHtml(html));
+  return stripPaywallUi(out);
 }
 
 export function writeReadingReportHtml(opts: WriteReadingReportOpts) {
@@ -261,18 +262,6 @@ export function writeReadingReportHtml(opts: WriteReadingReportOpts) {
     const staleDetailedFree =
       existingHtml.includes("你的命局解读") || existingHtml.includes('class="weekly-timeline"');
     if (!staleDetailedFree) {
-      // Topbar「详细」tab may still point at shop while an old paywall CTA points home.
-      const stalePaywallCta = /<a class="paywall-cta" href="(?!https:\/\/shop\.orasage\.com\/checkout)[^"]*"/.test(
-        existingHtml,
-      );
-      if (stalePaywallCta) {
-        fs.writeFileSync(
-          paths.absolutePath,
-          rewriteStalePaywallHref(existingHtml, opts.readingId, opts.locale || "zh-CN"),
-          "utf-8",
-        );
-        return { ...paths, reused: false as const, skipped: false as const, tier: "free" as const };
-      }
       return {
         ...paths,
         reused: true as const,
@@ -288,8 +277,7 @@ export function writeReadingReportHtml(opts: WriteReadingReportOpts) {
     subjectName: opts.subjectName,
     generatedAt: new Date(),
     shareUrl: paths.reportUrl,
-    showUpgrade: opts.tier === "free",
-    upgradeUrl: opts.tier === "free" ? buildUnlockCheckoutUrl(opts.readingId, opts.locale || "zh-CN") : undefined,
+    showUpgrade: false,
     locale: opts.locale || "zh-CN",
     readingId: opts.readingId,
     chart: opts.chart ?? null,

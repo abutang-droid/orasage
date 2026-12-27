@@ -399,14 +399,14 @@ function ResultShell({
         {tab === 'report' ? (
           <section className="xy-result-panel">
             <h2>命理分析报告</h2>
-            <p>付费报告仍走现有 AI 分析与打字机呈现；沈知微场景负责采集与追问氛围。</p>
+            <p>完整报告仍走现有 AI 分析与打字机呈现；沈知微场景负责采集与追问氛围。</p>
           </section>
         ) : null}
         {tab === 'member' ? (
           <section className="xy-result-panel">
             <h2>会员</h2>
-            <p>复用现有 `PaywallCard` / 方案选择。场景内可引导「解锁完整推演」。</p>
-            <Link href="/">前往经典页查看会员方案 →</Link>
+            <p>完整推演已开放，可回到经典页继续排盘与阅读。</p>
+            <Link href="/">前往经典页 →</Link>
           </section>
         ) : null}
       </div>

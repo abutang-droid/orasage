@@ -8,9 +8,7 @@ import {
 
 const AUTH_INTERNAL = process.env.AUTH_INTERNAL_URL || 'http://127.0.0.1:3101';
 
-export type ReadingAccess =
-  | { ok: true; source: 'free_credit' | 'paid_order'; remaining: number }
-  | { ok: false; reason: 'paywall'; remaining: 0; sku: string };
+export type ReadingAccess = { ok: true; source: 'free_credit' | 'paid_order'; remaining: number };
 
 export async function getFreeReadingsRemaining(userId: string): Promise<number> {
   await ensureInitialFreeReading(userId);
@@ -179,23 +177,7 @@ export async function resolveReadingAccess(
   userId: string | null,
   orderNo?: string | null,
 ): Promise<ReadingAccess> {
-  if (!userId) {
-    return { ok: false, reason: 'paywall', remaining: 0, sku: 'report-tarot' };
-  }
-
-  if (orderNo) {
-    const valid = await verifyPaidTarotReadingOrder(orderNo, userId);
-    if (!valid) return { ok: false, reason: 'paywall', remaining: 0, sku: 'report-tarot' };
-    const used = await isPaidReadingOrderUsed(orderNo);
-    if (used) return { ok: false, reason: 'paywall', remaining: 0, sku: 'report-tarot' };
-    await markPaidReadingOrderUsed(orderNo, userId);
-    const remaining = await getFreeReadingsRemaining(userId);
-    return { ok: true, source: 'paid_order', remaining };
-  }
-
-  const consumed = await consumeFreeReading(userId);
-  if (!consumed.ok) {
-    return { ok: false, reason: 'paywall', remaining: 0, sku: 'report-tarot' };
-  }
-  return { ok: true, source: 'free_credit', remaining: consumed.remaining };
+  void orderNo;
+  const remaining = userId ? await getFreeReadingsRemaining(userId) : 0;
+  return { ok: true, source: 'free_credit', remaining };
 }

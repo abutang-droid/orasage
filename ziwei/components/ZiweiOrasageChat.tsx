@@ -11,7 +11,6 @@ import {
   type ZiweiChatQuota,
 } from '@/lib/ziwei-chat-client';
 import { formatZiweiQuotaLabel } from '@/lib/quota-label';
-import { ZiweiChatPaywall } from '@/components/ZiweiChatPaywall';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -61,7 +60,6 @@ export function ZiweiOrasageChat({
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
   const [quota, setQuota] = useState<ZiweiChatQuota | null>(null);
-  const [showPaywall, setShowPaywall] = useState(false);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [loadingFollowUps, setLoadingFollowUps] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -77,7 +75,6 @@ export function ZiweiOrasageChat({
     const q = await fetchZiweiChatQuota(readingId);
     setQuota(q);
     onQuotaChange?.(q);
-    setShowPaywall(Boolean(q && q.requiresPayment));
   }, [loggedIn, readingId, onQuotaChange]);
 
   const loadFollowUps = useCallback(async (history: Message[]) => {
@@ -129,11 +126,6 @@ export function ZiweiOrasageChat({
       return;
     }
 
-    if (quota?.requiresPayment) {
-      setShowPaywall(true);
-      return;
-    }
-
     setApiError('');
     setFollowUps([]);
     const userMsg: Message = { role: 'user', content: text };
@@ -161,17 +153,6 @@ export function ZiweiOrasageChat({
         return;
       }
 
-      if (res.status === 402) {
-        const errData = await res.json().catch(() => ({}));
-        if (errData.quota) {
-          setQuota(errData.quota);
-          onQuotaChange?.(errData.quota);
-        }
-        setShowPaywall(true);
-        setMessages(messages);
-        return;
-      }
-
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || '请求失败，请稍后再试');
@@ -183,7 +164,6 @@ export function ZiweiOrasageChat({
           const nextQuota = JSON.parse(quotaHeader) as ZiweiChatQuota;
           setQuota(nextQuota);
           onQuotaChange?.(nextQuota);
-          setShowPaywall(nextQuota.requiresPayment);
         } catch { /* ignore */ }
       } else {
         void refreshQuota();
@@ -237,12 +217,14 @@ export function ZiweiOrasageChat({
           <h2 className="ziwei-section-title">OraSage 对话</h2>
           <p className="ziwei-orasage-chat-sub">{t('chat.subtitle')}</p>
         </div>
-        <span className="ziwei-quota-badge">{formatZiweiQuotaLabel(quota, loggedIn)}</span>
+        {loggedIn ? null : (
+          <span className="ziwei-quota-badge">{formatZiweiQuotaLabel(quota, loggedIn)}</span>
+        )}
       </header>
 
       {!loggedIn ? (
         <div className="ziwei-login-gate">
-          <p>登录即可获赠 <strong>5 次</strong> 免费 OraSage 对话，基于你的命盘答疑解惑。</p>
+          <p>登录后可基于你的命盘与 OraSage 对话答疑。</p>
           <a href={loginUrl('/chart')} className="ziwei-login-btn">
             注册 / 登录开始对话
           </a>
@@ -265,58 +247,48 @@ export function ZiweiOrasageChat({
             {apiError ? <p className="ziwei-brief-error">{apiError}</p> : null}
           </div>
 
-          {showPaywall ? (
-            <ZiweiChatPaywall
-              readingId={readingId}
-              quota={quota}
-              onPurchased={() => void refreshQuota()}
-            />
-          ) : (
-            <>
-              {quickQuestions.length > 0 && !loading ? (
-                <div className="ziwei-preset-grid">
-                  {loadingFollowUps ? (
-                    <p className="ziwei-brief-muted ziwei-preset-loading">正在生成追问建议…</p>
-                  ) : null}
-                  {quickQuestions.map((q, i) => (
-                    <Button
-                      key={`${q}-${i}`}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="ziwei-preset-btn h-auto justify-start whitespace-normal font-normal"
-                      disabled={loading || loadingFollowUps}
-                      onClick={() => void sendMessage(q)}
-                    >
-                      {q}
-                    </Button>
-                  ))}
-                </div>
+          {quickQuestions.length > 0 && !loading ? (
+            <div className="ziwei-preset-grid">
+              {loadingFollowUps ? (
+                <p className="ziwei-brief-muted ziwei-preset-loading">正在生成追问建议…</p>
               ) : null}
-              <form
-                className="ziwei-chat-input-row"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void sendMessage(input);
-                }}
-              >
-                <Input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={minorMode ? t('chat.placeholder.minor') : t('insight.placeholder')}
-                  disabled={loading}
-                  className="ziwei-chat-input h-auto min-h-0 flex-1 shadow-none"
-                />
+              {quickQuestions.map((q, i) => (
                 <Button
-                  type="submit"
-                  disabled={loading || !input.trim()}
-                  className="ziwei-chat-send"
+                  key={`${q}-${i}`}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="ziwei-preset-btn h-auto justify-start whitespace-normal font-normal"
+                  disabled={loading || loadingFollowUps}
+                  onClick={() => void sendMessage(q)}
                 >
-                  {loading ? '…' : '发送'}
+                  {q}
                 </Button>
-              </form>
-            </>
-          )}
+              ))}
+            </div>
+          ) : null}
+          <form
+            className="ziwei-chat-input-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendMessage(input);
+            }}
+          >
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={minorMode ? t('chat.placeholder.minor') : t('insight.placeholder')}
+              disabled={loading}
+              className="ziwei-chat-input h-auto min-h-0 flex-1 shadow-none"
+            />
+            <Button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="ziwei-chat-send"
+            >
+              {loading ? '…' : '发送'}
+            </Button>
+          </form>
         </>
       )}
     </section>

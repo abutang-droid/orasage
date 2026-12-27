@@ -13,10 +13,8 @@ import {
   WU_XING_COLOR, DI_ZHI_CANG_GAN,
   calcDailyFortune, recommendBracelet,
 } from "@/lib/bazi";
-import { PlanSelectionModal } from "@/components/PlanSelectionModal";
-import { PaywallCard } from "@/components/PaywallCard";
 import { useT } from "@/lib/i18n";
-import { saveLastReadingId, usePaymentFlow } from "@/_core/hooks/usePaymentFlow";
+import { saveLastReadingId } from "@/_core/hooks/usePaymentFlow";
 import type { PlanType } from "@shared/types";
 import { extractSectionKeywords } from "@shared/section-keywords";
 import { sanitizeReportBrandText } from "@shared/report-brand";
@@ -486,114 +484,6 @@ function SingleResultBodyPreview({ result }: { result: SingleBaziResult }) {
         </div>
       </InfoCard>
       <WuXingDistributionSection wuXing={result.wuXing} />
-    </div>
-  );
-}
-// ── 计费墙组件 ────────────────────────────────────────────────────────────────
-function PaywallOverlay({ onUnlock, onStartDouble, result }: { onUnlock: () => void; onStartDouble?: () => void; result: SingleBaziResult }) {
-  const { t, locale } = useT();
-  const preview = composeFreeReport(result, locale);
-  return (
-    <div className="relative overflow-hidden rounded-sm" style={{ marginTop: -8 }}>
-      {/* 模糊遮挡层 */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 10,
-          background: `linear-gradient(to bottom, transparent 0%, rgba(250,250,248,0.75) 22%, rgba(250,250,248,0.98) 52%, ${BG_PAGE} 100%)`,
-          backdropFilter: "blur(2px)",
-          WebkitBackdropFilter: "blur(2px)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          paddingBottom: 28,
-          paddingLeft: 20,
-          paddingRight: 20,
-        }}
-      >
-        {/* 锁图标 */}
-        <div className="mb-3" style={{ opacity: 0.9 }}>
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-        {/* 标题 */}
-        <p className="text-base font-bold mb-1 text-center" style={{ color: GOLD, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-          {t('paywall.title_overlay', '完整命盘待解锁')}
-        </p>
-        <p className="text-xs text-center mb-5" style={{ color: "#6F6880", lineHeight: 1.7 }}>
-          {t('paywall.subtitle_overlay', '每十年一换的阶段与白话解读属于深度内容')}
-          <br />{t('paywall.unlock_hint', '解锁后可查看完整命盘分析')}
-        </p>
-        {/* 解锁按钮 */}
-        <button
-          type="button"
-          onClick={onUnlock}
-          className="w-full py-3 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95"
-          style={{
-            background: `linear-gradient(135deg, ${GOLD} 0%, ${GOLD_LIGHT} 50%, ${GOLD} 100%)`,
-            color: "#ffffff",
-            fontFamily: SERIF_F,
-            letterSpacing: "0.18em",
-            boxShadow: "0 0 18px #6F6880",
-          }}
-        >
-          {t('paywall.unlock_trial', '解锁完整命盘 · 免费体验')}
-        </button>
-        {/* 与TA合盘按钮 */}
-        {onStartDouble && (
-          <button
-            type="button"
-            onClick={onStartDouble}
-            className="w-full mt-2.5 py-2.5 rounded-sm text-sm font-bold tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2"
-            style={{
-              background: "transparent",
-              color: GOLD,
-              border: `1px solid rgba(196,160,78,0.35)`,
-              fontFamily: SERIF_F,
-              letterSpacing: "0.12em",
-            }}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            {t('result.double')}
-          </button>
-        )}
-      </div>
-      {/* 被遮挡的预览内容（模糊层下方） */}
-      <div style={{ filter: "blur(3px)", pointerEvents: "none", userSelect: "none" }}>
-        <div className="flex flex-col gap-4">
-          {/* 大运预览 */}
-          <div className="rounded-xl px-4 py-4" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>{t('result.da_yun', '大运排列')}</h3>
-            <div className="grid grid-cols-4 gap-2">
-              {["甲子","丙寅","戊辰","庚午"].map((s, i) => (
-                <div key={i} className="flex flex-col items-center gap-1 rounded-lg py-2.5"
-                  style={{ background: "rgba(196,160,78,0.08)", border: `1px solid rgba(196,160,78,0.2)` }}>
-                  <span className="text-[10px]" style={{ color: "#6F6880" }}>{t('result.da_yun_label', '{n}运').replace('{n}', String(i+1))}</span>
-                  <span className="text-base font-bold" style={{ color: GOLD }}>{s[0]}</span>
-                  <span className="text-base font-bold" style={{ color: GOLD }}>{s[1]}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          {/* 命理小结预览 */}
-          <div className="rounded-xl px-4 py-4" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
-            <h3 className="text-sm mb-3" style={{ color: BODY_CLR }}>{t('result.summary', '白话解读')}</h3>
-            <div className="space-y-2">
-              <p className="text-xs" style={{ color: "#78718B", lineHeight: 1.8 }}>{preview.sections[0]?.body ?? ""}</p>
-              <p className="text-xs" style={{ color: "#6F6880", lineHeight: 1.8 }}>{(preview.sections[2]?.body ?? "").slice(0, 48)}……</p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -1548,10 +1438,8 @@ export function SingleBaziResultView({ result, onBack, onStartDouble }: SinglePr
 // ── 双人合盘结果页 ────────────────────────────────────────────────────────────
 export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
   const { t, term, locale } = useT();
-  const payment = usePaymentFlow("couple");
   const materializeReport = trpc.bazi.materializeReport.useMutation();
   const [openingLongform, setOpeningLongform] = useState(true);
-  const [showPlans, setShowPlans] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
   const scoreColor = result.score >= 85 ? '#4ade80' : result.score >= 70 ? GOLD : '#f87171';
 
@@ -1619,22 +1507,8 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
     );
   }
 
-  const planNameMap: Record<string, string> = {
-    basic: t('plan.couple.basic.name'),
-    advanced: t('plan.couple.advanced.name'),
-    premium: t('plan.couple.premium.name'),
-  };
-
-  const handleReportReady = (reportContent: string, sections: Array<{ title: string; content: string }>) => {
-    if (!payment.purchasedPlan) return;
-    if (!payment.shopOrderNo && !payment.wooOrderId) return;
-    payment.pushReportToWordPress({
-      planType: payment.purchasedPlan,
-      wooOrderId: payment.wooOrderId || undefined,
-      shopOrderNo: payment.shopOrderNo || undefined,
-      reportContent,
-      name: `${result.person1.name} & ${result.person2.name}`,
-    });
+  const handleReportReady = (_reportContent: string, _sections: Array<{ title: string; content: string }>) => {
+    /* 合盘全文已写入固定报告页 */
   };
 
   return (
@@ -1724,92 +1598,28 @@ export function DoubleBaziResultView({ result, onBack }: DoubleProps) {
         </div>
       </InfoCard>
 
-      {/* 免费转化钩子：在评分后、计费墙前插入 */}
-      {!payment.unlocked && (
-        <div className="rounded-xl px-5 py-5" style={{
-          background: CARD_GRADIENT_SOFT,
-          border: `1px solid ${GOLD_FAINT}`,
-        }}>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-lg">💞</span>
-            <p className="text-sm font-bold" style={{ color: HEADING_CLR, fontFamily: SERIF_F }}>
-              {t('paywall.couple.hook_title', '你们合盘的隐藏密码')}
-            </p>
-          </div>
-          <p className="text-xs leading-relaxed" style={{ color: BODY_CLR, lineHeight: 1.75 }}>
-            {t('paywall.couple.hook')}
-          </p>
-          <div className="mt-3 flex items-center gap-2">
-            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(196,160,78,0.2))" }} />
-            <span className="text-[10px]" style={{ color: MUTED_CLR, fontFamily: SANS, letterSpacing: "0.08em" }}>
-              {t('paywall.couple.hook_label')}
-            </span>
-            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(196,160,78,0.2), transparent)" }} />
-          </div>
+      {/* 两人命盘 + AI 合盘解读 */}
+      <div ref={captureRef}>
+        <div className="rounded-xl px-4 py-3" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
+          <SingleResultBody result={result.person1} compact />
         </div>
-      )}
-      {/* 两人命盘 — 付费解锁后展示单人命盘 + AI解读 */}
-      {payment.unlocked ? (
-        <>
-          <div ref={captureRef}>
-            <div className="rounded-xl px-4 py-3" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
-              <SingleResultBody result={result.person1} compact />
-            </div>
-            <div className="rounded-xl px-4 py-3 mt-4" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
-              <SingleResultBody result={result.person2} compact />
-            </div>
-          </div>
+        <div className="rounded-xl px-4 py-3 mt-4" style={{ background: CARD_SURFACE, border: `1px solid ${CARD_BORDER}` }}>
+          <SingleResultBody result={result.person2} compact />
+        </div>
+      </div>
 
-          {/* AI 合盘解读报告（最后面） */}
-          <AIAnalysisPanel
-            resultData={result as unknown as Record<string, unknown>}
-            type="couple"
-            autoTrigger
-            onReportReady={handleReportReady}
-          />
+      <AIAnalysisPanel
+        resultData={result as unknown as Record<string, unknown>}
+        type="couple"
+        autoTrigger
+        onReportReady={handleReportReady}
+      />
 
-          {/* 付费后操作区 */}
-          {/* 升级按钮 */}
-          {payment.purchasedPlan && payment.purchasedPlan !== "premium" && (
-            <button type="button" onClick={() => setShowPlans(true)}
-              className="w-full py-2.5 rounded-xl text-sm font-bold tracking-widest transition-all active:scale-95"
-              style={{
-                background: "transparent", color: GOLD, fontFamily: SERIF_F,
-                border: `1px solid ${GOLD}`, letterSpacing: "0.12em",
-              }}>
-              {t('plan.upgrade')}
-            </button>
-          )}
-          <button type="button" onClick={onBack}
-            className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
-            style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
-            {t('result.back')}
-          </button>
-        </>
-      ) : (
-        /* 合盘计费墙 */
-        <PaywallCard
-          selectedPlan={payment.selectedPlan}
-          onSelectPlan={payment.setSelectedPlan}
-          onPay={payment.handlePaySelected}
-          payLoading={payment.payLoading}
-          mode="couple"
-        />
-      )}
-      {/* 付费方案选择弹窗：保留供升级按钮复用 */}
-      {showPlans && (
-        <PlanSelectionModal
-          open={showPlans}
-          onClose={() => setShowPlans(false)}
-          mode="couple"
-          onSelectPlan={(plan, orderId) => {
-            payment.setUnlocked(true);
-            payment.setPurchasedPlan(plan);
-            if (orderId) payment.setWooOrderId(orderId);
-            setShowPlans(false);
-          }}
-        />
-      )}
+      <button type="button" onClick={onBack}
+        className="w-full py-2.5 rounded-2xl text-sm tracking-widest transition-all active:scale-95"
+        style={{ background: "transparent", color: GOLD_DIM, border: `1px solid ${BORDER_CLR}`, fontFamily: SERIF_F, letterSpacing: "0.12em" }}>
+        {t('result.back')}
+      </button>
       <div className="h-4" />
     </div>
   );

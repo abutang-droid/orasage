@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@orasage/ui/button';
-import { GuestLoginWall } from '@/components/auth/GuestLoginWall';
 import { MantoThinking } from '@/components/MantoThinking';
 import { TarotFlipCard } from '@/components/TarotFlipCard';
 import { getDailyAttitudeGuide, getDailyTone } from '@/lib/daily-fortune/attitude-guide';
@@ -83,7 +82,8 @@ export function DailyFortuneFlow() {
   const hydrateReport = (rec: DailyFortuneRecordDto, loggedIn: boolean) => {
     setRecord(rec);
     setBrief(rec.briefText ?? '');
-    setFullReport(loggedIn ? rec.fullReport : null);
+    setFullReport(rec.fullReport);
+    void loggedIn;
     if (rec.cardId != null) {
       const meta = getCardById(rec.cardId);
       setCard({
@@ -338,31 +338,7 @@ export function DailyFortuneFlow() {
                   <p>{fullReport.summary}</p>
                 </div>
               </div>
-            ) : (
-              <GuestLoginWall
-                title={copy.loginDimsTitle}
-                message={copy.loginDimsMessage}
-                hint={copy.loginDimsHint}
-                ctaLabel={copy.loginDimsCta}
-                returnPath={
-                  record
-                    ? `/daily-fortune?recordId=${encodeURIComponent(record.id)}`
-                    : '/daily-fortune'
-                }
-              >
-                {record?.fullReport ? (
-                  <div className="daily-fortune-dim-grid daily-fortune-dim-grid--blurred">
-                    {(['work', 'love', 'career', 'wealth'] as const).map((key) => (
-                      <div key={key} className="daily-fortune-dim">
-                        <div className="daily-fortune-dim-head">
-                          <span>{copy.dimLabel(key)}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </GuestLoginWall>
-            )}
+            ) : null}
           </div>
 
           {recommend && (

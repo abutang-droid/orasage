@@ -10,22 +10,10 @@ import { useHomeCopy } from '@/lib/i18n/reading-copy';
 import { Disclaimer } from '@/lib/orasage-app-shell';
 import { useTarotLocale } from '@/lib/i18n/context';
 
-type UnlockPayload = {
-  unlocked: boolean;
-};
-
 export function TarotHomeV2() {
   const router = useRouter();
   const home = useHomeCopy();
   const { locale } = useTarotLocale();
-  const [unlocked, setUnlocked] = useState(false);
-
-  useEffect(() => {
-    void fetch('/api/single-card/quota', { credentials: 'include', cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: UnlockPayload | null) => setUnlocked(data?.unlocked ?? false))
-      .catch(() => setUnlocked(false));
-  }, []);
 
   return (
     <div className="tarot-home tarot-home-visual">
@@ -51,8 +39,8 @@ export function TarotHomeV2() {
           badges={[
             {
               key: 'unlock',
-              label: unlocked ? home.singleCardUnlockedBadge : home.singleCardUnlockBadge,
-              muted: !unlocked,
+              label: home.singleCardUnlockedBadge,
+              muted: false,
             },
           ]}
         />
