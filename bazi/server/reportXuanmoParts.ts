@@ -148,9 +148,9 @@ export function renderHero(opts: {
 
   const xiji = (fav || unfav) ? `
   <div class="hero-xiji">
-    ${fav ? `<div class="hx yong"><div class="hl">${zh ? "喜用神 · FAVORED" : "FAVORED"}</div><div class="hv">${escapeHtml(fav)}</div><div class="hsub">${escapeHtml(briefLead || (zh ? "补原局之不足" : "Supports the chart"))}</div></div>` : ""}
-    ${unfav ? `<div class="hx ji"><div class="hl">${zh ? "忌神 · AVERSED" : "AVERSED"}</div><div class="hv">${escapeHtml(unfav)}</div><div class="hsub">${zh ? "身旺不宜再生" : "Avoid overfeeding"}</div></div>` : ""}
-    ${chart.strength ? `<div class="hx"><div class="hl">${zh ? "日主 · DAY MASTER" : "DAY MASTER"}</div><div class="hv">${escapeHtml(riZhu)}${riWx ? `　${riWx}` : ""}</div><div class="hsub">${escapeHtml(chart.strength)}</div></div>` : ""}
+    ${fav ? `<div class="hx yong"><div class="hl">${zh ? "喜用神" : "Favored"}</div><div class="hv">${escapeHtml(fav)}</div><div class="hsub">${escapeHtml(briefLead || (zh ? "补原局之不足" : "Supports the chart"))}</div></div>` : ""}
+    ${unfav ? `<div class="hx ji"><div class="hl">${zh ? "忌神" : "Averse"}</div><div class="hv">${escapeHtml(unfav)}</div><div class="hsub">${zh ? "身旺不宜再生" : "Avoid overfeeding"}</div></div>` : ""}
+    ${chart.strength ? `<div class="hx"><div class="hl">${zh ? "日主" : "Day master"}</div><div class="hv">${escapeHtml(riZhu)}${riWx ? `　${riWx}` : ""}</div><div class="hsub">${escapeHtml(chart.strength)}</div></div>` : ""}
   </div>` : "";
 
   return `
@@ -188,21 +188,21 @@ export function renderPanSection(opts: {
   const cols = [
     { label: zh ? "年柱" : "Year", p: chart.year },
     { label: zh ? "月柱" : "Month", p: chart.month },
-    { label: zh ? "日柱 · 日主" : "Day", p: chart.day },
+    { label: zh ? "日柱" : "Day", p: chart.day },
     { label: zh ? "时柱" : "Hour", p: chart.hour },
   ].filter((c) => c.p?.gan && c.p?.zhi);
   if (!cols.length) return "";
 
   const head = `<div class="row head" style="display:contents"><div></div>${cols.map((c) => `<div>${c.label}</div>`).join("")}</div>`;
   const label = `<div class="row label" style="display:contents"><div></div>${cols.map((c) => `<div>${escapeHtml(c.p!.gan)}${escapeHtml(c.p!.zhi)}</div>`).join("")}</div>`;
-  const zhi = `<div class="row zhi" style="display:contents"><div>${zh ? "地支" : "Branch"}</div>${cols.map((c) => {
-    const w = ZHI_WX[c.p!.zhi];
-    return `<div><span class="zhi">${escapeHtml(c.p!.zhi)}</span><div class="wuxing">${wxDot(w)}</div></div>`;
-  }).join("")}</div>`;
   const gan = `<div class="row tian" style="display:contents"><div>${zh ? "天干" : "Stem"}</div>${cols.map((c, i) => {
     const w = GAN_WX[c.p!.gan];
     const isDay = i === 2;
     return `<div><span class="tian">${escapeHtml(c.p!.gan)}</span><div class="wuxing">${wxDot(w)}</div>${isDay ? `<div class="shen"><b style="color:var(--cinnabar)">${zh ? "日主" : "DM"}</b></div>` : ""}</div>`;
+  }).join("")}</div>`;
+  const zhi = `<div class="row zhi" style="display:contents"><div>${zh ? "地支" : "Branch"}</div>${cols.map((c) => {
+    const w = ZHI_WX[c.p!.zhi];
+    return `<div><span class="zhi">${escapeHtml(c.p!.zhi)}</span><div class="wuxing">${wxDot(w)}</div></div>`;
   }).join("")}</div>`;
 
   return `
@@ -214,7 +214,7 @@ export function renderPanSection(opts: {
   </div>
   ${lead ? `<p class="sec-lead">${escapeHtml(lead)}</p>` : ""}
   <div class="pan" role="table" aria-label="${zh ? "四柱八字排盘" : "Four pillars"}">
-    ${head}${label}${zhi}${gan}
+    ${head}${label}${gan}${zhi}
   </div>
 </section>`;
 }
@@ -253,16 +253,19 @@ export function renderWxTriptych(opts: {
       `<path class="lp-wedge" d="M0 0 L${p0.x.toFixed(1)} ${p0.y.toFixed(1)} A135 135 0 ${large} 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Z" fill="${WX_HEX[s.name]}" fill-opacity=".85"/>`
     );
     seps.push(`<line x1="0" y1="0" x2="${p0.x.toFixed(1)}" y2="${p0.y.toFixed(1)}"/>`);
-    const mid = polar(0, 0, 148, a0 + sweep / 2);
-    labels.push(
-      `<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="${WX_HEX[s.name]}" font-family="Noto Serif SC, Songti SC, serif" font-weight="500">${s.name}　${s.value % 1 ? s.value.toFixed(1) : s.value}</text>`
-    );
+    // 外侧标签容易互相压住；气数已在旁边条形图，饼图只保留足够宽的切片标签
+    if (sweep >= 42) {
+      const mid = polar(0, 0, 158, a0 + sweep / 2);
+      labels.push(
+        `<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="${WX_HEX[s.name]}" font-family="Noto Serif SC, Songti SC, serif" font-weight="500">${s.name}</text>`
+      );
+    }
     angle = a1;
   }
 
   const luopan = `
 <div class="luopan" aria-label="${zh ? "五行罗盘" : "Five-element compass"}">
-  <svg viewBox="-150 -150 300 300">
+  <svg viewBox="-170 -170 340 340">
     <circle cx="0" cy="0" r="142" fill="none" stroke="#CFC8BB" stroke-width="1" stroke-dasharray="2 4"/>
     <circle cx="0" cy="0" r="128" fill="none" stroke="#CFC8BB" stroke-width="1"/>
     <g class="lp-sectors">${wedges.join("")}</g>

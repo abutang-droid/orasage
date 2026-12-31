@@ -92,6 +92,7 @@ export type ReportPageOptions = {
 /** 将一段 Markdown 文本转为安全的 HTML 片段 */
 export function renderMarkdown(md: string): string {
   let html = sanitizeReportBrandText(md)
+    .replace(/\[(?:OraSage|海棠未眠)[：:][^\]]*\]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
@@ -430,10 +431,14 @@ function classifySection(title: string): SectionKind {
   return "default";
 }
 
+function stripReportAsides(text: string): string {
+  return text.replace(/\[(?:OraSage|海棠未眠)[：:][^\]]*\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
+}
+
 function splitParagraphs(content: string): string[] {
   return content
     .split(/\n{2,}/)
-    .map((p) => p.replace(/\n/g, " ").trim())
+    .map((p) => stripReportAsides(p.replace(/\n/g, " ")))
     .filter(Boolean);
 }
 
@@ -675,7 +680,7 @@ function renderSectionBlock(
     : "";
   const takeaway = keywords.length > 0
     ? `<div class="key-takeaway"><div class="key-takeaway-box">
-        <div class="key-takeaway-label">${opts?.isFirst ? "你的核心能量" : "Key Signals"}</div>
+        <div class="key-takeaway-label">${opts?.isFirst ? "你的核心能量" : "要点"}</div>
         <ul class="key-takeaway-list">${keywords.slice(0, 5).map((kw) => `<li><strong>${escapeHtml(kw)}</strong></li>`).join("")}</ul>
       </div></div>`
     : "";
