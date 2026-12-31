@@ -90,13 +90,35 @@ describe("readingReport", () => {
     const out = maybeRewriteServedReportHtml("reading_x.html", staleCss);
     expect(out).toContain('data-brief-layout="v9"');
     expect(out).toContain('data-brief-skin="xuanmo"');
-    expect(out).toContain("xuanmo-css:v9-xuanmo-demo");
+    expect(out).toContain("xuanmo-css:v10-detail-polish");
     expect(out).toContain("简版");
     expect(out).toContain("#9E2B25");
     expect(out).not.toContain('class="paywall-cta"');
     expect(out).not.toContain('data-dom-id="simple-cta"');
     // already current xuanmo → CSS refresh no-op
     expect(maybeRewriteServedReportHtml("reading_x.html", out)).toBe(out);
+  });
+
+  it("polishes served xuanmo paid pages: CSS, hero rule, stem order, asides", () => {
+    const paid = `<!doctype html><html lang="zh-CN" class="report-longform report-xuanmo" data-report-tier="paid" data-brief-skin="xuanmo">
+<head><style>/* xuanmo-css:v9-xuanmo-demo */ .frame{display:block}</style></head>
+<body>
+<div class="hero">Null T</div>
+<div class="pan">
+<div class="row zhi" style="display:contents"><div>地支</div><div><span class="zhi">酉</span></div></div>
+<div class="row tian" style="display:contents"><div>天干</div><div><span class="tian">辛</span></div></div>
+</div>
+<p>柔韧 [OraSage：柔韧型日主]</p>
+<div class="key-takeaway-label">Key Signals</div>
+</body></html>`;
+    const out = maybeRewriteServedReportHtml("reading_paid.html", paid);
+    expect(out).toContain("xuanmo-css:v10-detail-polish");
+    expect(out).toContain("html.report-xuanmo .hero{display:block!important}");
+    expect(out).not.toContain("Key Signals");
+    expect(out).toContain("要点");
+    expect(out).not.toContain("[OraSage");
+    expect(out.indexOf('class="row tian"')).toBeLessThan(out.indexOf('class="row zhi"'));
+    expect(maybeRewriteServedReportHtml("reading_paid.html", out)).toBe(out);
   });
 
 });

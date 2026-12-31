@@ -11,6 +11,7 @@ import { buildReportPageHtml, type ReportChartMeta, type ReportProductRecommend 
 import { resolveReportsDir } from "./_core/reportsDir.ts";
 import { parseReportTierFromHtml } from "./reportUnlock.ts";
 import { relayoutFreeBriefHtml } from "./reportHtml.ts";
+import { XUANMO_REPORT_CSS } from "./reportXuanmoStyles.ts";
 
 import { appendChannelQuery, normalizeChannelCode } from "../../shared/sales-channels/index.ts";
 
@@ -240,12 +241,64 @@ function stripPaywallUi(html: string): string {
     .replace(/<a class="paywall-cta"[^>]*>[\s\S]*?<\/a>/g, "");
 }
 
+/** 已落盘详版：刷新玄墨 CSS，并去掉会破坏阅读的旧排版痕迹。不重写 AI 正文结构。 */
+export function polishServedPaidReportHtml(html: string): string {
+  const head = html.slice(0, 2000);
+  if (!/data-report-tier=["']paid["']/.test(head)) return html;
+  if (!/report-xuanmo/.test(html.slice(0, 4000))) return html;
+  let out = html;
+  const marker = "xuanmo-css:v10-detail-polish";
+  if (!out.includes(marker) && /<style>[\s\S]*?<\/style>/.test(out)) {
+    out = out.replace(/<style>[\s\S]*?<\/style>/, `<style>${XUANMO_REPORT_CSS}</style>`);
+  }
+  out = out.replace(/Key Signals/g, "要点");
+  out = out.replace(/喜用神 · FAVORED/g, "喜用神").replace(/忌神 · AVERSED/g, "忌神").replace(/日主 · DAY MASTER/g, "日主");
+  out = out.replace(/\[(?:OraSage|海棠未眠)[：:][^\]]*\]/g, "");
+  out = out.replace(/(日柱)\s*·\s*日主/g, "$1");
+  out = swapPanStemAboveBranch(out);
+  out = out.replace(/(<div class="luopan"[\s\S]*?<\/svg>)/, (svg) =>
+    svg.replace(/<text\b[^>]*>[^<]*　(?![^<]*%)[^<]*<\/text>/g, ""),
+  );
+  return out;
+}
+
+function sliceBalancedDiv(html: string, start: number): string | null {
+  if (!html.startsWith("<div", start)) return null;
+  let i = start;
+  let depth = 0;
+  while (i < html.length) {
+    const nextOpen = html.indexOf("<div", i);
+    const nextClose = html.indexOf("</div>", i);
+    if (nextClose < 0) return null;
+    if (nextOpen >= 0 && nextOpen < nextClose) {
+      depth += 1;
+      i = nextOpen + 4;
+    } else {
+      depth -= 1;
+      i = nextClose + 6;
+      if (depth === 0) return html.slice(start, i);
+    }
+  }
+  return null;
+}
+
+function swapPanStemAboveBranch(html: string): string {
+  const zhiStart = html.indexOf('<div class="row zhi"');
+  const ganStart = html.indexOf('<div class="row tian"');
+  if (zhiStart < 0 || ganStart < 0 || ganStart < zhiStart) return html;
+  const zhi = sliceBalancedDiv(html, zhiStart);
+  const gan = sliceBalancedDiv(html, ganStart);
+  if (!zhi || !gan) return html;
+  const between = html.slice(zhiStart + zhi.length, ganStart);
+  return html.slice(0, zhiStart) + gan + between + zhi + html.slice(ganStart + gan.length);
+}
+
 /** 旧免费页：详版正文裁成简版，并去掉付费墙；打开时不再导向结账。 */
 export function maybeRewriteServedReportHtml(fileName: string, html: string, locale = "zh-CN"): string {
   void fileName;
   void locale;
   const head = html.slice(0, 1600);
-  if (/data-report-tier=["']paid["']/.test(head)) return html;
+  if (/data-report-tier=["']paid["']/.test(head)) return polishServedPaidReportHtml(html);
   const out = relayoutFreeBriefHtml(briefifyStaleFreeReportHtml(html));
   return stripPaywallUi(out);
 }

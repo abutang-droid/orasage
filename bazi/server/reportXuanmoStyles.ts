@@ -3,7 +3,7 @@
  * Chrome 83: 无 inset 简写；宣纸纹在窄屏可关。
  */
 
-export const XUANMO_CSS_VERSION = "v9-xuanmo-demo";
+export const XUANMO_CSS_VERSION = "v10-detail-polish";
 
 export const XUANMO_REPORT_CSS = `
 /* xuanmo-css:${XUANMO_CSS_VERSION} */
@@ -133,6 +133,12 @@ main{position:relative;z-index:3;padding:8px clamp(12px,2vw,20px)}
 .hero-xiji .hx.ji .hv{color:var(--cinnabar)}
 .hero-xiji .hx.yong .hv{color:var(--wood)}
 .hero-xiji .hx .hsub{font-size:11px;color:var(--ink-500);margin-top:5px;letter-spacing:.03em}
+@media (max-width:680px){
+  .hero-xiji{flex-direction:column}
+  .hero-xiji .hx{border-right:0;border-bottom:1px solid var(--ink-200);padding:14px 4px}
+  .hero-xiji .hx:last-child{border-bottom:0}
+  .mp .rz-mark{display:none}
+}
 
 @media (max-width:680px){
   .hero-grid{grid-template-columns:1fr;gap:20px}
@@ -218,7 +224,7 @@ main{position:relative;z-index:3;padding:8px clamp(12px,2vw,20px)}
 .radar svg{width:100%;height:100%;overflow:visible}
 
 /* ══ 喜忌条 ══ */
-.xiji{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:22px}
+.xiji{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:22px}
 @media (max-width:640px){.xiji{grid-template-columns:1fr}}
 .xiji .cell{background:var(--paper-000);padding:20px 18px;display:flex;flex-direction:column;gap:6px}
 .xiji .cell h4{font-family:"Source Han Serif SC","Songti SC",serif;font-size:14px;color:var(--ink-500);letter-spacing:.14em;font-weight:500;display:flex;gap:6px;align-items:center}
@@ -393,7 +399,8 @@ footer .meta{font-family:"JetBrains Mono",mono;font-size:10px;letter-spacing:.06
 
 /* ══ 详版杂志 DOM → 玄墨桥接 ══ */
 html.report-xuanmo .section{padding-top:28px;margin-top:36px;border-top:1px solid var(--ink-200)}
-html.report-xuanmo .section-header{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+html.report-xuanmo .section-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:16px}
+html.report-xuanmo .section-title{flex:1 1 auto;min-width:8em}
 html.report-xuanmo .section-number{font-family:"Noto Serif SC","Songti SC",serif;font-size:13px;color:var(--ink-300);letter-spacing:.14em}
 html.report-xuanmo .section-title{font-family:"Noto Serif SC","Songti SC",serif;font-size:clamp(22px,2.8vw,28px);line-height:1.3;font-weight:700;letter-spacing:.04em;color:var(--ink-900)}
 html.report-xuanmo .section-body,html.report-xuanmo .core-insight-body{font-size:15px;line-height:1.9;color:var(--ink-800);max-width:46em}
@@ -406,9 +413,33 @@ html.report-xuanmo .mp-gan,html.report-xuanmo .mp-zhi{font-family:"Noto Serif SC
 html.report-xuanmo .mp-label{font-size:11px;letter-spacing:.1em;color:var(--ink-500);margin-bottom:8px}
 html.report-xuanmo .mp-pillar.is-day-master .mp-label{color:rgba(251,248,241,.7)}
 html.report-xuanmo .elements-grid,html.report-xuanmo .wx-layout{display:grid;gap:20px;margin-top:8px}
-html.report-xuanmo .personality-grid,html.report-xuanmo .talent-cards,html.report-xuanmo .trait-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--ink-100);border:var(--line-hair);margin-top:16px}
-html.report-xuanmo .trait-card,html.report-xuanmo .talent-card,html.report-xuanmo .personality-grid>div{background:var(--paper-000);padding:20px}
-html.report-xuanmo .top-nav,.report-longform .hero:not(.hero-grid),.toc,.paywall-section{display:none!important}
+html.report-xuanmo .personality-grid{display:block;margin-top:8px}
+html.report-xuanmo .personality-text{font-size:15px;line-height:1.9;color:var(--ink-800);max-width:46em}
+html.report-xuanmo .personality-text p{margin-bottom:14px}
+html.report-xuanmo .personality-grid + .trait-cards-grid{display:none}
+html.report-xuanmo .personality-traits-list,html.report-xuanmo .trait-cards-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+html.report-xuanmo .trait-item,html.report-xuanmo .trait-card{display:inline-flex;align-items:center;gap:8px;background:var(--paper-000);border:1px solid var(--ink-100);padding:8px 12px}
+html.report-xuanmo .trait-item p,html.report-xuanmo .trait-card-desc,html.report-xuanmo .trait-card-num{display:none}
+html.report-xuanmo .trait-badge,html.report-xuanmo .trait-card-word,html.report-xuanmo .trait-content h5{font-family:"Noto Serif SC","Songti SC",serif;font-size:13px;color:var(--ink-900);letter-spacing:.04em;margin:0}
+html.report-xuanmo .talent-cards,html.report-xuanmo .trait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px;background:transparent;border:0}
+html.report-xuanmo .talent-card,html.report-xuanmo .trait-grid>div{background:var(--paper-000);border:1px solid var(--ink-100);padding:20px}
+html.report-xuanmo .key-takeaway{margin-top:22px}
+html.report-xuanmo .key-takeaway-box{border-top:1px solid var(--ink-100);padding-top:14px}
+html.report-xuanmo .key-takeaway-label{font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;letter-spacing:.16em;color:var(--ink-500);margin-bottom:10px}
+html.report-xuanmo .key-takeaway-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
+html.report-xuanmo .key-takeaway-list li{border:1px solid var(--ink-200);background:var(--paper-000);padding:6px 10px;font-size:13px;color:var(--ink-800)}
+html.report-xuanmo .key-takeaway-list strong{font-weight:500}
+html.report-xuanmo .section-subtitle{width:100%;margin-top:4px;font-size:13px;color:var(--ink-500);letter-spacing:.04em}
+html.report-xuanmo .top-nav,html.report-longform:not(.report-xuanmo) .hero:not(.hero-grid),html.report-xuanmo .toc,html.report-xuanmo .paywall-section{display:none!important}
+html.report-xuanmo .hero{display:block!important}
+html.report-xuanmo .pan .row.head>div{white-space:nowrap}
+html.report-xuanmo body,html.report-xuanmo .frame{padding-bottom:28px}
+@media (max-width:560px){
+  html.report-xuanmo .pan .row.head>div{font-size:12px;letter-spacing:.04em;padding-left:2px;padding-right:2px}
+  html.report-xuanmo .luopan{max-width:260px}
+  html.report-xuanmo .radar{margin-bottom:56px}
+  html.report-xuanmo .fab-share{bottom:14px;right:12px;padding:10px 14px}
+}
 html.report-xuanmo .container{max-width:none;padding:0;margin:0}
 html.report-xuanmo .main,html.report-xuanmo main.report-main{position:relative;z-index:3;padding:0}
 html.report-xuanmo footer.site-footer{display:none}
